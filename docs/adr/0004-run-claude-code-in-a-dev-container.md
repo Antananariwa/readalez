@@ -24,7 +24,7 @@ Options considered:
 - **The owner's logins stay out.**
   - `devcontainer.json` turns off `git.terminalAuthentication` and `github.gitAuthentication`. VS Code's user settings on Windows set `dev.containers.gitCredentialHelperConfigLocation: "none"` and `dev.containers.copyGitConfig: false`. So the owner's Git login doesn't reach the container.
   - No SSH keys or agent go in.
-- **The only GitHub credential inside is a fine-grained token for this repo:** Contents, Issues and Pull requests read/write, Actions read, nothing else, for 90 days.
+- **The only GitHub credential inside is a fine-grained token for this repo:** Contents, Issues and Pull requests read/write, and Actions read, for 90 days.
 - **Claude Code's project settings** (`.claude/settings.json`):
   - They deny `gh pr merge` and `gh api *merge*`, because merging is the owner's review step.
   - They turn claude.ai connectors off with `ENABLE_CLAUDEAI_MCP_SERVERS=false` ([Claude Code, Changelog, 2.1.63](https://github.com/anthropics/claude-code/blob/eb8e6d253d0dbee6e52fb0d5fdcb72c9396fe3e8/CHANGELOG.md#L10007)), because connectors reach the owner's accounts outside this repo.

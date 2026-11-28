@@ -6,8 +6,8 @@ Status: Accepted
 ## Context
 
 - Books, progress, settings and reading sessions stay in the browser's storage, with no server ([SPEC.md, Everything stays on the device](../../SPEC.md#everything-stays-on-the-device)).
-- The stored data will change shape as features arrive, so it needs a schema version from the start.
-- A pasted novel is about 1 MB of text, and the library lists every book without loading their texts.
+- The stored data will change shape as features arrive, so the database needs a version from the start.
+- A novel's text runs to over a million characters: _Moby Dick_'s fixture holds 1,236,062 (`tests/fixtures/epub/`, PR #134). The library lists every book without loading their texts.
 
 Options considered:
 
@@ -18,7 +18,7 @@ Options considered:
 ## Decision
 
 - **Storage:** the library lives in IndexedDB, with no wrapper library. `src/ui/storage.ts` wraps the few calls the app needs in promises.
-- **Schema version:** the database's version is the schema version. Each change to the stores raises the version of the `readalez` database and adds a step to `upgrade` in `src/ui/storage.ts`.
+- **Database version:** the version of the `readalez` database counts changes to its stores. Each one raises the version and adds a step to `upgrade` in `src/ui/storage.ts`. A new optional field in a record needs none.
 - **Two stores** hold the library, so it lists books without reading their texts. The book's ID (ADR 0012) keys both:
   - `books`: each book's `BookInfo` (`src/core/library.ts`);
   - `texts`: its parsed text (ADR 0013).
@@ -31,5 +31,5 @@ Options considered:
 
 ## Consequences
 
-- On 2026-11-06, saving a 1,000,013-character generated text took about 1.4 s from Save to the reader in Chromium and 1.1 s in WebKit, in Playwright on the dev container. `splitText` alone took 1.3 s of a Node run on the same text (PR #72). So word splitting, not storage, sets the time of a save. iPhone times are unknown, and #73 holds the performance targets.
+- On 2026-11-06, saving a 1,000,013-character generated text took about 1.4 s from saving it to showing it in the reader in Chromium and 1.1 s in WebKit, in Playwright on the dev container. `splitText` alone took 1.3 s of a Node run on the same text (PR #72). So word splitting, not storage, sets the time of a save. iPhone times are unknown, and #73 holds the performance targets.
 - Node has no IndexedDB, so the unit tests don't cover `src/ui/storage.ts`. The browser tests in `e2e/` do.

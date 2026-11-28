@@ -1,6 +1,6 @@
 # 3. Keep reading logic separate from the UI
 
-Date: 2026-10-27
+Date: 2026-11-07
 Status: Accepted
 
 ## Context
@@ -23,10 +23,10 @@ Options considered:
   - The API is in WinterTC's list.
   - Every target browser has it ([SPEC.md, Devices and browsers](../../SPEC.md#devices-and-browsers)).
 
-  So core runs the same in the unit tests in Node and in every target browser. `src/core/webApis.d.ts` declares each such API by hand, with only the parts core uses and a link showing browser support.
+  So core runs the same in the unit tests in Node and in every target browser. No reason is recorded for taking WinterTC's list rather than Node's own list of globals.
 
 - The other options lose:
-  - Logic inside the components would break with a UI rework, and its tests would need a DOM, which the unit tests leave out so they start fast (ADR 0005).
+  - Logic inside the components would break with a UI rework. Its tests would also need a DOM, which the unit tests leave out so they start fast (ADR 0005).
   - No web APIs at all would make core carry its own code for what `DecompressionStream` does natively (ADR 0009).
 
 ## Consequences

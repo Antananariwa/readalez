@@ -40,7 +40,7 @@ Code: `src/core/epub.ts`, `src/core/epub/`, `src/ui/importEpub.ts`. Tests: their
 
 ### An EPUB written with ZIP64 can fail to import
 
-- **What happens:** `zip.ts` reads the central directory's 2- and 4-byte fields, and no ZIP64 records (ADR 0009). A field too small for its value "SHOULD be set to -1 (0xFFFF or 0xFFFFFFFF)", with a ZIP64 record holding the value ([APPNOTE.TXT, 4.4.1.4](https://github.com/bearcove/rc-zip/blob/15fb2e34283104b9b1bcb9396ee71dbc9f89c177/static/appnote.txt#L663-L666)). And "ZIP64 format MAY be used regardless of the size of a file" ([4.3.9.2](https://github.com/bearcove/rc-zip/blob/15fb2e34283104b9b1bcb9396ee71dbc9f89c177/static/appnote.txt#L431-L434)). Archives built by hand in PR #134 gave:
+- **What happens:** `zip.ts` reads the central directory's 2- and 4-byte fields, and no ZIP64 records (ADR 0009). A field at the end of the central directory too small for its value "SHOULD be set to -1 (0xFFFF or 0xFFFFFFFF)", with a ZIP64 record holding the value ([APPNOTE.TXT, 4.4.1.4](https://github.com/bearcove/rc-zip/blob/15fb2e34283104b9b1bcb9396ee71dbc9f89c177/static/appnote.txt#L663-L666)). And "ZIP64 format MAY be used regardless of the size of a file" ([4.3.9.2](https://github.com/bearcove/rc-zip/blob/15fb2e34283104b9b1bcb9396ee71dbc9f89c177/static/appnote.txt#L431-L434)). Archives built in PR #134 gave:
   - an end of the central directory with a count of `0xFFFF`, or an offset of `0xFFFFFFFF`: `openZip` throws `Bad central directory`;
   - an entry whose sizes in the central directory are `0xFFFFFFFF`, with a ZIP64 extra field: reading it throws `Truncated entry`;
   - a ZIP64 extra field only in the local header, as Python's `zipfile` writes with `force_zip64=True`: the entry reads.
@@ -189,7 +189,7 @@ Code: `package.json`, `playwright.config.ts`, `.github/workflows/node.js.yml`. T
 ### Build-time packages have open npm advisories
 
 - **What happens:** on 2026-11-24, `npm audit` reports 4 moderate vulnerabilities: in `glob` and `minimatch`, and in `workbox-build` and `vite-plugin-pwa`, which bring them in.
-- **Why it's left:** they run only during `vite build`, on the project's own config, and none of them ships to readers (ADR 0014). `npm audit fix --force` would move `vite-plugin-pwa` back to 1.1.0, a breaking change.
+- **Why it's left:** they run only during `vite build`, on the project's own config, and none of them ships to readers. `npm audit fix --force` would move `vite-plugin-pwa` back to 1.1.0, a breaking change.
 - **Measures:** update `vite-plugin-pwa` once `workbox-build` updates them.
 
 ### WebKit tests don't see the service worker's own requests

@@ -151,7 +151,7 @@ Rationale: Some books put paperwork between the author's parts, such as a list o
 
 Note markers (¹, [12], \*) never show as words. The notes are gathered, in book order, into one notes section after the book, outside the reading flow, with its own chapter-list entry. Links into a note lead there.
 
-Rationale: A marker flashing as a word breaks the flow. One entry reaches every note. A new last section leaves the book's other sections, and saved positions, where they were (ADR 0013).
+Rationale: A marker flashing as a word breaks the flow. One entry reaches every note.
 
 #### Kept and dropped
 
@@ -606,7 +606,7 @@ A feature's checks live in its tests, which cite it by number, and in its issue 
 - **Final timing values:** set after tuning on a device ([feature 11](#11-tuning-screen)); [feature 6](#6-timing) holds starting values.
 - **Speed and size targets:** which ones v1 sets, and at what values (#73).
 - **App icon and visual style:** not decided.
-- **Narrowest screen for the largest text size:** [feature 5](#5-single-word-display) uses 375 px, with no recorded reason. Android emulation runs at 360 px (the `Galaxy S24` project in `playwright.config.ts`), where today's single word size fits "comprehension" with about 8 px to spare in the container's Chromium, on Playwright screenshots; Android's own fonts: not checked ([#87](https://github.com/Antananariwa/readalez/pull/87)).
+- **Narrowest screen for the largest text size:** [feature 5](#5-single-word-display) uses 375 px, with no recorded reason. Android emulation runs at 360 px (the `android-small` project in `playwright.config.ts`), where today's single word size fits "comprehension" with about 8 px to spare in the container's Chromium, on Playwright screenshots; Android's own fonts: not checked ([#87](https://github.com/Antananariwa/readalez/pull/87)).
 
 ## Glossary
 

@@ -41,7 +41,7 @@ export default defineConfig({
         icons: [
           { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
           { src: "/icon-512.png", sizes: "512x512", type: "image/png" },
-          // Also listed as maskable (ADR 0014).
+          // Also listed as maskable.
           {
             src: "/icon-512.png",
             sizes: "512x512",
