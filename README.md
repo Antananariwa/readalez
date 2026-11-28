@@ -56,7 +56,7 @@ Readalez is before its first release (v1). What v1 is to do, and why, is in [SPE
 
 ## Try it
 
-The `main` branch is deployed to [readalez.pages.dev](https://readalez.pages.dev) ([ADR 0006](docs/adr/0006-host-on-cloudflare-pages.md)).
+The `main` branch is deployed to [readalez.pages.dev](https://readalez.pages.dev) ([ADR 0006](docs/adr/0006-host-on-cloudflare-pages.md)). Cloudflare builds it with `npm run build` into `dist`, with `NODE_VERSION=24`, as set in the owner's Cloudflare dashboard.
 
 ## Run it locally
 
