@@ -58,7 +58,7 @@ Each kind of text has its own job. Apply the lines for the text you are writing:
 - One issue, one branch `issue-<n>-<slug>`, one PR. Commit, push and open the PR yourself. Never commit to `main` or merge.
 - Plan first and wait for approval when the approach is uncertain or the change spans several files.
 - Keep each PR inside its issue. Mention unrelated problems in the PR instead of fixing them.
-- A PR that changes only docs changes one doc, or one set such as `docs/adr/`. A change made the same way across many files, such as a renumbering, gets its own PR.
+- A PR that changes no code, apart from comments, changes one doc, or one set such as `docs/adr/`. A change made the same way across many files, such as a renumbering, gets its own PR.
 - Before opening a PR, review it in two passes, then stop:
   1. Run the `reviewer` subagent on the branch. Above 400 added lines in `git diff --shortstat origin/main...HEAD`, split the diff into parts of 400 added lines or fewer, such as a doc or a directory. Run one reviewer per part, and tell it to read its part in full.
   2. Check each blocking finding (`.claude/agents/reviewer.md`, step 3) against what it names, then fix it. Fix a wrong detail that has a home elsewhere by deleting it and linking that home. Leave nits unfixed.
