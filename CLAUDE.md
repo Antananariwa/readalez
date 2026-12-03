@@ -57,8 +57,8 @@ Each kind of text has its own job. Apply the lines for the text you are writing:
 
 - One issue, one branch `issue-<n>-<slug>`, one PR. Commit, push and open the PR yourself. Never commit to `main` or merge.
 - Plan first and wait for approval when the approach is uncertain or the change spans several files.
-- Keep each PR inside its issue. Mention unrelated problems in the PR instead of fixing them.
-- Before opening a PR, run the `reviewer` subagent and put its findings, and what you did with each, in the PR's Review section. A hook blocks `gh pr create` otherwise. Check its claims, fix real gaps and ignore style preferences.
+- Keep each PR inside its issue, and to one self-contained change. Put a refactoring, such as a rename or a renumbering, in a PR of its own. Mention unrelated problems in the PR instead of fixing them.
+- Before opening a PR, run the `reviewer` subagent once on the branch. Answer each finding in the PR's Review section: the commit that fixed it, or why it is wrong. List there too the changes it names for the owner. Run the reviewer again only if the owner asks. A hook blocks `gh pr create` until the Review section is filled.
 - PR body: use `.github/pull_request_template.md`, with the commands you ran and their output.
 
 ## When compacting
