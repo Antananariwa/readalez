@@ -10,7 +10,7 @@ Closes #
 
 ## Review
 
-<!-- One line per pass: what it read, at which commit, and how many findings. Then one line per finding: what it was, whether it blocks, is a nit or is named for the owner, and the commit that fixed it or why it wasn't changed. See CLAUDE.md, Workflow. -->
+<!-- The commit the reviewer read. Then one line per finding: what it was, and the commit that fixed it or why it is wrong. Then the changes the reviewer named for the owner. See CLAUDE.md, Workflow. -->
 
 ## How to test
 

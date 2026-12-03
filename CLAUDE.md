@@ -57,13 +57,8 @@ Each kind of text has its own job. Apply the lines for the text you are writing:
 
 - One issue, one branch `issue-<n>-<slug>`, one PR. Commit, push and open the PR yourself. Never commit to `main` or merge.
 - Plan first and wait for approval when the approach is uncertain or the change spans several files.
-- Keep each PR inside its issue. Mention unrelated problems in the PR instead of fixing them.
-- A doc rework, such as a rewrite or a new structure, covers one doc per issue and PR. A change made the same way across many files, such as a renumbering, gets its own PR.
-- Before opening a PR, review it at most twice:
-  1. Run the `reviewer` subagent on the branch. When the PR has several parts, such as docs or directories, run one reviewer per part, and tell it to read its part in full.
-  2. Check each blocking finding (`.claude/agents/reviewer.md`, step 3) against what it names, and fix it. Fix the nits you agree with. Nits never add a review.
-  3. Run the reviewer once on the fix commits, with the findings they answer. Fix what blocks, and mark that fix unreviewed in the Review section. Don't review a third time.
-- In the PR's Review section, list each finding and what you did with it, in the shape its template comment gives. A hook blocks `gh pr create` otherwise.
+- Keep each PR inside its issue, and to one self-contained change. Put a refactoring, such as a rename or a renumbering, in a PR of its own. Mention unrelated problems in the PR instead of fixing them.
+- Before opening a PR, run the `reviewer` subagent once on the branch. Answer each finding in the PR's Review section: the commit that fixed it, or why it is wrong. Run the reviewer again only if the owner asks. A hook blocks `gh pr create` until the Review section is filled.
 - PR body: use `.github/pull_request_template.md`, with the commands you ran and their output.
 
 ## When compacting
