@@ -14,7 +14,8 @@ const files = execFileSync("git", ["ls-files", "-z"], {
 })
   .split("\0")
   .filter((path) => path !== "" && path !== "docs/reviews.md")
-  // `git ls-files` still lists a file deleted without `git rm`.
+  // `git ls-files` lists the index (https://git-scm.com/docs/git-ls-files), so
+  // it still lists a file deleted without `git rm`.
   .filter((path) => existsSync(new URL(path, root)));
 
 const texts = files.flatMap((path) => {
@@ -33,6 +34,15 @@ const linkTarget = new RegExp(
   "g",
 );
 
+// Each candidate in a srcset is a URL, then an optional size such as 2x, with
+// commas between candidates:
+// https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/img#srcset
+const srcset = /\bsrcset="([^"]*)"/g;
+
+/** A link to a repo file, not a URL with a scheme or a heading in this file. */
+const isRelative = (target: string) =>
+  target !== "" && !/^[a-z][a-z\d+.-]*:|^#/i.test(target);
+
 /**
  * The relative links in a Markdown text, outside code. Leaves out URLs with a
  * scheme, such as https: and mailto:, and links to a heading in the same file.
@@ -43,7 +53,8 @@ function relativeLinks(markdown: string): Found[] {
   markdown.split("\n").forEach((line, index) => {
     const mark = /^\s*(`{3,}|~{3,})/.exec(line)?.[1];
     if (fence !== undefined) {
-      // A fence closes with as many of its characters or more, alone on the line.
+      // A fence closes with as many of its characters or more, alone on the line:
+      // https://spec.commonmark.org/0.31.2/#fenced-code-blocks
       if (mark?.startsWith(fence) && line.trim() === mark) fence = undefined;
       return;
     }
@@ -52,11 +63,18 @@ function relativeLinks(markdown: string): Found[] {
       return;
     }
     const prose = line.replace(/(`+).*?\1/g, "");
-    for (const match of prose.matchAll(linkTarget)) {
-      const target = match.slice(1).find((group) => group !== undefined) ?? "";
-      if (!/^[a-z][a-z\d+.-]*:|^#/i.test(target)) {
-        links.push({ line: index + 1, target });
-      }
+    const targets = [
+      ...[...prose.matchAll(linkTarget)].map(
+        (match) => match.slice(1).find((group) => group !== undefined) ?? "",
+      ),
+      ...[...prose.matchAll(srcset)].flatMap((match) =>
+        (match[1] ?? "")
+          .split(",")
+          .map((part) => part.trim().split(/\s+/)[0] ?? ""),
+      ),
+    ];
+    for (const target of targets.filter(isRelative)) {
+      links.push({ line: index + 1, target });
     }
   });
   return links;
@@ -65,10 +83,10 @@ function relativeLinks(markdown: string): Found[] {
 function exists(target: string, from: string) {
   // GitHub reads a link that starts with / from the repository root:
   // https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#relative-links
-  const url = target.startsWith("/")
-    ? new URL(`.${target}`, root)
-    : new URL(target, new URL(from, root));
-  // existsSync reads only the URL's path, not its #anchor or ?query.
+  const path = target.replace(/[?#].*$/, "");
+  const url = path.startsWith("/")
+    ? new URL(`.${path}`, root)
+    : new URL(path, new URL(from, root));
   return existsSync(url);
 }
 
@@ -152,15 +170,17 @@ describe("relativeLinks", () => {
     expect(relativeLinks(markdown)).toEqual([]);
   });
 
-  it("reads inline links, images, definitions and HTML src and href", () => {
+  it("reads inline links, images, definitions and HTML src, href and srcset", () => {
     const markdown =
-      '[a](a.md#x) ![b](<b c.png> "B")\n[d]: d.md\n<img src="e.svg"> <a href="f/">';
+      '[a](a.md#x) ![b](<b c.png> "B")\n[d]: d.md\n<img src="e.svg"> <a href="f/">\n<source srcset="g.png, h.png 2x">';
     expect(relativeLinks(markdown).map(({ target }) => target)).toEqual([
       "a.md#x",
       "b c.png",
       "d.md",
       "e.svg",
       "f/",
+      "g.png",
+      "h.png",
     ]);
   });
 
