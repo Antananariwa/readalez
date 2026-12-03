@@ -19,7 +19,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/library-dark.png">
-    <img src="docs/images/library-light.png" width="200" alt="The library: two books, each with its author, progress, time left and when it was last opened">
+    <img src="docs/images/library-light.png" width="200" alt="The library: the three filters with all books shown, an imported book at 50%, then built-in books with their one-line summaries, each book with its author, progress, time left and when it was last opened">
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/reader-dark.png">
@@ -79,7 +79,7 @@ Where things are in the code: [ARCHITECTURE.md](ARCHITECTURE.md). The significan
 
 Coding agents write most of the code and help with planning. I decide what gets built, test on physical devices and merge every pull request.
 
-The agents work in an isolated environment with limited access ([ADR 0004](docs/adr/0004-run-claude-code-in-a-dev-container.md)), and they can't merge. Their working rules are in [CLAUDE.md](CLAUDE.md), and the significant technical decisions, with their reasons, are in [docs/adr](docs/adr/).
+The agents work in an isolated environment with limited access ([ADR 0004](docs/adr/0004-run-claude-code-in-a-dev-container.md)). Their working rules are in [CLAUDE.md](CLAUDE.md).
 
 ## License
 
