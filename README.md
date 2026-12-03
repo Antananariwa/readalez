@@ -19,7 +19,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/library-dark.png">
-    <img src="docs/images/library-light.png" width="200" alt="The library: the three filters with all books shown, an imported book at 50%, then built-in books with their one-line summaries, each book with its author, progress, time left and when it was last opened">
+    <img src="docs/images/library-light.png" width="200" alt="The library: the three filters with all books shown, an imported book at 50%, then built-in books with their one-line summaries, each book with its author, progress and time left, and when it was opened or that it is not opened yet">
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/reader-dark.png">
