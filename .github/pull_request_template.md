@@ -10,7 +10,7 @@ Closes #
 
 ## Review
 
-<!-- The commit the reviewer read. Then one line per finding: what it was, and the commit that fixed it or why it is wrong. Then the changes the reviewer named for the owner. See CLAUDE.md, Workflow. -->
+<!-- See CLAUDE.md, Workflow. -->
 
 ## How to test
 
