@@ -4,7 +4,7 @@ Books for the EPUB import tests (`tests/epub/fixtures.test.ts`, `e2e/importEpub.
 
 ## Project Gutenberg's books
 
-Downloaded from Project Gutenberg by the owner and added to the #14 branch on 2026-11-08 (commits `d7ff995` and `5efdc13`), then renamed. Each carries Gutenberg's license pages, which Gutenberg requires of a text that keeps its name (SPEC.md, Legal and licensing). Each starts its spine with a page holding only the cover image, which reads as an empty section. The front matter (Gutenberg's header, the title page and the contents) comes before the author's text; the reading-flow tests in `tests/epub/fixtures.test.ts` say where each book's text starts and ends (#15).
+Downloaded from Project Gutenberg by the owner and added in PR #81 (commits `d7ff995` and `5efdc13`) and PR #89 (commit `ede3a27`), then renamed. Each carries Gutenberg's license pages, which Gutenberg requires of a text that keeps its name (SPEC.md, Legal and licensing). Each starts its spine with a page holding only the cover image, which reads as an empty section. The front matter (Gutenberg's header, the title page and the contents) comes before the author's text; the reading-flow tests in `tests/epub/fixtures.test.ts` say where each book's text starts and ends (#15).
 
 | File                                            | Book                                                                                                      | Gutenberg                                                                  | Format                                                  | Size (bytes) | SHA-256                                                            |
 | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------- | ------------ | ------------------------------------------------------------------ |
@@ -26,7 +26,7 @@ What each has, as the tests in `tests/epub/fixtures.test.ts` show:
 - **_Moby Dick_:** the Etymology and Extracts before chapter 1, and 135 chapters in 11 spine items.
 - **_A Connecticut Yankee_:** a contents page titled "CONTENTS:", and three notes written as plain text, marked `*`, with no link: one inside its paragraph and two as their own paragraph (docs/known-issues.md).
 
-None has links to notes, found by searching the XHTML for links to ids starting with `fn`, `footnote` or `note`; _A Connecticut Yankee_ was added for its notes, but they're plain text. #15 needs a book with notes; it isn't here yet, since the dev container can't reach gutenberg.org (#71), so the notes rules are tested on small EPUBs built in `src/core/epub/flow.test.ts` and `src/core/epub/content.test.ts`.
+None has links to notes, found by searching the XHTML for links to ids starting with `fn`, `footnote` or `note`; _A Connecticut Yankee_ was added for its notes, but they're plain text. #15 needs a book with notes; it isn't here yet, since the owner set the search for one aside (#15), so the notes rules are tested on small EPUBs built in `src/core/epub/flow.test.ts` and `src/core/epub/content.test.ts`.
 
 ### Taking the illustrations out
 
