@@ -37,7 +37,7 @@ React components, and the code that uses the page, the browser's storage and the
 
 ## Invariants
 
-- `src/core/` imports nothing from `src/ui/`, React or Node's modules. It uses no browser or Node globals apart from those declared in `src/core/webApis.d.ts` (ADR 0003, ADR 0009).
+- `src/core/` imports nothing from `src/ui/`, React or Node's modules. It uses no browser or Node globals apart from those declared in `src/core/webApis.d.ts` (ADR 0003).
   Enforced by `npm run check`, through `tsconfig.core.json` and `.oxlintrc.json` (ADR 0005).
 - `src/ui/` holds no reading logic (ADR 0003).
 - A book is stored as its `BookInfo` and its parsed text (`Section`, `Chapter`, `Part`), and never parsed again. So a change to the paste or EPUB parsers reaches only books added after it. Its words are split again at every open, and a stored position is found again in the new split (ADR 0013, ADR 0008).
@@ -47,7 +47,7 @@ React components, and the code that uses the page, the browser's storage and the
 
 ### Testing
 
-Core's unit tests sit beside the code they test (`*.test.ts`), with their texts in `src/core/fixtures/`. `src/core/epub/testZip.ts` builds their ZIP files; `scripts/build-books.ts` and `e2e/importEpub.spec.ts` use it too, and the app doesn't. Unit tests that read files are in `tests/`, since tests in `src/core/` can't (ADR 0009). They check the built-in books against their catalog, the test books in `tests/fixtures/epub/`, and repo-wide rules in `tests/tooling/`, such as the Playwright version pin.
+Core's unit tests sit beside the code they test (`*.test.ts`), with their texts in `src/core/fixtures/`. `src/core/epub/testZip.ts` builds their ZIP files; `scripts/build-books.ts` and `e2e/importEpub.spec.ts` use it too, and the app doesn't. Unit tests that read files are in `tests/`, since tests in `src/core/` can't: `tsconfig.core.json` gives them no Node types. They check the built-in books against their catalog, the test books in `tests/fixtures/epub/`, and repo-wide rules in `tests/tooling/`, such as the Playwright version pin.
 
 `e2e/` holds Playwright tests against the production build, one spec file per area, with shared helpers in `helpers.ts` (ADR 0005).
 

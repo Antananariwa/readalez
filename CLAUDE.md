@@ -9,7 +9,7 @@ A free, open-source speed-reading web app. SPEC.md says what it does and why. AR
 
 ## Code
 
-- Reading logic is plain TypeScript in `src/core/`, with unit tests and no DOM, React or browser APIs. `src/ui/` renders it and holds no reading logic (ADR 0003).
+- Reading logic is plain TypeScript in `src/core/`, with unit tests and no DOM, React or browser-only APIs. `src/ui/` renders it and holds no reading logic (ADR 0003).
 - Bugs: write a failing test that reproduces the bug, then fix the cause. Don't suppress errors, weaken tests or special-case around it.
 - Prefer the platform and the packages already in use. Propose a new dependency in the plan, with its reason: each one adds download size on phones, updates and license notices.
 - A significant technical decision gets an ADR in the same PR. Writing docs, **An ADR**, says which decisions are significant.

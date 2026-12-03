@@ -1,6 +1,6 @@
 # EPUB fixtures
 
-Books for the EPUB import tests (`tests/epub/fixtures.test.ts`, `e2e/importEpub.spec.ts`; ADR 0009). #15 and #16 reuse them. Each is copyright-free (SPEC.md, Legal and licensing) and kept small.
+Books for the EPUB import tests (`tests/epub/fixtures.test.ts`, `e2e/importEpub.spec.ts`). #15 and #16 reuse them. Each is copyright-free (SPEC.md, Legal and licensing) and kept small.
 
 ## Project Gutenberg's books
 

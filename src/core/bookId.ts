@@ -28,8 +28,8 @@ export function bookText(sections: readonly Section[]): string {
 
 /**
  * SHA-256 (FIPS 180-4) of `text` encoded as UTF-8, as lowercase hex. Written
- * here because `src/core/` can't use the browser's `crypto.subtle` or
- * `TextEncoder` (ADR 0003), and so it stays synchronous.
+ * here so it stays synchronous: `crypto.subtle.digest` returns a promise
+ * (https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/digest).
  */
 export function sha256Hex(text: string): string {
   const message = utf8(text);
