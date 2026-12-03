@@ -25,6 +25,8 @@ A free, open-source speed-reading web app. SPEC.md says what it does and why. AR
 
 ## Writing docs
 
+These rules draw on Wikipedia's sourcing policies, the US intelligence community's analytic standards (ICD 203) and the US government's plain language guide. Each rule below links the part it takes.
+
 In every text (docs, comments, test names, issues, PRs):
 
 - **Something seen here:** say what happened, where and how often, and link the issue or PR. Don't widen it into a rule or a cause.
