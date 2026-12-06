@@ -10,7 +10,7 @@ Claude Code builds most of this project, across many separate sessions. A sessio
 ## Decision
 
 - Record each significant technical decision as an Architecture Decision Record in `docs/adr/`, one decision per file, in Nygard's format.
-- [CLAUDE.md, Writing docs](../../CLAUDE.md#writing-docs) says which decisions get one. [README.md](README.md) gives the format, the numbering and how a merged ADR may change.
+- [README.md, Which decisions get an ADR](README.md#which-decisions-get-an-adr) says which decisions get one. [README.md](README.md) gives the format, the numbering and how a merged ADR may change.
 
 ## Consequences
 

@@ -1,6 +1,6 @@
 # Architecture
 
-The code's stable shape, in the form of [matklad's ARCHITECTURE.md](https://matklad.github.io/2021/02/06/ARCHITECTURE.md.html): a bird's eye view, a code map that names the important files and types, the invariants and the cross-cutting concerns. It leaves out how each part works. Significant technical decisions: [docs/adr](docs/adr/).
+The code's stable shape, in the form of [matklad's ARCHITECTURE.md](https://matklad.github.io/2021/02/06/ARCHITECTURE.md.html): a bird's eye view, a code map that names the important files and types, the invariants and the cross-cutting concerns. It leaves out how each part works. For why the code is as it is, it links SPEC.md, the ADR or the PR. Significant technical decisions: [docs/adr](docs/adr/).
 
 ## Bird's eye view
 
@@ -50,6 +50,8 @@ React components, and the code that uses the page, the browser's storage and the
 Core's unit tests sit beside the code they test (`*.test.ts`), with their texts in `src/core/fixtures/`. `src/core/epub/testZip.ts` builds their ZIP files; `scripts/build-books.ts` and `e2e/importEpub.spec.ts` use it too, and the app doesn't. Unit tests that read files are in `tests/`, since tests in `src/core/` can't: `tsconfig.core.json` gives them no Node types. They check the built-in books against their catalog, the test books in `tests/fixtures/epub/`, and repo-wide rules in `tests/tooling/`, such as the Playwright version pin.
 
 `e2e/` holds Playwright tests against the production build, one spec file per area, with shared helpers in `helpers.ts` (ADR 0005).
+
+A test's name says what the code does. For a why, the test links SPEC.md, the ADR or the PR, as `src/core/readingFlow.test.ts` does with "(SPEC.md feature 4)".
 
 ### Code generation
 

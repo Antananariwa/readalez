@@ -1,8 +1,24 @@
 # Architecture decision records
 
-This folder holds the significant technical decisions, one per ADR. Which decisions get one: CLAUDE.md, Writing docs.
+This folder holds the significant technical decisions, one per ADR. This file says which decisions get one, and gives the format, the numbering and how a merged ADR may change.
 
-Each ADR follows Michael Nygard's format ([Documenting Architecture Decisions](https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions)), with a Date line added, and runs to one or two pages. Copy [0000-template.md](0000-template.md). An ADR has these parts:
+## Which decisions get an ADR
+
+A decision is significant when it affects the app's structure, its quality attributes (such as performance, size, security or offline use), its dependencies or interfaces, or how it is built, tested or developed. A decision that is hard to reverse is significant too. Michael Nygard records the decisions that "affect the structure, non-functional characteristics, dependencies, interfaces, or construction techniques" ([Documenting Architecture Decisions](https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions)). Microsoft adds choices that "are difficult to reverse" ([Azure Well-Architected Framework](https://learn.microsoft.com/en-us/azure/well-architected/architect-role/architecture-decision-record)). Examples: the framework (ADR 0002), the host (ADR 0006), the storage (ADR 0007) and the dev container's firewall (ADR 0010).
+
+- A significant decision gets its ADR in the same PR as the decision.
+- Any other decision is small and gets no ADR, even when an ADR names it. Examples: how one function or component is written, a test helper, a single lint rule. Joel Parker Henderson's ADR guide skips an ADR "when a decision is limited in scope and time and risk and cost" ([architecture-decision-record](https://github.com/joelparkerhenderson/architecture-decision-record)). A small decision's reason goes in the PR, or in a comment when it belongs to that code. If it puts a line of an ADR out of date, that ADR gets a dated note ([After merge](#after-merge)).
+- These never go in an ADR, even when they matter, because each has its own home:
+  - product behaviour and its reasons: SPEC.md;
+  - rules for working and writing: CLAUDE.md and `.claude/agents/`;
+  - a doc's layout and the rules for that doc alone: its intro;
+  - how-to steps: a comment or script next to the code they apply to.
+
+  ADR 0001, the decision to keep ADRs, is the one exception. The first ADR of [adr-tools](https://github.com/npryce/adr-tools/blob/b3279baf9be2207d1a4f4bbd608fd0b591c72aee/doc/adr/0001-record-architecture-decisions.md) records the same decision.
+
+## Format
+
+Each ADR follows Nygard's format, with a Date line added, and runs to one or two pages. Copy [0000-template.md](0000-template.md). An ADR has these parts:
 
 - **Title:** `# N. The decision, as a short phrase`, in a file named `NNNN-the-decision.md`.
 - **Date:** the day the decision took the form the ADR records.
