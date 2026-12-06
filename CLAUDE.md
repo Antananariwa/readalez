@@ -28,9 +28,10 @@ Before you write in a doc, read its intro and follow it. A doc's layout and the 
 
 ## Decisions
 
+Whether you decide or ask, look first at how established projects do it. Take their convention in its simplest working form, and link where you saw it.
+
 **Decide yourself** everything the two lists below don't name, earlier decisions included. ADRs keep their reasons so that you can judge whether a decision still holds (ADR 0001).
 
-- Look first at how established projects do it. Take their convention in its simplest working form, and link where you saw it.
 - Say in the PR what you decided or changed, and why.
 - A significant technical decision also gets an ADR in the same PR.
 
@@ -57,16 +58,16 @@ In everything you write, from docs to commit messages:
 - Say what you saw, where and how often, with its issue or PR. Don't widen it into a rule or a cause.
 - Mark a guess ("Possible cause: …", "(not checked)"), or write "unknown" ([ICD 203](https://www.dni.gov/files/documents/ICD/ICD-203.pdf)). Check first when you can.
 - Give the reason for a decision or a rule where it isn't obvious: the reasoning, not who chose it.
-- Use one term per thing, one idea per sentence and the active voice ([plain language guide](https://digital.gov/guides/plain-language/)). Name a feature by its term, not by its button's words. Quote those words, in bold, only where a reader must find the button, as in the README's steps, or where a PR changes them.
+- Use one term per thing, one idea per sentence and the active voice ([plain language guide](https://digital.gov/guides/plain-language/)). Name a feature by its term, not by its button's words. Outside SPEC.md, quote those words, in bold, only where a reader must find the button, as in the README's steps, or where an issue or a PR changes them.
 - Give each fact one home, and link to it elsewhere.
-- Change a doc in the same PR as the code it describes. Delete a line that goes stale, except in a merged ADR.
+- Change a doc in the same PR as the code it describes. Delete a doc or a line that is stale or unused, except in a merged ADR.
 
 ## Workflow
 
 - One issue, one branch `issue-<n>-<slug>`, one PR. Commit, push and open the PR yourself.
 - Plan first, and wait for the owner's approval, when the approach is uncertain or the change spans several files.
 - Keep a PR to its issue and to one self-contained change. Put a refactoring, such as a rename, in a PR of its own. Mention unrelated problems in the PR instead.
-- PR and issue titles say what is done, as an order. A bug's issue title says what happens instead.
+- PR and issue titles say what is done, as an order. A bug's issue title says what happens instead. An issue's body follows its template in `.github/ISSUE_TEMPLATE/`.
 
 Before you open a PR, make these true:
 
@@ -79,9 +80,9 @@ Before you open a PR, make these true:
 
 These rules come from Claude Code's [memory](https://code.claude.com/docs/en/memory) and [best practices](https://code.claude.com/docs/en/best-practices) pages.
 
-- After a mistake, fix that case and say so in the PR. Add a line here only when the same mistake happens a second time.
+- After a mistake, fix that case and say so in the PR. Add a line here when Claude would otherwise get something wrong, such as the same mistake made twice, a review catching what Claude should have known, or a correction repeated across sessions ([memory, When to add to CLAUDE.md](https://code.claude.com/docs/en/memory)).
 - Make a rule that can't bend a hook, a deny rule or a test, not a line here.
-- Keep this file under 200 lines. Use no emphasis words such as "IMPORTANT", which make Claude over-apply a rule.
+- Keep this file under 200 lines, with each line concrete enough to check. Use no emphasis words such as "IMPORTANT", which make Claude over-apply a rule.
 
 ## When compacting
 
