@@ -35,7 +35,7 @@ Options considered (#71, PR #95):
 - At start, the script runs four checks: example.com loads, GitHub's API loads, and its REJECT rules refuse example.com port 22 and 192.168.0.1 port 443. Each check that passes prints a `Firewall verification passed` line.
 - The project accepts the risk, with two light checks instead of more isolation:
   - the reviewer's list of changes to name (`.claude/agents/reviewer.md`);
-  - the line on web research in [CLAUDE.md, Limits](../../CLAUDE.md#limits).
+  - the line on web research in [CLAUDE.md, Decisions](../../CLAUDE.md#decisions).
 - The other options lose:
   - Allowing sites one by one is too much work (#71).
   - A research container would need a paid API key of its own, and a second container to run.

@@ -10,7 +10,7 @@ The owner tests features on physical devices ([SPEC.md, How features are checked
 - serve static files over HTTPS, free for a public repo;
 - deploy `main` to production and give each PR a preview URL, so the owner can check a PR on devices before merging it;
 - give each preview its own origin, so its service worker and storage never touch production's or another preview's. A preview that changes the schema must not touch the owner's real library (ADR 0007);
-- deploy without a workflow file, since CI workflow files need the owner's access ([CLAUDE.md, Limits](../../CLAUDE.md#limits));
+- deploy without a workflow file, since CI workflow files need the owner's access ([CLAUDE.md, Decisions](../../CLAUDE.md#decisions));
 - add no analytics, cookies or scripts, since the app sends no requests to other sites ([SPEC.md feature 13, No requests to other sites](../../SPEC.md#no-requests-to-other-sites)).
 
 Options considered: the hosts below, on their free plans, as their docs read on 2026-11-26.
