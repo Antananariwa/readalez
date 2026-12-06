@@ -10,7 +10,7 @@ A decision is significant when it affects the app's structure, its quality attri
 - Any other decision is small and gets no ADR, even when an ADR names it. Examples: how one function or component is written, a test helper, a single lint rule. Joel Parker Henderson's ADR guide skips an ADR "when a decision is limited in scope and time and risk and cost" ([architecture-decision-record](https://github.com/joelparkerhenderson/architecture-decision-record)). A small decision's reason goes in the PR, or in a comment when it belongs to that code. If it puts a line of an ADR out of date, that ADR gets a dated note ([After merge](#after-merge)).
 - These never go in an ADR, even when they matter, because each has its own home:
   - product behaviour and its reasons: SPEC.md;
-  - rules for working and writing: CLAUDE.md and `.claude/agents/`;
+  - rules for working and writing: CLAUDE.md, and the agents and skills in `.claude/`;
   - a doc's layout and the rules for that doc alone: its intro;
   - how-to steps: a comment or script next to the code they apply to.
 
