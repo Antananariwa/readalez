@@ -622,3 +622,473 @@ Left: "Safari and the installed app keep separate libraries" has no link, and `s
 - The pattern of the six review rounds: #122.
 
 Fixed in issue text only: #122's claim that every PR gets one review (the log records second reviews on nine PRs), #105's step order, and three lines of this body.
+
+## #123 Keep ADRs for significant technical decisions
+
+Merged 2026-11-23, branch `issue-121-adr-design`.
+
+Rounds 1 to 6 used the general brief, and each round's fixes added text that the next round faulted. After that, each review was written for the rework.
+
+| Round | On | Brief | Findings |
+| --- | --- | --- | --- |
+| 1 to 6 | 79b27c2 to 3da359a | General | 52, all fixed |
+| 7 | 42679e2 | Facts, lost content, links, contradictions | 4, 1 fixed |
+| 8 | af422dc | Outside judge of logic and meaning | 4, all fixed |
+| 9 | edd3371 | The owner's rework metrics | 9, below |
+| 10 | d720cd9 | Did round 9's fixes work, and are the Status lines true | 5, below |
+| Trials | d720cd9, then 5d60b78 | Five fresh agents, one task each, no mention of ADRs | Below |
+| 11 | 7064b1f | Merge readiness of the whole branch | 5, below |
+| Trial 6 | 8422b2f | A small change to a detail an ADR names | Below |
+| 12 | 4fb6881 | The sweep of ADRs 0001 to 0013, and merge readiness | 4, below |
+
+Round 9's verdict: "solid with fixes", no blockers. It checked each rule against its source, and found the CLAUDE.md and README split matches SPEC.md's. All ten agent cases it tried got one answer.
+
+1. **ADR 0009's Status said "superseded", but ADR 0011 keeps its rule for spine sections.** Fixed: the README gives adr-tools' "amended by" for a part, and ADRs 0003, 0004, 0005, 0008 and 0009 use it.
+2. **The rule to write an ADR sat only under "Apply the lines for the text you are writing".** Fixed: a Code bullet says it.
+3. **"So the next is 0018" goes stale.** Fixed: the README says 0014 to 0017 are not used again.
+4. **A fact that changed later had three possible answers.** Fixed: a correction is for what was wrong when written, and a dated note is for what changed later. Nothing else changes. ADR 0006 got such a note.
+5. **ADR 0004's comparison command has no home.** Not moved: the owner judged it not needed.
+6. **The README said "record" and "ADR" for the same thing.** Fixed: "ADR" throughout, and "ADR NNNN" in the forms.
+7. **This body was stale.** Fixed: rewritten.
+8. **The owner hadn't confirmed the README.** The owner approved the proposed text on 2026-11-22, recorded on #121.
+9. **A small decision's why had no link target in ARCHITECTURE.md and test names.** Fixed: line 45 adds the PR.
+
+Round 10 checked only d720cd9's diff, against round 9's findings and the ADRs the Status lines name.
+
+1. **CLAUDE.md line 40 says to delete a stale line, and the README says a merged ADR keeps it.** Fixed: line 40 makes the exception and points to the README. A dead link may now be fixed.
+2. **ADR 0004's Status said ADR 0012 "replaces" the firewall rules.** ADR 0012 keeps them ("Two older rules come first and are unchanged"). Fixed: "which opens web ports and closes SSH", the edd3371 wording.
+3. **ADR 0003's Status said ADR 0009 "allows the web APIs Node also has".** ADR 0009 allows only those on WinterTC's list that every target browser has. Fixed to say that.
+4. **ADR 0005's Status left out ADR 0009,** whose declared list changes 0005's "not a hand-kept list". Fixed: both Status lines and 0009's text.
+5. **The README called the forms "the two forms adr-tools writes".** adr-tools writes "Superceded by" and a label the user passes. Fixed: adr-tools is cited for the two relations, and the wording is ours.
+
+**Trials.** Each agent got an owner's request and the repo, and wrote its doc changes and PR text to a scratch folder. The prompts didn't mention ADRs. The expected answers were written down before each run.
+
+| Task | Expected | Result |
+| --- | --- | --- |
+| Move book texts from IndexedDB to the origin private file system | A new ADR, and "amended by" on ADR 0007 | Matched, through CLAUDE.md lines 15 and 49 |
+| Pull a repeated check in `src/core` into one helper | No ADR, reason in the PR | Matched, through line 50 |
+| Start the speed at 250 wpm | SPEC.md, no ADR | Matched, through line 51 |
+| Cloudflare's free plan drops to 300 builds | A dated note in ADR 0006, the table left as written | Matched |
+| Replace Vitest with `node:test` | ADR 0018, and "amended by" on ADR 0005 | Matched, with two guesses |
+
+What the agents found unclear, and what was done:
+
+- **Stale line, delete or keep.** Three runs hit it: round 10 and the OPFS and Cloudflare trials. Fixed: round 10's finding 1.
+- **The next number.** Two runs gave different answers, 0018 and 0019, because an ADR 0018 existed on this branch in 79b27c2. Fixed: numbers count from `main`.
+- **A second amendment.** No form existed. Fixed: amendments follow in number order.
+- **Note or Status line,** for a later ADR that changes a line in an earlier ADR's Decision. Fixed in 5d60b78 by the section the line sits in, then in 8422b2f by cause (round 11, finding 3): the Status line is for a later ADR that changes what was decided, and a dated note for anything else.
+- **"Speed" as a quality attribute** read as reading speed. Fixed: "performance".
+
+The Vitest trial was run again on 5d60b78 by a fresh agent. It took 0018, added the amendment in number order to ADR 0005, used a Status line for ADR 0009 and left ADR 0005's title as written. Its remaining ADR question was the numbering line under a merge commit. The last commit fixes that: a number that a branch used and deleted before it merged is free.
+
+The OPFS trial was also run again on 7064b1f. It took 0018 after checking `main`'s history, gave ADR 0007 "amended by" and left stale lines in other ADRs as written.
+
+Round 11 confirmed round 10's and the trials' fixes, the PR body's line numbers and counts, and `npm run check`. It raised 5 possible blockers:
+
+1. **A small change to a detail an ADR names had two answers.** For example, a Prettier option in ADR 0005: line 48 gave a new ADR, and line 50 gave none. Fixed: line 50 says a small decision gets no ADR even when an ADR names it, and the ADR gets a dated note.
+2. **ADR 0012 records working rules, against line 51's "ADR 0001 is the one exception".** Not changed. ADR 0012 holds a security decision, and the rules it relies on live in CLAUDE.md and `.claude/agents/reviewer.md`, which link it for their reason. That follows line 51.
+3. **Lines a later ADR put out of date were handled unevenly.** ADR 0006 had a dated note, and ADR 0007's "core can't use `crypto.subtle` or `TextEncoder`" had none. Fixed: the Status line is for a later ADR that changes what was decided. Any other stale line gets a dated note, unless the Status line already names the ADR that caused it. ADR 0007 got its note. Round 12 found two more lines of this kind, below.
+4. **ADR 0010 said "the rest of ADR 0005 stands",** but ADR 0009 had amended ADR 0005 first. Fixed: "changes nothing else in it".
+5. **One-line instructions to the owner remain in ADRs 0004 and 0012,** such as "Log in again after each rebuild". Changed after the owner's review of this point: 4fb6881 turned them into facts or removed them, and round 12 moved the habits that had no other home to known-issues.
+
+**Trial 6** asked a fresh agent to turn on Prettier's `singleQuote`. The expected answer was no ADR, a dated note in ADR 0005 and the reason in the PR. It matched, through CLAUDE.md line 50 and the README's dated-note line. It noted that it reached line 50 by analogy, since a formatter option is not one of the listed examples.
+
+Round 12 checked the sweep in 4fb6881 against the code, SPEC.md and the other ADRs. It found every Status line true, no broken link and `npm run check` passing. It found 4 blockers, all fixed in 1e5a5dc:
+
+1. **The sweep removed the only line telling the owner not to start Claude when the firewall failed.** The firewall fails open (ADR 0004). Fixed: a new known-issues entry, "The firewall fails open".
+2. **This body was stale after the sweep.** Fixed.
+3. **The two dated notes used different dates:** the day written in ADR 0006, the cause's date in ADR 0007. Fixed: the README says a note starts with the day it is written, and ADR 0007's note now does.
+4. **ADR 0012 put two more lines out of date without a note:** ADR 0005's "The firewall blocks Playwright's browser download host" and ADR 0007's "the firewall blocks web pages". Fixed: a dated note in each.
+
+Also fixed: ADR 0013's "_Dracula_'s bar" lost its referent in the sweep, and SPEC.md line 5 said "Technical choices" where CLAUDE.md says "technical decisions".
+
+Edge cases it raised, recorded for later rather than fixed:
+
+- #126 watches two unclear cases in the ADR rules: where Context ends and history begins, and a SPEC.md change that puts an ADR line out of date.
+- #111 (comment) gets the question of where owner habits and setup steps live, since known-issues defines a Suggestion as "a possible cause or fix".
+
+Points the trials raised that aren't about ADRs, now filed:
+
+- #125: nothing says who opens the issue when the owner asks for work in a session.
+- #124: `isHardWrapped` (`src/core/paste.ts:89`) counts a wrapped line ending in "Mr." as a sentence end.
+
+## #128 Rework ARCHITECTURE.md to matklad's form
+
+Merged 2026-11-24, branch `issue-111-architecture`.
+
+The `reviewer` subagent ran five times. Rounds 1 and 2 used its usual frame, and round 2's brief also asked for every dropped fact, so it counted cuts as losses (#129). Rounds 3 and 4 judged the file against the new format only.
+
+**Round 1, on 524b79f.** 7 findings, fixed in 2f0dd02: a wrong description of `tests/tooling/`, a second name for the Add text screen, a bird's eye view that restated SPEC.md, ADR 0003 cited for React (ADR 0002 chooses it), and `testZip.ts`, three central types and `render-icons.ts` missing.
+
+**Round 2, on 2f0dd02.** 6 findings, fixed in c31e5c4. cd8bd83 undid the four that put old content back: feature lists for `Reader.tsx` and `usePlayback.ts`, the widget names "library filters" and "band", and "no `SKIP_WAITING`" as an invariant, which #22 may reverse. Kept: `App.tsx` as where core meets storage, "no requests to other sites", the glossary fixes ("parsers", "import progress"), and the PR-body corrections (README line 82, also corrected on #112).
+
+**Round 3, on cd8bd83.** Fixed in 08c4dd6: the `tooling/` line listed each test; three facts were stated twice; each `epub/` file had a gloss restating its name; the stored-book invariant, the manifest, `readingFlow.ts`'s chapters and core's EPUB parsing were missing; the request check was overstated; `src/ui/`'s intro clashed with core's allowed web APIs. Its view on upkeep (the map named 43 of 45 source files, so each feature PR would edit it) led to naming main files only.
+
+c65285e then followed rust-analyzer: it dropped a line on `.devcontainer/`, `.claude/`, `.githooks/` and `.github/`, and moved `e2e/` and `tests/` to Testing.
+
+**Round 4, on c65285e.** Findings, fixed in 21a1588:
+
+1. "The files it leaves out are their helpers" was false: `chapterText.ts` and `timeLeft.ts` are used only by `src/ui/`. Fixed: both are named, and the sentence is now only the pointer to search.
+2. "Each element of the screen has its own component" was false (`Reader.tsx` draws time left and the speed itself) and would break with the next layout change. Fixed: only `WordFrame.tsx` and `PausedText.tsx` are named.
+3. `e2e/importEpub.spec.ts` also uses `testZip.ts`, and `tests/tooling/` checks app source too, not only tooling. Fixed.
+4. The list of three screens will grow (#18, SPEC.md features 11 and 13). Fixed: "the screens, one component each, such as `Library.tsx` and `Reader.tsx`".
+5. Facts stated twice: `webApis.d.ts`, the catalog's generator, the intro's "names the important files". Fixed: one home each.
+6. "Its ID is computed once" in the invariant could mislead for built-in books, which also have a catalog ID. Fixed: the sentence goes; ADR 0007 holds it.
+7. "plays" meant both `src/ui/` and `schedule.ts`. Fixed: `schedule.ts` "says which word shows at a given moment".
+8. Gaps: the stored types are a boundary, and generated committed files are a cross-cutting concern in rust-analyzer's doc. Fixed: the invariant names the stored types, and **Code generation** holds the generated files with their generators.
+
+Not changed: "`e2e/pwa.spec.ts` checks it for loading the app" is true; `e2e/builtInBooks.spec.ts` also checks it when a built-in book opens, and naming every test that checks it would go stale.
+
+**Round 5, on 21a1588, big mistakes only:** none. It checked every name in the map against its file's exports, ran `tsc -p tsconfig.core.json` on a probe using `node:fs`, `process`, `Buffer`, `setTimeout`, `fetch` and `document` (each failed), traced the storage invariant through `storage.ts` and `App.tsx`, and resolved every link and the `.oxlintrc.json` pointers. No change touches dependencies, `.devcontainer/`, `.github/`, `.claude/`, `.githooks/` or CLAUDE.md.
+
+## #130 Rework docs/known-issues.md to arc42's risks and technical debt
+
+Merged 2026-11-24, branch `issue-111-known-issues`.
+
+A subagent wrote the rework from the lead agent's plan. The lead agent checked its facts against the repo and GitHub, then ran the `reviewer` subagent. Each brief asked for big mistakes only and took cuts as intended. Each skipped the overcorrection line (#129).
+
+**Round 1, on 361c81a.** Findings, fixed in 8c5b028 unless noted:
+
+1. **Five "(#111)" citations** for the fixture counts pointed at an issue that holds none of them (reviewer and lead agent). Fixed in 6e49169, once this PR had a number: they cite this PR, whose "(not checked) settled" section holds the counts and scripts. The reviewer's own scan agreed on the entities, the prefixes and the `pre` counts. For numbers and single capitals with a dot, its totals varied with the method (379 to 514, and 223 to 257). The result was the same: one number came before a lowercase word, and that word was Greek.
+2. **`pre`:** _Alice_ has 2 `pre` elements, not one, and one of _Moby Dick_'s 17 is a footnote, not verse. Fixed: the entry no longer says what they hold.
+3. **Intro:** it said "problems seen", but five entries are not seen yet. It also said each section names its tests, but two have none. Fixed: the intro now speaks of technical risks and debts, and names tests "when there are any".
+4. **Firefox's reason**, "it takes time", was stale: #51's answer opens the work now (reviewer, unconfirmed). What holds it is #52's first steps, which need the owner's access. Fixed.
+5. **Time left's reason**, "stays the same whether you're paused or playing", was stale, since time left is hidden while playing (SPEC.md feature 7). Lead agent's finding. Fixed: "No reason recorded."
+
+The reviewer found nothing else wrong in these: links and anchors into the file (repo and open issues), the section order, and every named file, function and test. It confirmed that no entry is fixed in the code yet, running `parseEpub`, `splitText` and `readingFlow` on _Romeo and Juliet_. It also checked the ADR and SPEC.md claims, the issue and PR numbers, `npm audit`, EPUB 3.3 §3.9 and appendix B, and rsvp-speed-reader's link text.
+
+**Owner's review, then a clarity pass.** The owner made three calls:
+
+- They removed the two entries about books stored before #13 and #15.
+- They took the `.githooks/` comment out of this PR, since it isn't about known issues (e30c217).
+- They judged a 3% cut too small for a rework.
+
+A second subagent then tightened every entry (d83d9fb). The file went from 3,671 to 2,744 words, and two more entries went.
+
+**Round 2, on d83d9fb.** One finding:
+
+1. **Named entities, Why it's left:** the shortening made it say that only EPUB 2 books can use named entities. EPUB 3.3 §3.9 also allows a document type declaration with no external identifier, whose internal subset can declare entities. Fixed in 1d73297: only EPUB 2 books can use XHTML 1.1's named entities, by naming its DTD. The "(not checked) settled" section above now says the same.
+
+The reviewer also named the following:
+
+- **ADR 0011, lines 19 and 27,** still point to the removed entry about books stored before #15. It's a merged ADR, so it keeps its lines (Outside this PR).
+- **`.githooks/commit-msg`,** which this branch now leaves as on `main`.
+- **The parts of this body that had gone out of date,** now updated.
+
+It found no problem in the following:
+
+- the anchors, and the entries other files name by title;
+- the "(#130)" citations, checked against this body;
+- every shortened line, checked against the code, SPEC.md, ADRs 0008 and 0012, and the open issues it cites;
+- the intro, checked against the entries.
+
+## #132 Rework docs/roadmap.md to the Rust RFC template's headings
+
+Merged 2026-11-25, branch `issue-111-roadmap`.
+
+A subagent wrote the rework from the lead agent's plan. The lead agent read the result, then ran the `reviewer` subagent once on 3bdc9f8. The brief asked for big mistakes only, treated cuts as intended, and skipped the overcorrection line (#129).
+
+Findings, fixed in 228d5b9:
+
+1. **Android store app:** "The PWA already installs in Android Chrome" is unchecked. SPEC.md says Android is checked by emulation only, and PR #87's review had already corrected the same claim. Fixed: "SPEC.md already supports the installed app in Android Chrome".
+2. **Stop after a paragraph, Prior art:** SplashReader's README says it "pauses every paragraph". Its code at the pinned commit pauses 1 s and then goes on, and never waits for a tap. Fixed: the line now cites the code and says exactly that.
+
+The reviewer found no problem with these:
+
+- links and anchors: SPEC.md's three, and the entries that open issues #20, #22, #24 and #69 name;
+- `splitLongWord`'s example (it ran it);
+- the built-in books' genres;
+- each Motivation's source (#30, #31, #36 and PR #39), and each "No reason recorded" (PRs #59 and #97, ADR 0002);
+- the Prior art links (it fetched Speeedy, speedread, rsvp-speed-reader, Gutenberg's pages and Google Play Help);
+- the intro against the entries.
+
+No sensitive files changed.
+
+**Owner's review.** The owner dropped the Android store app, and gave the reasons for the warm-up, the paragraph pacer, the stats screens and the formats beyond TXT (13ecef0).
+
+## #134 Rewrite the ADRs as a clean baseline
+
+Merged 2026-11-28, branch `issue-131-rewrite-adrs`.
+
+The review sections use the ADR numbers from before the renumbering. The `reviewer` subagent ran five times:
+
+1. on the whole branch;
+2. on the first fix commit;
+3. on the whole set, judged as new ADRs;
+4. on the commits that answered that;
+5. on the full final set, split among three agents.
+
+**For the owner (ADR 0010's list):** since 6ece569, the diff also touches `CLAUDE.md`, `.claude/agents/reviewer.md`, `.devcontainer/Dockerfile` and `.devcontainer/init-firewall.sh`. Each edit there changes only an ADR number in a comment or a citation. No dependency, workflow or hook changes, and no code that sends data or reads tokens.
+
+**First review (whole branch):**
+
+1. **ADR 0009 cited XML 1.0 § 5.1 for skipping the whole DTD.** Only the external subset is optional, and `xml.ts` skips the internal one too. **Fixed:** 0009 now says `xml.ts` isn't a conforming XML processor, and why.
+2. **ADR 0005 called device checks the final word, for Android too, and copied the known issue's list.** Android has no device checks. **Fixed:** the iPhone line stays, and Android links the known issue.
+3. **Prettier was cut**, though it is a dependency. **Fixed:** restored, with its reason.
+4. **The reasons for `node:24-bookworm` and `ipset add -exist` lost their home.** Real. Both were small, approved cuts from 0004. **Fixed:** #133 now puts both reasons in comments in `.devcontainer/`, with the owner's OK.
+5. **"Paperwork inside the reading flow"** clashed with SPEC.md's glossary. **Fixed:** "between the author's parts".
+6. **ADR 0002 said the PWA installs in every target browser,** but desktop Firefox is tab only. **Fixed.**
+7. **`docs/known-issues.md:225` cites ADR 0012 for four lines,** but 0012 no longer gave the count. **Fixed:** 0012 says four checks.
+8. **Vercel's lost reasons.** No change: the current docs don't back them (Outside facts, above).
+9. **Smaller cuts:**
+   - The host config line is small, and listed above.
+   - The `BookInfo` rewrite is a cost of the choice. **Fixed:** restored.
+   - ZIP64 lacked its reason. **Fixed** with APPNOTE.
+10. **Small inaccuracies, all fixed:**
+    - the notes section exists only when a book has notes;
+    - "the whole suite" (WebKit skips one test);
+    - 0012 lost "every port on the listed hosts";
+    - the README named 0010 and 0011;
+    - the known issue overstated what a missing KVM means.
+11. **The re-measured figures may drift.** No change. The plan keeps a measurement the decision rests on, with its date, and these carry the date and Node version.
+12. **Writing rules:**
+    - passive voice, fixed across the ADRs (quotes stay as written);
+    - Decision bullets that weren't sentences, now sentences;
+    - near-copies of SPEC.md and CLAUDE.md in 0007, 0008, 0009 and 0013, now links.
+
+It confirmed, through `gh api` and `npm view`:
+
+- typescript-eslint's peer range, and the create-vite template;
+- the Public Suffix List line, WinterTC's list, and the changelog line;
+- the Feature's `install.sh`, and the reference firewall;
+- the figures in PRs #72, #75 and #98, and #46.
+
+**Second review (the fix commit, d9172a9):** it fetched the EPUB, XML and Android pages with `curl`.
+
+1. **The new ZIP64 line was wrong twice.** Its "only" was false, since APPNOTE 4.4.1.4 also asks for ZIP64 when a field at the end of the central directory is too small. Its EPUB 3.3 quote didn't match the spec's words. **Fixed:** both APPNOTE triggers, cited, and no EPUB quote.
+2. **"When the reader added it"** didn't fit built-in books. **Fixed:** "when the app stored it".
+3. **"Device checks on the iPhone cover those"** claimed checks no source lists. **Fixed:** "Only device checks on the iPhone can see those".
+4. **Passives and one three-idea sentence were left.** **Fixed** in 0001, 0006, 0007, 0008, 0009 and 0013.
+5. **0005's CI bullet wasn't a sentence.** **Fixed.**
+6. **0006 lost "how data is stored".** **Fixed:** "the storage format".
+7. **0008's record list read as complete.** **Fixed:** few strings and dates, and one pair per timing factor.
+8. **The known issue quoted a `kvm-ok` note.** **Fixed:** it now quotes the page's section on hypervisors. Whether an emulator would be usable stays unknown (#85).
+
+It confirmed the § 5.1 fix, the Prettier line, the _Pride and Prejudice_ paragraphs (16, 33 and 136, with only the list skipped), the firewall's four lines, the notes-section code and the README line. The last commit, 14164df, was not reviewed again.
+
+**Third review (the whole set, judged as new ADRs):** 36 findings. It fetched the pages its claims rest on, and checked the repo claims against the code.
+
+1. **Wrong facts, all fixed:**
+   - The ZIP64 line in 0009 left out APPNOTE's "MAY be used regardless", and the reason for reading no ZIP64. 0009 now gives the reason, and the new known issue holds the rest.
+   - 0005 said no phone's browser runs on Linux. Android's emulator does, but the container has no `/dev/kvm`. 0005 now says that, with the known issue.
+   - 0008 said a positions store would add "a read per book for no gain". The library reads every book with one `getAll`. 0008 now states the real trade.
+   - 0006 said code posting `SKIP_WAITING` fails both tests, but the e2e test checks only `sw.js`. Fixed in 0020.
+   - 0006 read "each pull request" into the README, which says the owner tests on devices and merges every pull request. 0006 now says only that.
+   - 0003 said logic in components needs a browser to test, but a DOM emulated in Node would do. The option now loses on the DOM the unit tests leave out (ADR 0005).
+   - "The app stores the parsed text" ignored the precached EPUBs. It now reads "The library stores", in 0019.
+   - The Codex page now covers Codex Cloud (Legacy), and the current page gives no default. 0012 names Legacy.
+   - "Only device checks" in 0005 and "every start" in 0002 are cut.
+2. **Gate 2:** 0009 and 0006 bundled decisions, and 0007 did too by the same test. Split into 0018, 0019 and 0020 (above). 0019 adds what the review found missing: `findParts` reads data the stored text lacks, and a fix to the flow or the chapter list reaches only new imports. 0005 stays one ADR, now with an options list.
+3. **Gate 3, all cut or moved:**
+   - 0013's force that restated its decision, its TypeScript-not-JSON line and its second 4.2 MB;
+   - 0012's packet counters;
+   - 0008's saving cost, now a dated consequence;
+   - 0006's line on opening deployments (0012's consequence), its copy of the known issue's build-time note and the production URL (README.md holds it);
+   - the field lists of `Chapter` and `Part`.
+4. **Consistency, all levelled:**
+   - every ADR has an options list, one "The other options lose:" bullet in Decision, and a revisit line;
+   - Context gives the options' facts, and Decision the verdicts;
+   - each figure has a date and a PR;
+   - the starter-workflow link is pinned;
+   - link labels and CLAUDE.md links take one form;
+   - "Claude Code" is the one term for the agent, and "schema" the one term for the stored data's shape;
+   - each fact is stated once.
+5. **Lost reasons for `autoMemoryEnabled` and `attribution`:** no change. Both are small cuts, and their reasons are in "Cut, and where each went" above.
+6. **Writing:** fixed. That covers 0008's record line, 0006's retire-Pages sentence, 0001's missing options, a passive in 0008, and the cause in 0009's named-entities line. The README's date is now 2026-11-27.
+
+**Verification review (96ff7bc and dc36190):** it ran `openZip` on archives it built by hand, and read vite-plugin-pwa's client code.
+
+1. **Wrong facts, all fixed:**
+   - 0020 said `autoUpdate` reloads open pages. That needs a virtual module this app doesn't import. Here it would force `skipWaiting` and `clientsClaim` on, which 0020 now quotes.
+   - "Code that posts `SKIP_WAITING` fails the unit test" missed `updateSW(true)`, which posts it without naming it. 0020 says so now.
+   - The known issue cut EPUB 3.3's sentence before "SHOULD use only those extensions when the content requires them". It overstated when APPNOTE sets a field to `0xFFFF`, and one link range stopped a line short. It also had "(not checked)" where a check was possible. All fixed, with the archives' results.
+   - 0003's WinterTC option read as if every target browser has the whole list. `URLPattern` needs Safari 26. The phrasing is fixed.
+   - 0019's date is now 2026-11-09, when the notes section and stored parts completed the decision.
+   - 0018 linked a known issue that doesn't cover paragraph kinds. It now links the verse one.
+2. **Smaller fixes:**
+   - 0019's title is limited to an EPUB's sections, with a line on pasted text;
+   - 0009's figure has a date;
+   - 0020 quotes Workbox's line that favours `generateSW`, and says only some build files change names;
+   - 0006 states its per-PR preview reason as a requirement, and its Workers line no longer reads as the guide's purpose;
+   - 0005 uses #84's words for the missing phone.
+3. **Gate 3:** 0019 dropped the notes option. SPEC.md feature 2 holds that product choice and its reason.
+4. **Consistency and writing:**
+   - 0012's verdicts are only in Decision, and its hook line names its option;
+   - "readers" no longer names both code and people in 0009;
+   - the known issue cites PR #134 and only links 0009's reason;
+   - 0003's lost option links 0005's fast start;
+   - 0006 has an "Options considered" label;
+   - 0018's file name matches its title.
+5. **Not changed:** 0020's two parts, for the reason in Noted, not fixed.
+
+The commit that fixed these, 2a5a6e2, was not reviewed again.
+
+**After the reviews (3cd8c05), as the owner asked:** an ADR documents only what is significant, and leaves out what `package.json`, the template or the code makes plain.
+
+- 0005 keeps:
+  - the fast unit tests;
+  - core's boundary in two layers;
+  - phone browsers by emulation, and what that misses;
+  - CI running both.
+- 0005 drops:
+  - its options list;
+  - Prettier, and the ESLint trade-off;
+  - the 375 px comparison;
+  - the browsers' install as root;
+  - the starter workflow and Node 24.
+- The third review's consistency pass had added options and revisit lines to every ADR. The filler ones are gone: 0001's options, and the revisit lines in 0001, 0004 (0012's covers it), 0006 (its main risk says it), 0007, 0008 and 0018.
+- `docs/adr/README.md` now asks for options and a revisit line only when there are real ones. The verification review also confirmed:
+
+- every quote in the two commits;
+- `openZip` on the ZIP64 fields;
+- the fixture sizes and _Moby Dick_'s chapters;
+- `bookId` computed only at store;
+- the `StoredText` fields;
+- the notes section's place.
+
+**Fifth review (the full final set, three agents in parallel):**
+
+- Group A: 0001, 0002, 0004, 0005, 0010, and the README.
+- Group B: 0006, 0007, 0008, 0012 and 0014.
+- Group C: 0003, 0009, 0011, 0013, and the ZIP64 known issue.
+
+Each agent judged its ADRs as new proposals, read all 14 for consistency, checked every mention citing them, and checked the PR body. They raised 49 items. None found an ADR that should be deleted or folded into another. All fixed in this commit, unless marked.
+
+1. **Wrong facts:**
+   - 0007 said the database version is the schema version. It stayed 1 while three optional fields were added. It now counts changes to the stores, and a new optional field needs none.
+   - 0012 said a change in how verse is recognised keeps the ID. Verse written as block elements gives a different ID when read as prose: `a8b56cda…` against `7d53da9a…`, checked by running `readContent` and `bookId`. 0012 now says a paragraph read as another kind keeps the ID only with the same text and line breaks.
+   - Cloudflare's Pages page changed its wording on 2026-11-28. 0006 quotes the new words, dated.
+   - README's "Numbers will not be reused" held only from #131 on. It now says so, and that older issues, PRs and `docs/reviews.md` keep the numbers of their time.
+   - Four mentions remapped in 6ece569 cited an ADR that doesn't hold them. These are `readingFlow.ts:4`, `position.ts:28`, `vite.config.ts:44` and the known issue on build-time packages, and each citation is dropped or corrected. `Dockerfile:94` now cites 0004, which says the container runs as a non-root user.
+   - The PR body had statements that were false about the final state, all fixed.
+   - Smaller fixes:
+     - 0010 cites PR #95 for its options too;
+     - the Copilot and Apple pages moved;
+     - 0013 links the chapter list's known issue;
+     - the ZIP64 entry scopes APPNOTE 4.4.1.4 to the end of the central directory;
+     - 0006's Netlify count is "at most about 20";
+     - 0014 cites MDN for `clients.claim()`;
+     - 0007's 1 MB has a source, the _Moby Dick_ fixture at 1,236,062 characters;
+     - 0012 says "an own book";
+     - 0004 drops the unconfirmed "nothing else" on the token.
+2. **Gate 3, cut:**
+   - 0011 had SPEC.md's first-open import in its title, options and Decision, and the book size range, the glob detail and the output path;
+   - 0009 had "Parsing runs on the page's main thread", since the readers don't cause it, and the descriptions of `zip.ts` and `xml.ts` that their headers hold;
+   - 0003 had the `webApis.d.ts` description;
+   - 0013 had "A pasted text is one section", which SPEC.md feature 1 holds;
+   - 0008 had the field list;
+   - 0006 had the Public Suffix List clause, which doesn't tell the hosts apart, and the device-checks repeat;
+   - 0005 had the preset names and the boundary consequence that restated its Decision;
+   - SPEC.md:154 had the technical reason for the notes section's place, which 0013 holds.
+3. **Moved:** 0006's dashboard build values moved to README.md's Try it. They have no other home, and they are config, not a decision.
+4. **Consistency:**
+   - README's Date rule is now "the day the decision took the form the ADR records". So 0003 moves to 2026-11-07 (the web-API rule), and 0005 and 0008 to 2026-11-09 (the Android projects, and progress over the flow).
+   - Facts stated twice now link one home: 0008 and 0013 on paragraph indices; 0008 and the known issue on stale progress; 0005 and 0003 on the Stop hook; 0009 and the known issue on named entities.
+   - Link labels name their SPEC.md subsections.
+   - 0006 dates its hosts table once, with no history.
+   - 0001 says "Claude Code".
+5. **Writing:**
+   - sentences with two ideas are split in 0002, 0003, 0008, 0009 and 0011;
+   - 0010's passive is gone;
+   - 0013 uses "spine item" throughout;
+   - 0014 says file names change "with their content";
+   - 0012 states SHA-256's conclusion.
+   - README's options and revisit wording is plainer.
+6. **Kept, with the reason:**
+   - **0008 keeps the position's form and its stored progress together.** `Reading` is one record written at each save, and `left` counts from the position. 0008's title now names the form.
+   - **0009 keeps the ZIP and XML readers together.** Both follow from one choice: no parsing dependency in core.
+   - **0003's WinterTC rule:** no reason is recorded for WinterTC's list over Node's own globals (PR #81 gives none), and 0003 now says so.
+7. **For the owner, not changed:**
+   - Claude Code's docs now say auto mode is the default from v2.1.283. The container runs 2.1.332, so 0004's user setting pins what is already the default.
+   - The docs suggest the `disableClaudeAiConnectors` setting over `ENABLE_CLAUDEAI_MCP_SERVERS` for one project. 0004's line still holds.
+   - The token's scopes weren't read, and the reviewers left them unverified.
+8. **For #133:** these are mentions the branch didn't touch that cite cut details or say more than their ADR, by current numbers.
+   - In the owner's files:
+     - `CLAUDE.md:12` says core uses "no DOM, React or browser APIs (ADR 0003)", but 0003 allows some web APIs.
+     - `README.md:82` says the agents "can't merge" (ADR 0004), but 0010 says merging probably isn't blocked (#96).
+   - Comments that say more than their ADR:
+     - `src/core/bookId.ts:17-18` says the ID depends on the words only, but paragraph and line breaks count too (0012).
+     - `src/core/bookId.ts:31-32` says core can't use `crypto.subtle` or `TextEncoder` (ADR 0003), but 0003's rule now allows both.
+   - Mentions that cite 0009 for what it no longer holds:
+     - `ARCHITECTURE.md:50`, `tests/builtInBooks.test.ts:4` and `tests/epub/fixtures.test.ts:2` cite it for "tests in src/core can't read files";
+     - `ARCHITECTURE.md:40` cites it for the `webApis.d.ts` rule, which is 0003's.
+   - Comments that repeat an ADR's reason instead of linking it:
+     - `vite.config.ts:16-17` repeats 0014's #46 reason;
+     - `src/ui/storage.ts:2-3` restates 0007's version line.
+   - `e2e/pwa.spec.ts:3` cites 0014 for icons and same-origin requests, which 0014 doesn't hold.
+   - #133's own lines saying 0005 holds the 360/375 px comparison and the browsers' root reason are stale: 0005 cut both.
+
+## #140 Review once, and report only findings that matter
+
+Merged 2026-12-03, branch `issue-138-review-once`.
+
+- **Earlier commits:** 847a49b to 50f040c built a two-pass system and were reviewed under it, in three passes. The owner rejected that system on 2026-12-03, and 8da5b6a replaces it. Those findings were about rules that no longer exist. This PR's earlier body lists them.
+- **Review of 8da5b6a**, the whole branch, under the new rules. 3 findings:
+  - Rule 7, the owner's review as the final check, is in none of the files. Not changed in a file: it is the reason for running the reviewer once, not a step, so this body gives it under What this gives up.
+  - `.claude/agents/reviewer.md` used "issue" for both the GitHub issue and a problem found, which breaks "One term per thing". Fixed in f943ad9: a problem found is a "finding".
+  - The template comment repeated CLAUDE.md's shape for the Review section, which breaks "One home per fact". Fixed in f943ad9: the comment points at CLAUDE.md again, and CLAUDE.md also says to list the changes named for the owner.
+- **Named for the owner:** CLAUDE.md, Workflow; `.claude/agents/reviewer.md`, rewritten in full; `.github/pull_request_template.md`'s Review comment, now back to its text on `main`. No dependency, `.devcontainer/`, `.githooks/` or data-handling code changes.
+
+## #143 Ignore Claude Code's worktree folder
+
+Merged 2026-12-03, branch `issue-142-ignore-worktrees`.
+
+- **Review of 9779e7b**, the whole branch: no findings. The reviewer checked both acceptance criteria with 3 worktrees open.
+- **Named for the owner:** none. The diff touches only `.gitignore`.
+
+## #144 Link the writing rules to their sources
+
+Merged 2026-12-03, branch `issue-137-writing-sources`.
+
+- **Review of cd96c34**, the whole branch: no findings. The reviewer found each quote on its page.
+- **After the review, at the owner's request:** 3b6c8e5 adds the sentence that names the three sources. It got no review, because CLAUDE.md, Workflow runs the reviewer again only if the owner asks.
+- **Named for the owner:** CLAUDE.md, Writing docs: the new sentence, and the links on the four rules.
+
+## #145 Make the READMEs match the app and the repo
+
+Merged 2026-12-03, branch `issue-112-readme-facts`.
+
+- **Review of dca1b7a**, the whole branch: 1 finding.
+  - `tests/fixtures/epub/README.md:7` cited only commit hashes that no branch holds, so a clone of `main` can't find them, which breaks CLAUDE.md's "link the issue or PR". Fixed in a7b76c7: the line names PR #81 and PR #89.
+- **Before the review**, dca1b7a fixed the alt text, which said every book shows when it was last opened. Built-in books show "Not opened yet".
+- **Named for the owner:** none. The diff touches only the two READMEs and the two library screenshots.
+
+## #146 Cite an ADR only for what it holds
+
+Merged 2026-12-03, branch `issue-133-adr-citations`.
+
+- **Review of 0b9fd08**, the whole branch: no findings. The reviewer read each of the 7 changed lines against its ADR, checked the new `bookId.ts` claim against MDN and WinterTC's list, confirmed the `tsconfig.core.json` reason with a probe, and read all 95 kept mentions outside `.devcontainer/`.
+- **Named for the owner:** `CLAUDE.md:12`, "browser APIs" becomes "browser-only APIs".
+
+## #147 Test that links and ADR mentions point at files that exist
+
+Merged 2026-12-03, branch `issue-141-link-test`.
+
+- **Review of 67b5077**, the whole branch: 2 findings.
+  - The HTML pattern didn't read `srcset`, so README.md's five dark-mode screenshots went unchecked: deleting `docs/images/reader-dark.png` still passed. Fixed in 4d0c13e: the test reads each `srcset` candidate, and a unit case covers it.
+  - Three comments stated outside facts without a link (git, CommonMark, Node), which breaks CLAUDE.md's "link what you read or ran". Fixed in 4d0c13e: the git and CommonMark comments link their pages. The Node comment is gone, because the test now strips `#` and `?` itself.
+- **Named for the owner:** none. The diff adds one test file and runs only a local `git ls-files`.
+
+## #149 Limit the reviewer to tools that can't edit
+
+Merged 2026-12-03, branch `issue-148-reviewer-tools`.
+
+- **Review of 9955385**, the whole branch: no findings. The reviewer had been loaded with its old tools, Read and Bash. It was told to use only Read and to run no commands, and it ran none. So it checked for stale mentions only in the 9 files it read. The `git grep` above covers the rest of the repo.
+- **Named for the owner:** `.claude/agents/reviewer.md`, its tools and brief, and `CLAUDE.md:63`. WebFetch reaches outside pages, as `curl` through Bash did before, so the reviewer reaches no new host.
+
+## #152 Move each doc's own rules into the doc's intro
+
+Merged 2026-12-06, branch `issue-150-doc-intros`.
+
+- **Review of 01688c0**, the whole branch: 2 findings.
+  - ADR 0001's link was changed while CLAUDE.md still held what it cites, which the README's "After merge" doesn't allow. Fixed in f941986: ADR 0001 is back as on `main`, and #151 repoints the link in the PR that removes the section.
+  - The test-name rule sits in ARCHITECTURE.md's Testing section, not its intro, so the reviewer won't read it on a diff that changes only tests. Not changed: such a diff touches no doc, so the reviewer wouldn't read ARCHITECTURE.md's intro either. The rule is about test files, and Testing is where the test layout lives.
+- **Named for the owner:** `.claude/agents/reviewer.md`. Step 1 also reads the intros of the docs a diff touches, and all of `docs/adr/README.md` for an ADR. Step 2 also reports a clear break of a rule in those intros.
+
+## #153 Rewrite CLAUDE.md to Anthropic's guidance, with a guide to decisions
+
+Merged 2026-12-06, branch `issue-151-claude-md`.
+
+- **Review of 0078e92**, the 1,006-word version: 3 findings, all fixed in e85bc9b. The fixes were a contradiction with SPEC.md on button words, a misquote of the memory page ("only"), and 4 rules dropped without a reason.
+- **After the review:** the owner rejected that version as still bloated. 777e83e cuts it to 554 words and moves the writing rules to the skill. It got no second review, because CLAUDE.md runs the reviewer again only if the owner asks. The findings above still hold: the button-words rule keeps "Outside SPEC.md", and the add-a-line rule now uses `/init`'s test ("only when Claude would otherwise get something wrong") instead of a repeated mistake alone.
+- **Named for the owner:** CLAUDE.md, rewritten in full, and the new `.claude/skills/writing/SKILL.md`.
