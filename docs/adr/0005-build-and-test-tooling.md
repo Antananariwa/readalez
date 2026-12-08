@@ -7,7 +7,7 @@ Status: Accepted
 
 - The unit tests have to stay fast for the Stop hook (ADR 0003).
 - Core's boundary (ADR 0003) should fail the turn that breaks it, not wait for review.
-- The app runs on iPhone, Android and desktop browsers. Neither phone's browser runs in the dev container. For Android, the container has no `/dev/kvm`, so a real Android emulator can't run there (#84). Playwright doesn't drive Safari itself, "since it relies on patches" ([Playwright, Browsers](https://playwright.dev/docs/browsers#webkit)).
+- The app runs on iPhone, Android and desktop browsers. Neither phone's browser runs in the dev container. For Android, the container has no `/dev/kvm` (#84), and whether a real Android emulator would be usable there is unknown (#85). Playwright doesn't drive Safari itself, "since it relies on patches" ([Playwright, Browsers](https://playwright.dev/docs/browsers#webkit)).
 
 ## Decision
 
