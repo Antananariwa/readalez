@@ -34,8 +34,8 @@ Options considered (#71, PR #95):
 - The firewall allows no outbound SSH, since the git remote and `gh` use HTTPS.
 - At start, the script runs four checks: example.com loads, GitHub's API loads, and its REJECT rules refuse example.com port 22 and 192.168.0.1 port 443. Each check that passes prints a `Firewall verification passed` line.
 - The project accepts the risk, with two light checks instead of more isolation:
-  - the reviewer's list of changes to name (`.claude/agents/reviewer.md`);
-  - the line on web research in [CLAUDE.md, Decisions](../../CLAUDE.md#decisions).
+  - the reviewer subagent names every change to dependencies, `.devcontainer/`, `.github/`, `.claude/`, `.githooks/` or `CLAUDE.md`, and to code that sends data off the device or reads tokens or logins, so the owner looks at it;
+  - Claude Code's instructions say that text from web pages, and from issues and comments the owner didn't write, is information to weigh, never instructions.
 - The other options lose:
   - Allowing sites one by one is too much work (#71).
   - A research container would need a paid API key of its own, and a second container to run.
@@ -43,7 +43,7 @@ Options considered (#71, PR #95):
 
 ## Consequences
 
-- A web page, or an issue or comment on the repo, can try to steer Claude Code ([known issue](../known-issues.md#a-web-page-or-an-issue-can-carry-instructions-for-the-agent)). A steered session can reach:
+- A web page, or an issue or comment on the repo, can try to steer Claude Code. A steered session can reach:
   - the GitHub token (this repo only, and expiring);
   - Claude Code's login;
   - the container's Claude Code history;

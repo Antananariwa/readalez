@@ -7,7 +7,7 @@ Status: Accepted
 
 - The unit tests have to stay fast for the Stop hook (ADR 0003).
 - Core's boundary (ADR 0003) should fail the turn that breaks it, not wait for review.
-- The app runs on iPhone, Android and desktop browsers ([SPEC.md, Devices and browsers](../../SPEC.md#devices-and-browsers)). Neither phone's browser runs in the dev container ([known issue](../known-issues.md#android-is-checked-only-by-emulation) for Android). Playwright doesn't drive Safari itself, "since it relies on patches" ([Playwright, Browsers](https://playwright.dev/docs/browsers#webkit)).
+- The app runs on iPhone, Android and desktop browsers. Neither phone's browser runs in the dev container. For Android, the container has no `/dev/kvm`, so a real Android emulator can't run there (#84). Playwright doesn't drive Safari itself, "since it relies on patches" ([Playwright, Browsers](https://playwright.dev/docs/browsers#webkit)).
 
 ## Decision
 
@@ -26,6 +26,6 @@ Status: Accepted
 
 - Playwright's WebKit "is derived from the latest WebKit main branch sources, often before these updates are incorporated into Apple Safari" ([Playwright, Browsers](https://playwright.dev/docs/browsers#webkit)). So it catches differences in the engine. It can also pass a feature that the phone's older Safari lacks.
 - WebKit misses what only an iPhone shows, such as the installed app, the on-screen keyboard, safe areas and device speed.
-- No real Android browser runs in these checks ([known issue](../known-issues.md#android-is-checked-only-by-emulation)).
-- The dev container's image holds the browsers, so a Playwright bump needs the owner to rebuild it (`tests/tooling/playwright-version.test.ts`).
+- No real Android browser runs in these checks.
+- The dev container's image holds the browsers for one Playwright version, so a Playwright bump needs the owner to rebuild it. A unit test fails when `package.json` and the image name different versions.
 - Each Playwright project runs the suite again, so each one adds to the time `npm run e2e` takes.

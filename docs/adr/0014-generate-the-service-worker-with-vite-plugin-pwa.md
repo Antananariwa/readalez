@@ -5,8 +5,8 @@ Status: Accepted
 
 ## Context
 
-- The installed app must reload without a network after the first visit ([SPEC.md feature 12, Offline](../../SPEC.md#offline)). So a service worker has to precache every build file, some under names that change with their content.
-- A new version must never apply while you read ([SPEC.md feature 12, Updates](../../SPEC.md#updates)).
+- The installed app must reload without a network after the first visit. So a service worker has to precache every build file, some under names that change with their content.
+- A new version must never apply while you read.
 - vite-plugin-pwa generates the worker with Workbox, in one of two strategies ([vite-plugin-pwa, Service Worker Strategies And Behaviors](https://vite-pwa-org.netlify.app/guide/service-worker-strategies-and-behaviors)):
   - with `generateSW`, "you don't need to write the code for the service worker";
   - with `injectManifest`, it "will compile your custom service worker and inject its precache manifest".
@@ -38,6 +38,6 @@ Options considered:
 
   Neither test sees a library call that posts the message, such as vite-plugin-pwa's `updateSW(true)`.
 
-- The first launch after a deploy can still show the old version ([known issue](../known-issues.md#a-restart-can-still-show-the-old-version)).
-- `vite-plugin-pwa` brings in `workbox-build`, whose build-time packages have open npm advisories ([known issue](../known-issues.md#build-time-packages-have-open-npm-advisories)).
+- The first launch after a deploy can still show the old version, as seen in #40 and #46.
+- `vite-plugin-pwa` brings in `workbox-build`, whose build-time packages have open npm advisories: on 2026-11-24, `npm audit` reported 4 moderate vulnerabilities, in `glob`, `minimatch`, `workbox-build` and `vite-plugin-pwa`.
 - Revisit the update model with #22, which decides whether the app posts `SKIP_WAITING`.

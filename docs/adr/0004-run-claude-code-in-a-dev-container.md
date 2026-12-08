@@ -38,7 +38,7 @@ Options considered:
 ## Consequences
 
 - Claude Code runs as a non-root user and reaches only what the firewall allows (ADR 0010).
-- The firewall fails open: if `init-firewall.sh` fails, the container runs without it ([known issue](../known-issues.md#the-firewall-fails-open)).
+- The firewall fails open: if `init-firewall.sh` fails, the container runs without it.
 - No volume holds `gh`'s login, so the token never sits on a volume, and each rebuild needs a new login.
 - A change to `.devcontainer/` takes effect only when the owner rebuilds.
 - Anthropic's later changes to its files don't reach this copy by themselves.

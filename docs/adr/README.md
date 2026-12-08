@@ -8,13 +8,15 @@ A decision is significant when it affects the app's structure, its quality attri
 
 - A significant decision gets its ADR in the same PR as the decision.
 - Any other decision is small and gets no ADR, even when an ADR names it. Examples: how one function or component is written, a test helper, a single lint rule. Joel Parker Henderson's ADR guide skips an ADR "when a decision is limited in scope and time and risk and cost" ([architecture-decision-record](https://github.com/joelparkerhenderson/architecture-decision-record)). A small decision's reason goes in the PR, or in a comment when it belongs to that code. If it puts a line of an ADR out of date, that ADR gets a dated note ([After merge](#after-merge)).
-- These never go in an ADR, even when they matter, because each has its own home:
+- These never get an ADR, even when they matter, because each has its own home:
   - product behaviour and its reasons: SPEC.md;
   - rules for working and writing: CLAUDE.md, and the agents and skills in `.claude/`;
   - a doc's layout and the rules for that doc alone: its intro;
   - how-to steps: a comment or script next to the code they apply to.
 
   ADR 0001, the decision to keep ADRs, is the one exception. The first ADR of [adr-tools](https://github.com/npryce/adr-tools/blob/b3279baf9be2207d1a4f4bbd608fd0b591c72aee/doc/adr/0001-record-architecture-decisions.md) records the same decision.
+
+  An ADR may still state, in its own words, the product need or working rule behind its decision. Nygard's Context holds the forces at play, "including technological, political, social, and project local" ([Nygard](https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions)).
 
 ## Format
 
@@ -26,6 +28,8 @@ Each ADR follows Nygard's format, with a Date line added, and runs to one or two
 - **Context:** the forces at play when the decision was made, with links to what was read, and the options weighed, if any were.
 - **Decision:** what was decided, in full sentences, and why the other options were not chosen.
 - **Consequences:** what follows from the decision, good and bad, and when to revisit it, if anything would call for that.
+
+An ADR states its context in its own words, as it stood on its date. It links only to outside sources and other ADRs, and names a file in the repo only as it was then, never as the source of a fact. Microsoft's guidance allows a linked document only as extra material: "the decision must be clear and stand alone without that material" ([Azure Well-Architected Framework](https://learn.microsoft.com/en-us/azure/well-architected/architect-role/architecture-decision-record)).
 
 ## Numbers
 

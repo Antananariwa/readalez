@@ -5,13 +5,13 @@ Status: Accepted
 
 ## Context
 
-The owner tests features on physical devices ([SPEC.md, How features are checked](../../SPEC.md#how-features-are-checked)) and merges every pull request ([README.md, How it's built](../../README.md#how-its-built)). The host must:
+The owner tests features on physical devices and merges every pull request. The host must:
 
 - serve static files over HTTPS, free for a public repo;
 - deploy `main` to production and give each PR a preview URL, so the owner can check a PR on devices before merging it;
 - give each preview its own origin, so its service worker and storage never touch production's or another preview's. A preview that changes the schema must not touch the owner's real library (ADR 0007);
-- deploy without a workflow file, since CI workflow files need the owner's access ([CLAUDE.md, Decisions](../../CLAUDE.md#decisions));
-- add no analytics, cookies or scripts, since the app sends no requests to other sites ([SPEC.md feature 13, No requests to other sites](../../SPEC.md#no-requests-to-other-sites)).
+- deploy without a workflow file, since CI workflow files need the owner's access;
+- add no analytics, cookies or scripts, since the app sends no requests to other sites.
 
 Options considered: the hosts below, on their free plans, as their docs read on 2026-11-26.
 
@@ -26,7 +26,7 @@ Options considered: the hosts below, on their free plans, as their docs read on 
 
 - Cloudflare Pages hosts the app, connected through Cloudflare's GitHub app. It meets every requirement without switching anything off.
 - Each branch's alias stays the same across pushes, so an app installed from a PR's preview keeps working while the PR changes.
-- Its build settings live in the owner's Cloudflare dashboard ([README.md, Try it](../../README.md#try-it)).
+- Its build settings live in the owner's Cloudflare dashboard: `npm run build` into `dist`, with `NODE_VERSION=24`.
 - The other options lose:
   - Vercel and Netlify each add their own tool to previews.
   - Netlify also pauses every site once a month's credits are spent.
