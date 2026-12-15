@@ -10,7 +10,8 @@ Claude Code builds most of this project, across many separate sessions. A sessio
 ## Decision
 
 - Record each significant technical decision as an Architecture Decision Record in `docs/adr/`, one decision per file, in Nygard's format.
-- [README.md, Which decisions get an ADR](README.md#which-decisions-get-an-adr) says which decisions get one. [README.md](README.md) gives the format, the numbering and how a merged ADR may change.
+- A decision is significant when it affects the app's structure, its quality attributes (such as performance, size, security or offline use), its dependencies or interfaces, or how it is built, tested or developed. A decision that is hard to reverse is significant too.
+- A changed decision gets a new ADR, which says which ADR it supersedes or amends.
 
 ## Consequences
 

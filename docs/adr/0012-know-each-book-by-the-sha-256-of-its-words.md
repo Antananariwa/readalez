@@ -5,8 +5,8 @@ Status: Accepted
 
 ## Context
 
-- The backup file merges books into another device, and "Books match by text" there ([SPEC.md feature 9, Import](../../SPEC.md#import)). So a book needs an ID that is the same on every device that holds it.
-- An own book can be renamed ([SPEC.md feature 4](../../SPEC.md#4-library)), and the parsers' rules for paragraph kinds, such as verse, still miss cases ([known issue](../known-issues.md#unusual-namespace-prefixes-lose-verse-and-the-nav)).
+- The backup file merges books into another device, and books match by text there. So a book needs an ID that is the same on every device that holds it.
+- An own book can be renamed, and the parsers' rules for paragraph kinds still miss cases: a book that binds the EPUB namespace to another prefix reads its verse as prose (ADR 0009).
 
 Options considered:
 

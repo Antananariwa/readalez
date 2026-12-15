@@ -5,15 +5,15 @@ Status: Accepted
 
 ## Context
 
-- Books, progress, settings and reading sessions stay in the browser's storage, with no server ([SPEC.md, Everything stays on the device](../../SPEC.md#everything-stays-on-the-device)).
+- Books, progress, settings and reading sessions stay in the browser's storage, with no server.
 - The stored data will change shape as features arrive, so the database needs a version from the start.
-- A novel's text runs to over a million characters: _Moby Dick_'s fixture holds 1,236,062 (`tests/fixtures/epub/`, PR #134). The library lists every book without loading their texts.
+- A novel's text runs to over a million characters: _Moby Dick_'s test EPUB holds 1,236,062 (PR #134). The library lists every book without loading their texts.
 
 Options considered:
 
 - **localStorage.** It holds "string-only key/value pairs", "5 MiB of local storage" per origin ([MDN, Storage quotas](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria#web_storage)). It is "synchronous in nature", "blocking the execution of other JavaScript code" ([MDN, Web Storage API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API#concepts_and_usage)).
 - **IndexedDB.** It stores "any objects supported by the structured clone algorithm", in transactions. It works asynchronously, "so as not to block applications" ([MDN, IndexedDB API](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API#key_concepts_and_usage)). Each browser sets its own quota ([MDN, Storage quotas](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria#other_web_technologies)).
-- **IndexedDB through `idb`** (ISC, allowed by [SPEC.md feature 13](../../SPEC.md#licenses)): promises over the same API.
+- **IndexedDB through `idb`** (ISC, a license the app allows for its dependencies): promises over the same API.
 
 ## Decision
 
@@ -26,7 +26,7 @@ Options considered:
   Adding a book writes both in one transaction, and deleting removes both in one, so a failure leaves nothing half-saved.
 
 - The other options lose:
-  - `idb` would add a dependency, with the costs that [CLAUDE.md, Code](../../CLAUDE.md#code) lists, for little code saved.
+  - `idb` would add a dependency, and with it download size on phones, updates and license notices, for little code saved.
   - localStorage would hold each book as one string, read and written in one blocking call, under a quota a few novels could fill.
 
 ## Consequences

@@ -5,7 +5,7 @@ Status: Accepted
 
 ## Context
 
-The app has to run on iPhone, on Android and in desktop browsers ([SPEC.md, Devices and browsers](../../SPEC.md#devices-and-browsers)), with no app-store fees. TypeScript and React are the owner's strongest stack. C# or Python would have widened the owner's portfolio, which the app is part of ([SPEC.md, Public](../../SPEC.md#public)).
+The app has to run in Safari on iPhone, in Chrome on Android, and in Chrome, Edge and Firefox on desktop, with no app-store fees. Except in Firefox, it also has to run as an app installed from the browser. TypeScript and React are the owner's strongest stack. C# or Python would have widened the owner's portfolio, which the app is part of.
 
 Options considered:
 
@@ -16,7 +16,7 @@ Options considered:
 - **C# (Blazor WebAssembly) or Python (Pyodide) in the browser.** The browser downloads the runtime before the app starts:
   - Blazor downloads "the .NET runtime", so its "Download size is larger, and components take longer to load" ([ASP.NET Core Blazor hosting models](https://learn.microsoft.com/en-us/aspnet/core/blazor/hosting-models)).
   - Pyodide's loader "manages downloading the runtime" ([Pyodide, Downloading and deploying](https://pyodide.org/en/stable/usage/downloading-and-deploying.html)).
-- **A PWA in TypeScript.** It runs in every target browser, and installs where SPEC.md lists an installed app. On iPhone, Safari installs it through Add to Home Screen ([MDN, Installing PWAs](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Installing)).
+- **A PWA in TypeScript.** It runs in every target browser, and installs where an installed app is needed. On iPhone, Safari installs it through Add to Home Screen ([MDN, Installing PWAs](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Installing)).
 
 ## Decision
 
@@ -29,5 +29,5 @@ Build a PWA in TypeScript, with React for the UI.
 ## Consequences
 
 - One codebase covers iPhone, Android and desktop browsers.
-- Every feature has to work in Safari on iPhone, since SPEC.md supports iPhone through Safari and its installed app.
+- Every feature has to work in Safari on iPhone, since the app supports iPhone through Safari and the app installed from it.
 - Revisit if the app needs features or distribution that only native apps get.

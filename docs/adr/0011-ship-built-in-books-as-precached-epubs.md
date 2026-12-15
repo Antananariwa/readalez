@@ -5,12 +5,12 @@ Status: Accepted
 
 ## Context
 
-The built-in books ([SPEC.md feature 3](../../SPEC.md#3-built-in-books)) bring these forces:
+The built-in books, free books in the library from the first visit, bring these forces:
 
 - **Size.** On 2026-11-12, the 24 EPUBs, built without their pictures, totalled 4,244,389 bytes (PR #98). The built app without them was 333 KB on 2026-11-26 (`du -sb --exclude=books dist`, PR #134).
-- **Offline.** Every book has to work offline after the first visit ([SPEC.md feature 12, Offline](../../SPEC.md#offline)).
-- **Import time.** On 2026-11-26, in Node v24.22.2 on the dev container, parsing all 24 took about 0.5 s. Parsing them and splitting them into words took 12.5 to 12.8 s (two runs of a script not in the repo, PR #134). SPEC.md feature 3 imports each book on its first open ([First open](../../SPEC.md#first-open)).
-- **One code path.** They go through the same import as the reader's own EPUBs (SPEC.md feature 3), so they test it too.
+- **Offline.** Every book has to work offline after the first visit.
+- **Import time.** On 2026-11-26, in Node v24.22.2 on the dev container, parsing all 24 took about 0.5 s. Parsing them and splitting them into words took 12.5 to 12.8 s (two runs of a script not in the repo, PR #134). The app imports each book on its first open, not all of them on the first visit.
+- **One code path.** They go through the same import as the reader's own EPUBs, so they test it too.
 - **A source anyone can check.** Each book has to show where it came from, so anyone can rebuild it.
 
 Options considered:
@@ -27,10 +27,10 @@ Options considered:
   - Two runs on 2026-11-12 gave files with the same SHA-256 (PR #98).
 - **A generated catalog:** the same script writes `src/core/builtInBooks.ts`.
   - `describeBook` in `scripts/builtInBook.ts` works each entry out with the same core code the app imports with.
-  - The library lists the built-in books from it without reading their files (SPEC.md feature 3).
+  - The library lists the built-in books from it, at 0% with their time left, without reading their files.
 - **Precached by the service worker** (ADR 0014), which then answers a fetch for a book from the cache, online or not.
 - The other options lose:
-  - Parsed JSON would skip the import code that SPEC.md feature 3 has them test.
+  - Parsed JSON would skip the import code, so the books would no longer test it.
   - Downloading on first open would leave unopened books unreadable offline.
   - Building during `npm run build` would make every build, Cloudflare's included, depend on GitHub.
 

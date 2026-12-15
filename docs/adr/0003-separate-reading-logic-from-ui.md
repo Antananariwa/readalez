@@ -5,7 +5,7 @@ Status: Accepted
 
 ## Context
 
-The reading logic is the heart of the app: splitting text into words, the focus letter, timing, and parsing imported texts. Much of it is timing. Claude Code's Stop hook runs `npm run check`, unit tests included, at the end of every turn unless the working tree is clean and at `origin/main` (`.claude/hooks/check.sh`). So the unit tests have to finish in seconds, and browser tests take far longer.
+The reading logic is the heart of the app: splitting text into words, the focus letter, timing, and parsing imported texts. Much of it is timing. Claude Code's Stop hook runs `npm run check`, unit tests included, at the end of every turn unless the working tree is clean and at `origin/main`. So the unit tests have to finish in seconds, and browser tests take far longer.
 
 Options considered:
 
@@ -21,7 +21,7 @@ Options considered:
 - Reading logic lives in `src/core/` as plain TypeScript, with unit tests. `src/ui/` renders it with React and holds no reading logic.
 - `src/core/` uses no DOM, React or Node APIs. It may use a web API only if both of these hold:
   - The API is in WinterTC's list.
-  - Every target browser has it ([SPEC.md, Devices and browsers](../../SPEC.md#devices-and-browsers)).
+  - Every target browser has it: Safari on iOS 18.4 and later, and the current Chrome, Edge and Firefox.
 
   So core runs the same in the unit tests in Node and in every target browser. No reason is recorded for taking WinterTC's list rather than Node's own list of globals.
 

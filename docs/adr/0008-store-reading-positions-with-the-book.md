@@ -5,10 +5,10 @@ Status: Accepted
 
 ## Context
 
-- The app saves a book's position often ([SPEC.md feature 4, Saving progress](../../SPEC.md#saving-progress)).
-- The library shows each book's progress and time left, both over the reading flow ([SPEC.md feature 4, Progress and time left](../../SPEC.md#progress-and-time-left)). Time left comes from each word's duration. That needs the text split into words and timed. Splitting is the slow part of a save (ADR 0007).
-- A saved position must survive changes to the splitting rules ([SPEC.md feature 4, Positions survive updates](../../SPEC.md#positions-survive-updates)).
-- The backup file merges positions per book ([SPEC.md feature 9, Import](../../SPEC.md#import)).
+- The app saves a book's position often: every 2 seconds while playing, at each pause and each move while paused, on leaving the reader, and when the app goes to the background.
+- The library shows each book's progress and time left, both over the reading flow. Time left comes from each word's duration. That needs the text split into words and timed. Splitting is the slow part of a save (ADR 0007).
+- A saved position must survive changes to the splitting rules.
+- The backup file merges positions per book.
 
 Options considered:
 
@@ -21,7 +21,7 @@ Options considered:
 - **The position** is the section, paragraph and word indices that `Word` carries (`Position`). `findPosition` finds it again in a fresh split, in the same paragraph, whose index the stored text keeps (ADR 0013).
 - **The app stores progress with the position,** and works it out at each save, so the library splits no text.
   - `left` counts the reading flow's remaining words by timing factor, as `[factor, count]` pairs.
-  - Time left at any speed is then the sum of count × the factor's rounded duration (`bookTimeLeft`). This equals `timeLeft` from that word exactly, since `wordDuration` rounds each word the same way (`src/core/position.test.ts`).
+  - Time left at any speed is then the sum of count × the factor's rounded duration (`bookTimeLeft`). This equals `timeLeft` from that word exactly, since `wordDuration` rounds each word the same way. A unit test checks it (PR #75).
 - The other options lose:
   - A store of its own would make the library read two stores and match them by ID, to spare a rewrite of a small record at each save.
   - Progress worked out at each showing would split every text in the library.
@@ -31,5 +31,5 @@ Options considered:
 
 - Each save rewrites the book's whole `BookInfo` record. The record holds a few strings and dates, the position, and `left`, with one pair per timing factor among the words left.
 - On 2026-11-06, in Node on the dev container, a 481,400-word text took 7 ms to prepare at open, and each save 0.7 to 1.4 ms (`progressTable`, PR #75).
-- Progress and time left in the library can be out of date after an update ([known issue](../known-issues.md#progress-in-the-library-can-be-out-of-date-after-an-update)).
-- In a merge, "the position from whichever device read it last wins" (SPEC.md feature 9). That needs the time of the last save, which `openedAt` only approximates. #21 decides whether to add one.
+- Progress and time left in the library can be out of date after an update.
+- In a merge, the position from whichever device read the book last wins. That needs the time of the last save, which `openedAt` only approximates. #21 decides whether to add one.
