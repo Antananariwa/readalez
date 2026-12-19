@@ -1,0 +1,64 @@
+import { describe, expect, it } from "vitest";
+import {
+  DEFAULT_SETTINGS,
+  HIGHLIGHTS,
+  TEXT_SIZES,
+  THEMES,
+  readSettings,
+} from "./settings.ts";
+
+describe("settings", () => {
+  // Pinned to SPEC.md features 5, 6 and 8.
+  it("offers SPEC.md's choices and defaults", () => {
+    expect(THEMES).toEqual(["system", "light", "dark"]);
+    expect(HIGHLIGHTS).toEqual(["red", "orange", "green", "blue", "off"]);
+    expect(TEXT_SIZES).toEqual([24, 28, 32, 36, 40]);
+    expect(DEFAULT_SETTINGS).toEqual({
+      wpm: 300,
+      highlight: "red",
+      theme: "system",
+      textSize: 36,
+    });
+  });
+});
+
+describe("readSettings", () => {
+  it("reads back stored settings", () => {
+    const stored = {
+      wpm: 450,
+      highlight: "blue",
+      theme: "dark",
+      textSize: 40,
+    };
+    expect(readSettings(stored)).toEqual(stored);
+  });
+
+  it("gives the defaults when nothing usable is stored", () => {
+    for (const stored of [undefined, null, "dark", 42, []]) {
+      expect(readSettings(stored)).toEqual(DEFAULT_SETTINGS);
+    }
+  });
+
+  it("replaces each unknown value with its default and keeps the rest", () => {
+    expect(
+      readSettings({
+        wpm: "fast",
+        highlight: "purple",
+        theme: "dark",
+        textSize: 37,
+      }),
+    ).toEqual({ ...DEFAULT_SETTINGS, theme: "dark" });
+  });
+
+  it("moves a speed to the nearest allowed one", () => {
+    expect(readSettings({ wpm: 2000 }).wpm).toBe(1000);
+    expect(readSettings({ wpm: 454 }).wpm).toBe(450);
+    expect(readSettings({ wpm: Number.NaN }).wpm).toBe(300);
+  });
+
+  it("leaves out fields it doesn't know", () => {
+    expect(readSettings({ ...DEFAULT_SETTINGS, filter: "mine" })).toEqual(
+      DEFAULT_SETTINGS,
+    );
+  });
+});

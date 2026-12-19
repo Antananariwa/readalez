@@ -22,11 +22,19 @@ export async function goToAddText(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Add text" }).click();
 }
 
-/** Opens the reader on `text` with the page's clock paused. */
-export async function openReader(page: Page, text: string): Promise<void> {
+/**
+ * Opens the reader on `text` with the page's clock paused. `setup` runs in
+ * the library first, such as to change settings.
+ */
+export async function openReader(
+  page: Page,
+  text: string,
+  setup?: (page: Page) => Promise<void>,
+): Promise<void> {
   await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
   await page.goto("/");
   await page.clock.pauseAt(new Date("2026-01-01T00:01:00Z"));
+  if (setup) await setup(page);
   await page.getByRole("button", { name: "Add text" }).click();
   await page.getByLabel("Paste text").fill(text);
   await page.getByRole("button", { name: "Save" }).click();
@@ -44,4 +52,56 @@ export function ownRows(page: Page): Locator {
     .getByRole("list", { name: "Library" })
     .getByRole("listitem")
     .filter({ has: page.getByRole("button", { name: /^Options for / }) });
+}
+
+export interface Measures {
+  focus: number;
+  ticks: number[];
+  fontSize: number;
+  word: { left: number; right: number };
+  frame: { left: number; right: number };
+}
+
+/** Centres of the focus letter and the ticks, and the word's extent. */
+export function measure(page: Page): Promise<Measures> {
+  return page.evaluate(() => {
+    const rect = (testId: string) =>
+      document
+        .querySelector(`[data-testid=${testId}]`)!
+        .getBoundingClientRect();
+    const centre = (r: DOMRect) => r.left + r.width / 2;
+    const before = document.querySelector(".before")!.getBoundingClientRect();
+    const after = document.querySelector(".after")!.getBoundingClientRect();
+    const line = document.querySelector(".frame-line")!.getBoundingClientRect();
+    return {
+      focus: centre(rect("focus")),
+      ticks: [...document.querySelectorAll("[data-testid=tick]")].map((t) =>
+        centre(t.getBoundingClientRect()),
+      ),
+      fontSize: parseFloat(
+        getComputedStyle(document.querySelector("[data-testid=word]")!)
+          .fontSize,
+      ),
+      word: { left: before.left, right: after.right },
+      frame: { left: line.left, right: line.right },
+    };
+  });
+}
+
+/**
+ * The contrast ratio of two CSS colours in `rgb()` form, as WCAG 2.2 defines
+ * it: https://www.w3.org/TR/WCAG22/#dfn-contrast-ratio
+ */
+export function contrast(a: string, b: string): number {
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (light! + 0.05) / (dark! + 0.05);
+}
+
+/** WCAG 2.2's relative luminance: https://www.w3.org/TR/WCAG22/#dfn-relative-luminance */
+function luminance(colour: string): number {
+  const [r, g, b] = (colour.match(/\d+(\.\d+)?/g) ?? [])
+    .slice(0, 3)
+    .map((n) => Number(n) / 255)
+    .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
 }

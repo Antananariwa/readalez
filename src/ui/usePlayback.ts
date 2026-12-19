@@ -64,22 +64,23 @@ export interface PlaybackControls {
  * Playback of `timing`, paused at word `start`, or on the Finished card when
  * `startFinished` is set (a saved place, #13). Reading follows `flow` (#15):
  * it jumps over skipped parts, finishes after the flow's last word, and in a
- * skipped part stops at its end.
+ * skipped part stops at its end. It starts at `startWpm`, the default speed
+ * (SPEC.md feature 6); slower and faster change the speed until unmounted.
  */
 export function usePlayback(
   timing: Timing,
   start = 0,
   startFinished = false,
   flow: Flow = readingFlow(timing.words),
+  startWpm = DEFAULT_WPM,
 ): PlaybackControls {
   const [index, setIndex] = useState(start);
   const [playing, setPlaying] = useState(false);
   const [finished, setFinished] = useState(startFinished);
-  // Kept across reloads in #18.
-  const [wpm, setWpm] = useState(DEFAULT_WPM);
+  const [wpm, setWpm] = useState(startWpm);
   // The speed as of the last change, for steps that come faster than
   // renders (a held speed button).
-  const speed = useRef(DEFAULT_WPM);
+  const speed = useRef(startWpm);
   const playback = useRef<Playback | null>(null);
   const starts = useMemo(() => sentenceStarts(timing.words), [timing]);
   const flowStarts = useMemo(
