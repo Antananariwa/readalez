@@ -219,5 +219,9 @@ export async function deleteAllData(): Promise<void> {
     tx.objectStore(BOOKS).clear();
     tx.objectStore(TEXTS).clear();
   });
-  localStorage.removeItem(SETTINGS);
+  try {
+    localStorage.removeItem(SETTINGS);
+  } catch {
+    // Storage is blocked, so no settings were stored to remove.
+  }
 }

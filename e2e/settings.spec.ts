@@ -252,6 +252,32 @@ test("Delete all data leaves only the built-in books, at 0%, and the default set
   }
 });
 
+test("Delete all data still finishes when the browser blocks localStorage", async ({
+  page,
+}) => {
+  // A browser that blocks storage throws on any use of localStorage (MDN,
+  // Window.localStorage), so no settings were stored to remove.
+  await page.addInitScript(() => {
+    Storage.prototype.removeItem = () => {
+      throw new DOMException("Blocked", "SecurityError");
+    };
+  });
+  await page.goto("/");
+  await openSettings(page);
+  await choose(page, "Theme", "Dark");
+  await page.getByRole("button", { name: "Delete all data…" }).click();
+  await page
+    .getByRole("dialog", { name: "Delete all data?" })
+    .getByRole("button", { name: "Delete" })
+    .click();
+  await expect(page.getByRole("heading", { name: "Readalez" })).toBeVisible();
+  await openSettings(page);
+  await expect(choice(page, "Theme", "System")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});
+
 /** Three paragraphs of Jekyll and Hyde (public domain), 73 words. */
 const threeParagraphs = storyOfTheDoor.paragraphs
   .slice(5, 8)
