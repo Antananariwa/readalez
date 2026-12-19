@@ -19,16 +19,17 @@ The reading logic.
 - **Timing:** `durations.ts` gives each word its duration (`Timing`), from the values in `timingValues.ts`. `schedule.ts` says which word shows at a given moment. `timeLeft.ts` works out time left.
 - **Reading flow:** `readingFlow.ts` holds the reading flow over the words (`Flow`), its parts (`Part`, ADR 0013) and where chapters start. `chapterText.ts` gives the paused view a chapter's paragraphs.
 - **Library and positions:** `library.ts` holds what the library knows about a book (`BookInfo`). `bookId.ts` names a book by the SHA-256 of its words (ADR 0012). `position.ts` holds a position (`Position`) and the progress and time left saved with it (ADR 0008). `builtInBooks.ts` is the built-in books' catalog.
+- **Settings:** `settings.ts` holds the settings a reader chooses (`Settings`), their defaults, and `readSettings`, which checks what storage gives back.
 
 ### `src/ui/`
 
 React components, and the code that uses the page, the browser's storage and the service worker. `main.tsx` starts the app.
 
-- **Screens:** `App.tsx` switches between the screens, one component each, such as `Library.tsx` and `Reader.tsx`, in React state with no router. It also joins core to storage: it stores new books, opens them, and fetches a built-in book's EPUB on its first open.
+- **Screens:** `App.tsx` switches between the screens, one component each, such as `Library.tsx`, `Settings.tsx` and `Reader.tsx`, in React state with no router. It also joins core to storage: it stores new books, opens them, and fetches a built-in book's EPUB on its first open. It holds the settings and applies them to the page.
 - **Reader:** `Reader.tsx` holds the reader and its controls. `WordFrame.tsx` draws the word frame, and `PausedText.tsx` the paused view. `usePlayback.ts` holds the playback state and controls (`PlaybackControls`) and runs the `requestAnimationFrame` loop that drives `schedule.ts`.
-- **Storage and import:** `storage.ts` keeps the library in IndexedDB (ADR 0007), positions included (ADR 0008). `importEpub.ts` reads an EPUB file with import progress (`readEpub`), for an import and for a built-in book's first open (ADR 0011).
+- **Storage and import:** `storage.ts` keeps the library in IndexedDB (ADR 0007), positions included (ADR 0008), and the settings in localStorage (ADR 0015). `importEpub.ts` reads an EPUB file with import progress (`readEpub`), for an import and for a built-in book's first open (ADR 0011).
 - **Offline:** `registerServiceWorker.ts` registers the service worker that `vite-plugin-pwa` builds from `vite.config.ts`. The same config writes the web app manifest and precaches the built-in books (ADR 0014, ADR 0011).
-- `styles.css` holds the layout, including where the focus point sits, and the light and dark themes.
+- `styles.css` holds the layout, including where the focus point sits, the light and dark themes, the highlight colours and the text sizes. An inline script in `index.html` sets a theme chosen in Settings before the first paint (ADR 0015).
 
 ### Other folders
 

@@ -217,7 +217,7 @@ The home screen. Lists every book, built-in or own: most recently opened first, 
 
 Three: all books, built-in only, own only. The built-in books' filter is labelled **Public**. Exactly one is on; all books at first. Kept while you read a book and come back. A reload resets to all books.
 
-Rationale: Three choices, one always on: plainly shows what the list holds. **Public**: free for anyone, as public-domain books are, without naming a genre, so a non-classic fits too. A reload resets until settings are stored (#18).
+Rationale: Three choices, one always on: plainly shows what the list holds. **Public**: free for anyone, as public-domain books are, without naming a genre, so a non-classic fits too. Not stored with the settings: no reason recorded.
 
 #### Saving progress
 
@@ -274,9 +274,9 @@ Rationale: The eyes never move. Left of centre: most of a word sits right of its
 The focus letter in the highlight colour, red by default; the rest of the word in the text colour. Settings:
 
 - Highlight off: the focus letter takes the text colour and stays in place.
-- A few highlight colours, each with at least 3:1 contrast against the background, in both themes.
+- Highlight colours: red, orange, green and blue. Each has a shade per theme, with at least 3:1 contrast against the background.
 
-Rationale: Some readers find the colour distracting; colour-blind readers need a choice. 3:1: WCAG's minimum contrast for large text ([WCAG 2.2, 1.4.3](https://www.w3.org/TR/WCAG22/#contrast-minimum)).
+Rationale: Some readers find the colour distracting; colour-blind readers need a choice. 3:1: WCAG's minimum contrast for large text ([WCAG 2.2, 1.4.3](https://www.w3.org/TR/WCAG22/#contrast-minimum)). Orange, green and blue come from Okabe and Ito's palette, as R's `palette.colors()` gives it ([`colorstuff.R`](https://github.com/wch/r-source/blob/780021752eb83a71e2198019acf069ba8741103b/src/library/grDevices/R/colorstuff.R#L277-L281)).
 
 #### Long words
 
@@ -305,9 +305,9 @@ Rationale: Spaces keep the text as written. An opening mark belongs to the word 
 
 #### Text size
 
-The largest text size is the largest at which a 13-letter word such as "comprehension" fits a 375-px-wide screen in portrait. A word that still doesn't fit shrinks while it shows; never clipped.
+Five sizes: 24, 28, 32, 36 and 40 px, with 36 by default. The largest is the largest at which a 13-letter word such as "comprehension" fits a 375-px-wide screen in portrait. A word that still doesn't fit shrinks while it shows; never clipped.
 
-Rationale: No reason recorded for 375 px ([Open questions](#open-questions)).
+Rationale: No reason recorded for 375 px ([Open questions](#open-questions)). rsvp-speed-reader offers four sizes, from ×0.85 to ×1.45 of its default ([`reader.js`](https://github.com/valentinbayard/rsvp-speed-reader/blob/3e27123cebbcdee7b3988ddbe05ea52858f44a2c/web/reader/reader.js#L749)). Its default, `clamp(30px, 9.5vw, 58px)` ([`reader.css`](https://github.com/valentinbayard/rsvp-speed-reader/blob/3e27123cebbcdee7b3988ddbe05ea52858f44a2c/web/reader/reader.css#L29-L30)), comes to 35.6 px on a 375-px screen.
 
 ### 6. Timing
 
@@ -315,9 +315,9 @@ Each word shows for a time set by the speed, plus pauses at punctuation, sentenc
 
 #### Speed
 
-100 to 1,000 words per minute, in steps of 10, starting at 300. One speed for all books. A change takes effect from the next word. The speed is the base speed: an ordinary word shows for 60,000 ÷ wpm milliseconds, 200 ms at 300 wpm. Pauses add to it, so the real average runs below the setting.
+100 to 1,000 words per minute, in steps of 10. Every book opens at the default speed, 300 until changed in Settings ([feature 8](#8-settings)). The reader's slower and faster change the speed until you leave the book. A change takes effect from the next word. The speed is the base speed: an ordinary word shows for 60,000 ÷ wpm milliseconds, 200 ms at 300 wpm. Pauses add to it, so the real average runs below the setting.
 
-Rationale: No reason recorded for the range. Base speed: the convention of other Spritz-style readers, as in Speeedy's [`msPerWord`](https://github.com/sami-29/speeedy/blob/028caa2d41eebb8c54309e4eebfb06f253ccc9f9/src/services/rsvp-engine.ts#L417), and close to speedread's [`$wordtime`](https://github.com/pasky/speedread/blob/375214f3dcff0082770f26b3e503ac299a41c6d4/speedread#L51-L54).
+Rationale: No reason recorded for the range. A default speed gives Settings a job the reader's buttons don't do: if those buttons also changed the stored speed, the setting would only repeat them. Keeping the last speed instead: [roadmap](docs/roadmap.md#keep-the-last-speed). Base speed: the convention of other Spritz-style readers, as in Speeedy's [`msPerWord`](https://github.com/sami-29/speeedy/blob/028caa2d41eebb8c54309e4eebfb06f253ccc9f9/src/services/rsvp-engine.ts#L417), and close to speedread's [`$wordtime`](https://github.com/pasky/speedread/blob/375214f3dcff0082770f26b3e503ac299a41c6d4/speedread#L51-L54).
 
 #### Starting values
 
@@ -357,7 +357,7 @@ Words follow a fixed schedule, so small timer delays don't add up. A device that
 
 #### Time left
 
-For the chapter and the book, at the current speed, from the same rules as the words' times, apart from [the pause after play](docs/known-issues.md#time-left-leaves-out-the-pause-after-play).
+For the chapter and the book, at the current speed, from the same rules as the words' times, apart from [the pause after play](docs/known-issues.md#time-left-leaves-out-the-pause-after-play). In the library: at the default speed.
 
 ### 7. Reader
 
@@ -435,17 +435,33 @@ The screen stays on while words play; once paused, it can lock as usual.
 
 ### 8. Settings
 
-- speed
-- highlight on or off, and its colour
+Reached from the settings icon beside the app name in the library. Each change applies and is stored at once.
+
+- default speed ([feature 6](#6-timing))
+- highlight colour, or off ([feature 5](#5-single-word-display))
 - theme: follows the system, or light or dark
-- text size
+- text size ([feature 5](#5-single-word-display))
 - backup file export and import ([feature 9](#9-backup-file))
 - delete all data
 - About ([feature 13](#13-about-privacy-and-licenses))
 
+Rationale: Settings also holds actions for the whole app, such as delete all data and the backup file, which don't belong in the middle of a book; the reader already changes the speed. rsvp-speed-reader puts its display settings in a sheet inside the reader instead ([`reader.js`](https://github.com/valentinbayard/rsvp-speed-reader/blob/3e27123cebbcdee7b3988ddbe05ea52858f44a2c/web/reader/reader.js#L117)).
+
+#### Sample word
+
+At the top of Settings, and on screen while the settings below it scroll: the word frame with the first word of a short sentence. It shows each change to the highlight colour, theme and text size at once. Tapping it plays the sentence at the default speed, then shows the first word again.
+
+Rationale: A change shows without opening a book.
+
+#### Explanations
+
+A ? beside the default speed, the highlight colour and delete all data opens a popup that explains the setting.
+
+Rationale: Explanations under every setting made the screen hard to read.
+
 #### Delete all data
 
-After a confirmation, removes own books, progress, settings and reading sessions. The built-in books stay, at 0%.
+After a confirmation, removes own books, progress, settings and reading sessions. The built-in books stay, at 0% and not opened; each is imported again at its next open ([feature 3](#3-built-in-books)).
 
 ### 9. Backup file
 
@@ -608,7 +624,7 @@ A feature's checks live in its tests, which cite it by number, and in its issue 
 - **Final timing values:** set after tuning on a device ([feature 11](#11-tuning-screen)); [feature 6](#6-timing) holds starting values.
 - **Speed and size targets:** which ones v1 sets, and at what values (#73).
 - **App icon and visual style:** not decided.
-- **Narrowest screen for the largest text size:** [feature 5](#5-single-word-display) uses 375 px, with no recorded reason. Android emulation runs at 360 px (the `android-small` project in `playwright.config.ts`), where today's single word size fits "comprehension" with about 8 px to spare in the container's Chromium, on Playwright screenshots; Android's own fonts: not checked ([#87](https://github.com/Antananariwa/readalez/pull/87)).
+- **Narrowest screen for the largest text size:** [feature 5](#5-single-word-display) uses 375 px, with no recorded reason. In the dev container's Chromium and WebKit, "comprehension" fits a 375-px viewport up to 39.2 px in the system font there, DejaVu Sans, so it shrinks slightly at 40 px. It fits up to 44.1 px in Liberation Sans and 45.4 px in FreeSans. At 360 px, where the `android-small` Playwright project runs, it fits up to 37.5 px in DejaVu Sans (#18). The iPhone's and Android's own fonts: not checked (#74).
 
 ## Glossary
 
@@ -617,13 +633,14 @@ One term per thing, in this file, the other docs and the code.
 | Term                 | Definition                                                                                                                                                                                                   |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Backup file          | the file that moves a reader's data between devices ([feature 9](#9-backup-file)).                                                                                                                           |
-| Base speed           | the speed setting, in words per minute: an ordinary word's time, before pauses ([feature 6](#6-timing)).                                                                                                     |
+| Base speed           | the speed in words per minute that sets an ordinary word's time, before pauses ([feature 6](#6-timing)).                                                                                                     |
 | Book                 | any text in the library: built-in or own.                                                                                                                                                                    |
 | Built-in book        | a book shipped with the app ([feature 3](#3-built-in-books)).                                                                                                                                                |
 | Chapter              | from one chapter-list entry to the next ([What a chapter is](#what-a-chapter-is)).                                                                                                                           |
 | Chapter list         | the reader's list of a book's chapters and skipped parts (features [2](#2-import-epub-files) and [7](#7-reader)).                                                                                            |
 | Chunk                | one flash of a word over 13 letters ([feature 5](#5-single-word-display), Long words).                                                                                                                       |
 | Copy-protected       | an EPUB Readalez won't import because a file it reads is encrypted ([feature 2](#2-import-epub-files)).                                                                                                      |
+| Default speed        | the speed every book opens at, set in Settings ([feature 6](#6-timing)).                                                                                                                                     |
 | Finished card        | shown after the reading flow's last word ([feature 7](#7-reader)).                                                                                                                                           |
 | Focus letter         | the letter of a word that lands on the focus point, in the highlight colour ([feature 5](#5-single-word-display)).                                                                                           |
 | Focus point          | the fixed spot in the word frame where every focus letter lands ([feature 5](#5-single-word-display)).                                                                                                       |
@@ -639,6 +656,7 @@ One term per thing, in this file, the other docs and the code.
 | Publishing paperwork | the parts of a book that aren't the author's text, such as cover, copyright and license pages ([feature 2](#2-import-epub-files)). Front matter comes before the reading flow, back matter after.            |
 | Reading flow         | what plays from start to finish: the author's text, without paperwork or notes ([feature 2](#2-import-epub-files)).                                                                                          |
 | Reading session      | one sitting of reading a book, recorded on the device ([feature 10](#10-reading-sessions)).                                                                                                                  |
+| Sample word          | the word frame at the top of Settings that shows each change ([feature 8](#8-settings)).                                                                                                                     |
 | Section              | a stretch of a book's stored text: one per file in an EPUB's reading order, plus one for its notes if any; one for a whole pasted text (features [1](#1-add-text-by-pasting) and [2](#2-import-epub-files)). |
 | Time left            | how long the rest of a chapter or of the reading flow takes at the current speed ([feature 6](#6-timing)).                                                                                                   |
 | Tuning screen        | the screen with a slider for each timing value ([feature 11](#11-tuning-screen)).                                                                                                                            |

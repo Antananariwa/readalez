@@ -49,6 +49,12 @@ Ideas for after v1. None is committed, and a built idea moves into [SPEC.md](../
 - **Motivation:** pauses are judged by feel: at 3×, a sentence end felt like a stop at every sentence (#36). Timing can feel different to each reader, and speed is v1's only timing setting ([SPEC.md feature 8](../SPEC.md#8-settings)).
 - **Prior art:** [Speeedy](https://github.com/sami-29/speeedy/blob/028caa2d41eebb8c54309e4eebfb06f253ccc9f9/src/components/settings-panel.ts#L174-L194) has both sliders.
 
+### Keep the last speed
+
+- **Summary:** a setting that keeps the speed last chosen in the reader for every book, instead of opening each book at the default speed ([SPEC.md feature 6](../SPEC.md#6-timing)).
+- **Motivation:** a reader who settles on a new speed while reading has to set it again in Settings, or step to it again in each book.
+- **Unresolved questions:** whether it's a switch beside the default speed in Settings, and what the default speed means while it's on.
+
 ### Stop after a paragraph
 
 - **Summary:** an option that pauses reading at the end of each paragraph.

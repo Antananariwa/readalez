@@ -82,12 +82,6 @@ Code: `src/ui/Library.tsx`, `src/ui/storage.ts`, `src/ui/useSavePosition.ts`, `s
 - **Why it's left:** the list shows the new title only once it's stored, so the screen never shows a title that isn't saved.
 - **Measures:** keep the dialog open, with its buttons disabled, until the write has committed.
 
-### Time left in the library is at 300 wpm, whatever speed you read at
-
-- **What happens:** the library works out time left at the default speed, 300 wpm (`DEFAULT_WPM` in `src/ui/Library.tsx`), where SPEC.md feature 6 asks for the current speed.
-- **Why it's left:** no speed is stored until #18 adds the settings.
-- **Measures:** once #18 stores the speed, pass it to the library.
-
 ### Progress in the library can be out of date after an update
 
 - **What happens:** after an update that changes how words are split or timed, the library shows each book's progress and time left from its last save until the book is opened again (ADR 0008).
