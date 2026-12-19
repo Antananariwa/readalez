@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openReader, stopwatch } from "./helpers.ts";
+import { measure, openReader, stopwatch } from "./helpers.ts";
 import { timeWords, wordDuration } from "../src/core/durations.ts";
 import { storyOfTheDoor } from "../src/core/fixtures/storyOfTheDoor.ts";
 import { parsePaste } from "../src/core/paste.ts";
@@ -15,40 +15,6 @@ const threeParagraphs = storyOfTheDoor.paragraphs
   .slice(5, 8)
   .map((p) => (p.kind === "verse" ? p.lines.join("\n") : p.text))
   .join("\n\n");
-
-interface Measures {
-  focus: number;
-  ticks: number[];
-  fontSize: number;
-  word: { left: number; right: number };
-  frame: { left: number; right: number };
-}
-
-/** Centres of the focus letter and the ticks, and the word's extent. */
-function measure(page: Page): Promise<Measures> {
-  return page.evaluate(() => {
-    const rect = (testId: string) =>
-      document
-        .querySelector(`[data-testid=${testId}]`)!
-        .getBoundingClientRect();
-    const centre = (r: DOMRect) => r.left + r.width / 2;
-    const before = document.querySelector(".before")!.getBoundingClientRect();
-    const after = document.querySelector(".after")!.getBoundingClientRect();
-    const line = document.querySelector(".frame-line")!.getBoundingClientRect();
-    return {
-      focus: centre(rect("focus")),
-      ticks: [...document.querySelectorAll("[data-testid=tick]")].map((t) =>
-        centre(t.getBoundingClientRect()),
-      ),
-      fontSize: parseFloat(
-        getComputedStyle(document.querySelector("[data-testid=word]")!)
-          .fontSize,
-      ),
-      word: { left: before.left, right: after.right },
-      frame: { left: line.left, right: line.right },
-    };
-  });
-}
 
 test("shows the first word after pasting and opening the reader", async ({
   page,

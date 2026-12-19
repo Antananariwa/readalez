@@ -7,6 +7,21 @@
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>Readalez</title>
+    <script>
+      // The theme chosen in Settings, set before the first paint so the page
+      // doesn't show the system's theme first (ADR 0015). src/ui/storage.ts
+      // writes this key, and App.tsx sets the theme again on each change.
+      try {
+        const theme = JSON.parse(
+          localStorage.getItem("readalez-settings"),
+        )?.theme;
+        if (theme === "light" || theme === "dark") {
+          document.documentElement.dataset.theme = theme;
+        }
+      } catch {
+        // No stored settings to read: the theme follows the system.
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

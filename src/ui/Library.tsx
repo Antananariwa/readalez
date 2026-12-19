@@ -15,7 +15,6 @@ import {
 import type { SplitProgress } from "../core/text.ts";
 import { formatDuration } from "../core/timeLeft.ts";
 import type { OfflineBooks } from "./useOfflineBooks.ts";
-import { DEFAULT_WPM } from "../core/timingValues.ts";
 
 interface Props {
   /** Null while the library is loading. */
@@ -33,7 +32,10 @@ interface Props {
   onSource: (source: LibraryFilter) => void;
   /** How far saving the built-in books for offline use has got. */
   offline: OfflineBooks;
+  /** The default speed, for time left (SPEC.md feature 6). */
+  wpm: number;
   onAdd: () => void;
+  onSettings: () => void;
   onOpen: (book: BookInfo) => void;
   onRename: (book: BookInfo, title: string) => void;
   onDelete: (book: BookInfo) => void;
@@ -60,7 +62,8 @@ const SOURCES: [LibraryFilter, string][] = [
  * recently opened first. A book just imported is marked New. Three chips, one
  * always on, show every book, only the built-in ones (Public) or only
  * your own. Each of your own texts has an options button that opens a
- * dialog to rename or delete it; built-in books have none.
+ * dialog to rename or delete it; built-in books have none. The icon beside
+ * the app name opens Settings.
  */
 export default function Library({
   books,
@@ -71,7 +74,9 @@ export default function Library({
   source,
   onSource,
   offline,
+  wpm,
   onAdd,
+  onSettings,
   onOpen,
   onRename,
   onDelete,
@@ -89,7 +94,18 @@ export default function Library({
   return (
     <main className="library">
       <OfflineBanner offline={offline} />
-      <h1>{APP_NAME}</h1>
+      <div className="library-head">
+        <h1>{APP_NAME}</h1>
+        <button
+          type="button"
+          className="icon-button"
+          aria-label="Settings"
+          disabled={busy}
+          onClick={onSettings}
+        >
+          <Gear />
+        </button>
+      </div>
       <button type="button" className="add" disabled={busy} onClick={onAdd}>
         Add text
       </button>
@@ -130,7 +146,7 @@ export default function Library({
                     {summaries.get(book.builtIn)}
                   </span>
                 )}
-                {book.reading && <Progress reading={book.reading} />}
+                {book.reading && <Progress reading={book.reading} wpm={wpm} />}
                 <span className="book-opened">
                   {book.openedAt === undefined
                     ? "Not opened yet"
@@ -212,11 +228,8 @@ function OfflineBanner({ offline }: { offline: OfflineBooks }) {
   );
 }
 
-/**
- * "Finished", or the progress and the time left. Time left is at the default
- * speed until the speed is stored (#18).
- */
-function Progress({ reading }: { reading: Reading }) {
+/** "Finished", or the progress and the time left at `wpm`. */
+function Progress({ reading, wpm }: { reading: Reading; wpm: number }) {
   if (reading.finished) {
     return (
       <span className="book-progress" data-testid="book-progress">
@@ -231,10 +244,30 @@ function Progress({ reading }: { reading: Reading }) {
       </span>{" "}
       ·{" "}
       <span data-testid="book-left">
-        {formatDuration(bookTimeLeft(reading.left, DEFAULT_WPM))}
+        {formatDuration(bookTimeLeft(reading.left, wpm))}
       </span>{" "}
       left
     </span>
+  );
+}
+
+/** A gear: a toothed ring around a hole. */
+function Gear() {
+  return (
+    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+      <g fill="none" stroke="currentColor">
+        {/* Eight teeth: dashes along a ring, 2π × 9 ÷ 16 long each. */}
+        <circle
+          cx="12"
+          cy="12"
+          r="9"
+          strokeWidth="3.2"
+          strokeDasharray="3.53 3.53"
+        />
+        <circle cx="12" cy="12" r="7" strokeWidth="2" />
+        <circle cx="12" cy="12" r="2.6" strokeWidth="2" />
+      </g>
+    </svg>
   );
 }
 

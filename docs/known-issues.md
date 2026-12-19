@@ -82,12 +82,6 @@ Code: `src/ui/Library.tsx`, `src/ui/storage.ts`, `src/ui/useSavePosition.ts`, `s
 - **Why it's left:** the list shows the new title only once it's stored, so the screen never shows a title that isn't saved.
 - **Measures:** keep the dialog open, with its buttons disabled, until the write has committed.
 
-### Time left in the library is at 300 wpm, whatever speed you read at
-
-- **What happens:** the library works out time left at the default speed, 300 wpm (`DEFAULT_WPM` in `src/ui/Library.tsx`), where SPEC.md feature 6 asks for the current speed.
-- **Why it's left:** no speed is stored until #18 adds the settings.
-- **Measures:** once #18 stores the speed, pass it to the library.
-
 ### Progress in the library can be out of date after an update
 
 - **What happens:** after an update that changes how words are split or timed, the library shows each book's progress and time left from its last save until the book is opened again (ADR 0008).
@@ -161,6 +155,16 @@ Code: `src/ui/App.tsx`, `src/ui/Reader.tsx`, `src/ui/PausedText.tsx`, `src/ui/Pr
 - **What happens:** the bar has one step per word of the reading flow (`src/ui/Reader.tsx`). In a novel, each pixel holds hundreds of words: about 560 for the 1 MB text in `e2e/navigation.spec.ts` at a 375-px viewport. So a drag can't land on a chosen sentence.
 - **Why it's left:** letting go moves to the nearest sentence start (SPEC.md feature 7, Progress bar). Previous sentence, next sentence and the paused view then reach the exact place.
 - **Measures:** show the word or the percentage under the finger while dragging, or make the bar cover the chapter.
+
+## Settings
+
+Code: `src/ui/Settings.tsx`, `src/ui/storage.ts`. Tests: `e2e/settings.spec.ts`.
+
+### Delete all data writes to two storages with no shared transaction
+
+- **What happens:** the library is in IndexedDB (ADR 0007) and the settings in localStorage (ADR 0015). Delete all data clears the library in one transaction, then removes the settings. A failure between the two would leave the library cleared and the settings kept. Not seen (#18). The backup file's import (#21) will write to both as well.
+- **Why it's left:** running Delete all data again removes what is left.
+- **Measures:** #21 decides what its import does when it fails partway.
 
 ## Install and updates
 
