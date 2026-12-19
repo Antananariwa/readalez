@@ -195,9 +195,10 @@ export function loadSettings(): Settings {
 }
 
 /**
- * Stores the settings, and says whether that worked: writing throws when
- * storage is full or blocked
- * ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/Storage/setItem#exceptions)).
+ * Stores the settings, and says whether that worked. Writing throws when
+ * storage is full
+ * ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/Storage/setItem#exceptions)),
+ * and so does localStorage itself when the browser blocks storage.
  */
 export function saveSettings(settings: Settings): boolean {
   try {
