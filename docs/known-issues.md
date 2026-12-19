@@ -238,4 +238,4 @@ Code: `.devcontainer/init-firewall.sh`, `.devcontainer/devcontainer.json`.
 
 - **What happens:** if `init-firewall.sh` fails at start, the container runs without the firewall, and the agent can reach any host (ADR 0004). How often this has happened is unknown.
 - **Why it's left:** it comes with Anthropic's reference container, which ADR 0004 adopts.
-- **Measures:** before starting Claude, check that the start log shows four `Firewall verification passed` lines (ADR 0010).
+- **Measures:** before starting Claude, check that the start log shows four `Firewall verification passed` lines (`.devcontainer/init-firewall.sh`).

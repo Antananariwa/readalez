@@ -17,14 +17,14 @@ Options considered:
 
 ## Decision
 
-- Our own ZIP and XML readers parse EPUBs, in `src/core/epub/`, with no new dependency. `zip.ts` inflates entries with `DecompressionStream`.
-- `zip.ts` reads no ZIP64.
+- Our own ZIP and XML readers parse EPUBs, in core, with no new dependency. The ZIP reader inflates entries with `DecompressionStream`.
+- The ZIP reader reads no ZIP64.
   - A ZIP needs ZIP64 for a file over 4 GiB ([APPNOTE.TXT, 4.3.9.2](https://github.com/bearcove/rc-zip/blob/15fb2e34283104b9b1bcb9396ee71dbc9f89c177/static/appnote.txt#L431-L433)). It also needs it when a field at the end of the central directory is too small, such as its 2-byte count of entries ([4.4.1.4](https://github.com/bearcove/rc-zip/blob/15fb2e34283104b9b1bcb9396ee71dbc9f89c177/static/appnote.txt#L663-L666)).
-  - A book's EPUB is far below those limits. On 2026-11-27, the largest EPUB in the repo was a fixture of 699,614 bytes (PR #134).
-- `xml.ts` replaces only XML's five predefined entities ([XML 1.0, § 4.6](https://www.w3.org/TR/xml/#sec-predefined-ent)) and numeric references.
-- `xml.ts` doesn't validate. It skips the DTD, its internal subset included. XML 1.0 asks even a non-validating processor to read that subset ([§ 5.1](https://www.w3.org/TR/xml/#proc-types)), so `xml.ts` isn't a conforming XML processor.
-- `xml.ts` doesn't resolve namespaces.
-- `DecompressionStream` and `TextDecoder` meet ADR 0003's rule for web APIs, and `src/core/webApis.d.ts` declares them. `DecompressionStream` is asynchronous, so `parseEpub` returns a promise.
+  - A book's EPUB is far below those limits.
+- The XML reader replaces only XML's five predefined entities ([XML 1.0, § 4.6](https://www.w3.org/TR/xml/#sec-predefined-ent)) and numeric references.
+- The XML reader doesn't validate. It skips the DTD, its internal subset included. XML 1.0 asks even a non-validating processor to read that subset ([§ 5.1](https://www.w3.org/TR/xml/#proc-types)), so the reader isn't a conforming XML processor.
+- The XML reader doesn't resolve namespaces.
+- `DecompressionStream` and `TextDecoder` meet ADR 0003's rule for web APIs.
 - The other options lose:
   - `fflate` and JSZip would add a dependency, and with it download size on phones, updates and license notices. `DecompressionStream` already covers the hard part.
   - `DOMParser` would move parsing into `src/ui/`, and parsing would lose its unit tests.
@@ -36,4 +36,4 @@ Options considered:
   - one written with ZIP64 can fail to import;
   - one that binds the EPUB namespace to another prefix loses its verse marks and nav;
   - one with named entities beyond XML's five shows them as written.
-- Revisit `zip.ts` and `xml.ts` if the EPUBs people import need ZIP64, a DTD's entities or namespaces.
+- Revisit the readers if the EPUBs people import need ZIP64, a DTD's entities or namespaces.

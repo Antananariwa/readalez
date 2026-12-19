@@ -6,10 +6,10 @@ Status: Accepted
 ## Context
 
 - The app stores positions by section, paragraph and word (ADR 0008), and the backup file's merge compares them across devices.
-- The parsers' rules will change. The rules that work out the reading flow and the chapter list still miss cases. _Pride and Prejudice_'s printer's imprint stays at the end of its reading flow (PR #89). A book that binds the EPUB namespace to another prefix loses its nav (ADR 0009), so its chapter list comes from its NCX or its headings.
-- One spine item can hold Gutenberg's header, title page, contents and the first chapters. _Moby Dick_'s second spine item holds all of that and chapters 1 to 7 (PR #89). Paperwork can also sit between the author's parts: _Pride and Prejudice_'s reading flow skips its list of illustrations, between its preface and Chapter I (PR #89). So the reading flow can't start, end or skip at spine-item boundaries alone.
-- Many chapters share a spine item: _Moby Dick_ has 135 chapters in 11 (PR #81).
-- `findParts` (`src/core/epub/flow.ts`) works the reading flow out from the book's title, the chapter list, each paragraph's role (`Content.roles` in `src/core/epub/content.ts`) and the EPUB's guide.
+- The parsers' rules will change. The rules that work out the reading flow and the chapter list still miss cases (PR #89).
+- One spine item can hold Gutenberg's header, title page, contents and the first chapters, and paperwork can sit between the author's parts (PR #89). So the reading flow can't start, end or skip at spine-item boundaries alone.
+- Many chapters share a spine item (PR #81).
+- The reading flow is worked out from the book's title, the chapter list, each paragraph's role and the EPUB's guide.
 
 Options considered:
 
@@ -24,7 +24,7 @@ Options considered:
   - A spine item that isn't XHTML, or whose file is missing, is an empty section, so the sections after it keep their indices.
   - A book with notes gets one more section for them, after the spine's, so the spine's sections keep their indices.
   - Two devices that import the same file get the same sections.
-- **The chapter list and the reading flow:** import works both out once, and stores them with the text (`chapters` and `parts` on `StoredText` in `src/ui/storage.ts`). Both name a section and a paragraph, not a word, so they keep their meaning when the splitting rules change, as positions do.
+- **The chapter list and the reading flow:** import works both out once, and stores them with the text. Both name a section and a paragraph, not a word, so they keep their meaning when the splitting rules change, as positions do.
 - The other options lose:
   - Parsing again at each open would move a position whenever the parsers' rules change.
   - A section per chapter would move sections, and the positions in them, whenever the chapter-list rules change.

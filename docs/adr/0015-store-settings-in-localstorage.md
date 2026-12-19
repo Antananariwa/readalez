@@ -5,7 +5,7 @@ Status: Accepted
 
 ## Context
 
-- The settings are four values: the default speed, the highlight colour, the theme and the text size. As JSON they take under 100 bytes. The tuning screen's values will join them later.
+- The settings are a few small values.
 - A theme chosen in Settings has to apply before the page's first paint. Otherwise a page whose chosen theme differs from the system's shows the system's first. The library also needs the default speed for time left at its first render.
 - The library lives in IndexedDB (ADR 0007), whose calls are asynchronous.
 
@@ -16,13 +16,12 @@ Options considered:
 
 ## Decision
 
-- **Storage:** the settings live in localStorage, as JSON under one key, `readalez-settings`. `src/ui/storage.ts` reads and writes them, each time inside `try`, and falls back to the defaults when they can't be read. `src/core/settings.ts` checks what is read back, value by value.
+- **Storage:** the settings live in localStorage, as JSON under one key. The app reads and writes them inside `try`, and falls back to the defaults when they can't be read.
 - **First paint:** an inline script in `index.html` reads the theme from that key and sets it on the page before the first paint.
-- The other option loses: in IndexedDB, the settings arrive after the first paint. Avoiding a flash of the wrong theme would then need a copy of the theme in localStorage anyway, so the theme would have two homes. ADR 0007's reasons against localStorage, its quota and its blocking calls, concern book texts of a million characters, not 100 bytes.
+- The other option loses: in IndexedDB, the settings arrive after the first paint. Avoiding a flash of the wrong theme would then need a copy of the theme in localStorage anyway, so the theme would have two homes. ADR 0007's reasons against localStorage, its quota and its blocking calls, concern book texts of a million characters, not a few small values.
 
 ## Consequences
 
 - Safari's seven-day cap deletes both alike: its list of "script-writable storage forms affected" includes "Indexed DB" and "LocalStorage" ([WebKit, 2020](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/)).
-- `index.html` repeats the key's name from `src/ui/storage.ts` and the theme's values from `src/core/settings.ts`.
-- The unit tests don't cover `src/ui/storage.ts`, as for the library (ADR 0007). The browser tests in `e2e/` do.
+- The inline script repeats the key's name and the theme's values from the app's code.
 - Revisit if the settings grow to hold large data, such as lists of words.

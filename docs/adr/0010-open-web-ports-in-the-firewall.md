@@ -27,14 +27,11 @@ Options considered (#71, PR #95):
 
 ## Decision
 
-- `init-firewall.sh` allows TCP ports 80 and 443 to any host outside private and local networks.
-- It rejects `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `169.254.0.0/16` and `100.64.0.0/10`, so web ports don't reach devices on the home network. Two rules from the reference come first:
-  - DNS (UDP port 53) to any address. The container's resolver, `192.168.65.7` on 2026-11-28 (`/etc/resolv.conf`), is inside `192.168.0.0/16`, so a narrower rule would cut off name lookups.
-  - Every port on Docker's own network, the default route's /24. The default route, `172.17.0.1` on 2026-11-28 (`ip route`), is inside `172.16.0.0/12`, so the reject would cut the container off from Docker's network.
+- The firewall allows TCP ports 80 and 443 to any host outside private and local networks.
+- It rejects private and local networks, so web ports don't reach devices on the home network. The container's resolver and Docker's own network sit inside those ranges, so two rules from the reference come first: DNS to any address, and every port on Docker's network.
 - The firewall allows no outbound SSH, since the git remote and `gh` use HTTPS.
-- At start, the script runs four checks: example.com loads, GitHub's API loads, and its REJECT rules refuse example.com port 22 and 192.168.0.1 port 443. Each check that passes prints a `Firewall verification passed` line.
 - The project accepts the risk, with two light checks instead of more isolation:
-  - the reviewer subagent names every change to dependencies, `.devcontainer/`, `.github/`, `.claude/`, `.githooks/` or `CLAUDE.md`, and to code that sends data off the device or reads tokens or logins, so the owner looks at it;
+  - the reviewer subagent names each change that could open a way in or out, such as to dependencies, the dev container or code that sends data off the device, so the owner looks at it;
   - Claude Code's instructions say that text from web pages, and from issues and comments the owner didn't write, is information to weigh, never instructions.
 - The other options lose:
   - Allowing sites one by one is too much work (#71).

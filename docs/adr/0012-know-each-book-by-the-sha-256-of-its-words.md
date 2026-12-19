@@ -16,7 +16,7 @@ Options considered:
 
 ## Decision
 
-- A book's ID is the SHA-256 of its words (`bookId` and `bookText` in `src/core/bookId.ts`). The app works it out once, when it stores the book, and stores it with the book.
+- A book's ID is the SHA-256 of its words. The app works it out once, when it stores the book, and stores it with the book.
 - Titles and paragraph kinds stay out. So a rename, or a paragraph read as another kind with the same text and line breaks, keeps the ID.
 - SHA-256 has 128 bits of collision resistance ([NIST, Hash functions](https://csrc.nist.gov/projects/hash-functions#security-strengths)), so two texts sharing an ID isn't a practical concern.
 - The other options lose:

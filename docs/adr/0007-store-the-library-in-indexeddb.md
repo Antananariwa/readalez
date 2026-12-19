@@ -7,7 +7,7 @@ Status: Accepted
 
 - Books, progress, settings and reading sessions stay in the browser's storage, with no server.
 - The stored data will change shape as features arrive, so the database needs a version from the start.
-- A novel's text runs to over a million characters: _Moby Dick_'s test EPUB holds 1,236,062 (PR #134). The library lists every book without loading their texts.
+- A novel's text runs to over a million characters. The library lists every book without loading their texts.
 
 Options considered:
 
@@ -17,10 +17,10 @@ Options considered:
 
 ## Decision
 
-- **Storage:** the library lives in IndexedDB, with no wrapper library. `src/ui/storage.ts` wraps the few calls the app needs in promises.
-- **Database version:** the version of the `readalez` database counts changes to its stores. Each one raises the version and adds a step to `upgrade` in `src/ui/storage.ts`. A new optional field in a record needs none.
+- **Storage:** the library lives in IndexedDB, with no wrapper library. The app wraps the few calls it needs in promises.
+- **Database version:** the database's version counts changes to its stores. Each one raises the version and adds an upgrade step. A new optional field in a record needs none.
 - **Two stores** hold the library, so it lists books without reading their texts. The book's ID (ADR 0012) keys both:
-  - `books`: each book's `BookInfo` (`src/core/library.ts`);
+  - `books`: each book's `BookInfo`;
   - `texts`: its parsed text (ADR 0013).
 
   Adding a book writes both in one transaction, and deleting removes both in one, so a failure leaves nothing half-saved.
@@ -31,5 +31,5 @@ Options considered:
 
 ## Consequences
 
-- On 2026-11-06, saving a 1,000,013-character generated text took about 1.4 s from saving it to showing it in the reader in Chromium and 1.1 s in WebKit, in Playwright on the dev container. `splitText` alone took 1.3 s of a Node run on the same text (PR #72). So word splitting, not storage, sets the time of a save. iPhone times are unknown, and #73 holds the performance targets.
-- Node has no IndexedDB, so the unit tests don't cover `src/ui/storage.ts`. The browser tests in `e2e/` do.
+- Word splitting, not storage, sets the time of a save (PR #72).
+- Node has no IndexedDB, so only the browser tests cover storage.

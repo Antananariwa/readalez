@@ -21,8 +21,8 @@ Options considered:
 
 ## Decision
 
-- `vite-plugin-pwa` (MIT, a devDependency) writes the service worker and the manifest, in `generateSW` mode. The app's own origin serves the generated `sw.js` and its Workbox runtime (MIT).
-- `vite.config.ts` sets `registerType: "prompt"`, and sets `skipWaiting: false` and `clientsClaim: false` explicitly, so a reviewer sees them.
+- `vite-plugin-pwa` writes the service worker and the manifest, in `generateSW` mode. The app's own origin serves the generated worker and its Workbox runtime.
+- Updates use `prompt`, with `skipWaiting` and `clientsClaim` off.
   - A new version installs in the background and waits while a page is open, as seen in #46. So it never applies while you read.
   - The generated worker skips waiting only if a page posts `{ type: "SKIP_WAITING" }`, and the app never posts it.
 - The other options lose:
@@ -32,12 +32,6 @@ Options considered:
 
 ## Consequences
 
-- Two tests hold the update model:
-  - `tests/tooling/service-worker.test.ts` fails if code in `src/` mentions `SKIP_WAITING` or `skipWaiting`;
-  - `e2e/pwa.spec.ts` checks that `sw.js` never skips waiting or claims pages outside the `SKIP_WAITING` listener.
-
-  Neither test sees a library call that posts the message, such as vite-plugin-pwa's `updateSW(true)`.
-
 - The first launch after a deploy can still show the old version, as seen in #40 and #46.
-- `vite-plugin-pwa` brings in `workbox-build`, whose build-time packages have open npm advisories: on 2026-11-24, `npm audit` reported 4 moderate vulnerabilities, in `glob`, `minimatch`, `workbox-build` and `vite-plugin-pwa`.
+- `vite-plugin-pwa` brings in `workbox-build`, whose build-time packages had open npm advisories.
 - Revisit the update model with #22, which decides whether the app posts `SKIP_WAITING`.

@@ -21,14 +21,12 @@ Options considered:
 - **Claude Code runs only inside a copy of Anthropic's reference `.devcontainer`**, on Docker Desktop with WSL 2. Fixes to the copy are this project's to own.
   - Its firewall also opens web ports (ADR 0010).
   - Its image also holds Playwright's browsers (ADR 0005).
-- **The owner's logins stay out.**
-  - `devcontainer.json` turns off `git.terminalAuthentication` and `github.gitAuthentication`. VS Code's user settings on Windows set `dev.containers.gitCredentialHelperConfigLocation: "none"` and `dev.containers.copyGitConfig: false`. So the owner's Git login doesn't reach the container.
-  - No SSH keys or agent go in.
-- **The only GitHub credential inside is a fine-grained token for this repo:** Contents, Issues and Pull requests read/write, and Actions read, for 90 days.
-- **Claude Code's project settings** (`.claude/settings.json`):
-  - They deny `gh pr merge` and `gh api *merge*`, because merging is the owner's review step.
-  - They turn claude.ai connectors off with `ENABLE_CLAUDEAI_MCP_SERVERS=false` ([Claude Code, Changelog, 2.1.63](https://github.com/anthropics/claude-code/blob/eb8e6d253d0dbee6e52fb0d5fdcb72c9396fe3e8/CHANGELOG.md#L10007)), because connectors reach the owner's accounts outside this repo.
-- **Claude Code's user settings,** in the container's Claude volume, set `permissions.defaultMode: "auto"`.
+- **The owner's logins stay out:** neither the owner's Git login nor SSH keys reach the container.
+- **The only GitHub credential inside is a fine-grained token for this repo,** with an expiry date.
+- **Claude Code's project settings:**
+  - They deny merging, because merging is the owner's review step.
+  - They turn claude.ai connectors off, because connectors reach the owner's accounts outside this repo.
+- **Claude Code's user settings,** in the container's Claude volume, set auto mode.
   - In auto mode, a classifier "reviews actions before they run and blocks the ones it judges risky" ([Claude Code, Permission modes](https://code.claude.com/docs/en/permission-modes#eliminate-prompts-with-auto-mode)). So routine actions don't wait for a prompt.
   - Project settings can't set it ([Claude Code, Settings](https://code.claude.com/docs/en/settings#a-value-you-set-is-ignored)), so the repo can't grant it to itself.
 - The other options lose:
