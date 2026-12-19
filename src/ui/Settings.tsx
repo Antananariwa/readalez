@@ -172,19 +172,18 @@ export default function Settings({
       </section>
       <section className="setting">
         <div className="setting-head">
-          <h2>Delete all data</h2>
+          <button
+            type="button"
+            className="danger-button"
+            onClick={() => setConfirming(true)}
+          >
+            Delete all data…
+          </button>
           <Help id="delete-help" title="Delete all data">
             Removes your own books, progress and settings from this device. The
             built-in books stay, at 0%. You're asked to confirm first.
           </Help>
         </div>
-        <button
-          type="button"
-          className="danger-button"
-          onClick={() => setConfirming(true)}
-        >
-          Delete all data…
-        </button>
       </section>
       {confirming && (
         <DeleteDialog
@@ -218,7 +217,7 @@ function Sample({ wpm }: { wpm: number }) {
         playing={playing}
         onToggle={toggle}
       />
-      <p className="sample-hint">Tap to play a sample at your default speed.</p>
+      <p className="sample-hint">Tap to play</p>
     </section>
   );
 }
