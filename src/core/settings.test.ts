@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { DEFAULT_TIMING } from "./timingValues.ts";
 import {
   DEFAULT_SETTINGS,
   HIGHLIGHTS,
@@ -18,6 +19,7 @@ describe("settings", () => {
       highlight: "red",
       theme: "system",
       textSize: 36,
+      timing: DEFAULT_TIMING,
     });
   });
 });
@@ -29,6 +31,7 @@ describe("readSettings", () => {
       highlight: "blue",
       theme: "dark",
       textSize: 40,
+      timing: { ...DEFAULT_TIMING, sentence: 3 },
     };
     expect(readSettings(stored)).toEqual(stored);
   });
@@ -54,6 +57,11 @@ describe("readSettings", () => {
     expect(readSettings({ wpm: 2000 }).wpm).toBe(1000);
     expect(readSettings({ wpm: 454 }).wpm).toBe(450);
     expect(readSettings({ wpm: Number.NaN }).wpm).toBe(300);
+  });
+
+  // Settings stored before the tuning screen (#19) have no timing values.
+  it("gives the default timing values when none are stored", () => {
+    expect(readSettings({ wpm: 450 }).timing).toEqual(DEFAULT_TIMING);
   });
 
   it("leaves out fields it doesn't know", () => {

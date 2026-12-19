@@ -3,7 +3,13 @@
 // on the device (ADR 0015), and src/ui/styles.css draws the themes, highlight
 // colours and text sizes.
 
-import { clampSpeed, DEFAULT_WPM } from "./timingValues.ts";
+import { readTimingValues } from "./tuning.ts";
+import {
+  clampSpeed,
+  DEFAULT_TIMING,
+  DEFAULT_WPM,
+  type TimingValues,
+} from "./timingValues.ts";
 
 /** System follows the device's light or dark mode. */
 export const THEMES = ["system", "light", "dark"] as const;
@@ -26,6 +32,8 @@ export interface Settings {
   highlight: Highlight;
   theme: Theme;
   textSize: TextSize;
+  /** The timing values, as tuned on the tuning screen (SPEC.md feature 11). */
+  timing: TimingValues;
 }
 
 export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({
@@ -33,6 +41,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({
   highlight: "red",
   theme: "system",
   textSize: 36,
+  timing: DEFAULT_TIMING,
 });
 
 /**
@@ -53,6 +62,7 @@ export function readSettings(stored: unknown): Settings {
     highlight: oneOf(HIGHLIGHTS, data.highlight, DEFAULT_SETTINGS.highlight),
     theme: oneOf(THEMES, data.theme, DEFAULT_SETTINGS.theme),
     textSize: oneOf(TEXT_SIZES, data.textSize, DEFAULT_SETTINGS.textSize),
+    timing: readTimingValues(data.timing),
   };
 }
 

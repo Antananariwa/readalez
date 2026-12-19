@@ -10,6 +10,7 @@ import { describeBook, imagePaths } from "../scripts/builtInBook.ts";
 import { BUILT_IN_BOOKS } from "../src/core/builtInBooks.ts";
 import { parseEpub } from "../src/core/epub.ts";
 import { openZip } from "../src/core/epub/zip.ts";
+import { TUNING_SAMPLE } from "../src/core/tuningSample.ts";
 
 const BOOKS = new URL("../public/books/", import.meta.url);
 
@@ -88,6 +89,15 @@ describe("built-in books", () => {
     const text =
       paragraph.kind === "verse" ? paragraph.lines[0] : paragraph.text;
     expect(text?.split("\n")[0]).toBe(first);
+  });
+
+  it("holds the tuning screen's sample word for word, at the start of a chapter of Alice", async () => {
+    const slug = "lewis-carroll_alices-adventures-in-wonderland_john-tenniel";
+    const book = await parseEpub(bytes(slug), `${slug}.epub`);
+    const count = TUNING_SAMPLE.paragraphs.length;
+    expect(
+      book.sections.map((section) => section.paragraphs.slice(0, count)),
+    ).toContainEqual(TUNING_SAMPLE.paragraphs);
   });
 
   it("describes a book as the files say, so the catalog is up to date", async () => {
