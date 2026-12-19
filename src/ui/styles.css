@@ -1,17 +1,30 @@
 /* Plain look until the visual style is decided (SPEC.md, Open questions).
-   System fonts only, nothing loaded from other sites (feature 13). The text
-   size and highlight settings come in #18. */
+   System fonts only, nothing loaded from other sites (feature 13). */
 
+/* Each colour is light-dark(light theme, dark theme). light-dark() follows
+   color-scheme: the system's light or dark mode, unless Settings chooses one
+   (data-theme below, SPEC.md feature 8). */
 :root {
   color-scheme: light dark;
-  --background: #ffffff;
-  --text: #1a1a1a;
-  --muted: #6b7280;
-  --line: #9ca3af;
-  --highlight: #c8102e;
-  --hover: #f3f4f6;
+  --background: light-dark(#ffffff, #121212);
+  --text: light-dark(#1a1a1a, #e8e8e8);
+  --muted: light-dark(#6b7280, #9ca3af);
+  --line: light-dark(#9ca3af, #6b7280);
+  --highlight: var(--highlight-red);
+  --hover: light-dark(#f3f4f6, #262626);
   /* The New mark on a book just imported (SPEC.md feature 2). */
-  --new: #15803d;
+  --new: light-dark(#15803d, #4ade80);
+  /* The highlight colours (SPEC.md feature 5). Orange, green and blue are
+     from Okabe and Ito's palette, as R's palette.colors() gives it:
+     https://github.com/wch/r-source/blob/780021752eb83a71e2198019acf069ba8741103b/src/library/grDevices/R/colorstuff.R#L277-L281
+     e2e/settings.spec.ts checks each has 3:1 contrast in both themes. */
+  --highlight-red: light-dark(#c8102e, #ff6b6b);
+  --highlight-orange: light-dark(#d55e00, #e69f00);
+  --highlight-green: #009e73;
+  --highlight-blue: light-dark(#0072b2, #56b4e9);
+  /* The focus letter's colour; data-highlight below changes it. */
+  --focus-colour: var(--highlight-red);
+  /* The word frame's text size; App.tsx sets it from Settings. */
   --word-size: 2.25rem;
   /* Where the focus letter sits: left of centre, as in Spritz-style readers,
      since most of a word lies right of its focus letter (SPEC.md feature 5). */
@@ -26,16 +39,29 @@
   color: var(--text);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #121212;
-    --text: #e8e8e8;
-    --muted: #9ca3af;
-    --line: #6b7280;
-    --highlight: #ff6b6b;
-    --hover: #262626;
-    --new: #4ade80;
-  }
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+:root[data-highlight="orange"] {
+  --focus-colour: var(--highlight-orange);
+}
+
+:root[data-highlight="green"] {
+  --focus-colour: var(--highlight-green);
+}
+
+:root[data-highlight="blue"] {
+  --focus-colour: var(--highlight-blue);
+}
+
+/* Highlight off: the focus letter takes the text colour, and stays put. */
+:root[data-highlight="off"] {
+  --focus-colour: var(--text);
 }
 
 body {
@@ -102,6 +128,28 @@ button {
 
 .library .add {
   padding: 0.5rem 1rem;
+}
+
+/* The app name, with the settings icon at the right. */
+.library-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* The same 44px minimum as the reader's buttons. */
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
 }
 
 /* Saving the built-in books for offline use (SPEC.md feature 12). */
@@ -389,7 +437,9 @@ button {
     text-decoration: underline;
   }
 
-  .options:hover {
+  .options:hover,
+  .icon-button:hover,
+  .help:hover {
     background: var(--hover);
   }
 }
@@ -461,7 +511,7 @@ button {
   position: relative;
   flex: none;
   transform: translateX(-50%);
-  color: var(--highlight);
+  color: var(--focus-colour);
 }
 
 .before,
@@ -596,4 +646,155 @@ button {
   border: 1px solid var(--line);
   border-radius: 0.5rem;
   cursor: pointer;
+}
+
+/* Settings (SPEC.md feature 8). The sample word stays on screen while the
+   settings below it scroll, so each change shows on it. */
+.settings h1 {
+  margin: 0.25rem 0 0;
+}
+
+.sample {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0.5rem 0 0.75rem;
+  background: var(--background);
+  border-bottom: 1px solid var(--line);
+}
+
+.sample .frame {
+  margin-top: 0.5rem;
+}
+
+.sample-hint {
+  margin: 0.5rem 0 0;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.setting {
+  padding: 1.25rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.setting-head {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  margin-bottom: 0.75rem;
+}
+
+.setting-head h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.swatch {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: 0.4rem;
+  border-radius: 50%;
+}
+
+.text-sizes .chip {
+  min-width: 52px;
+  padding: 0 0.6rem;
+  line-height: 1;
+}
+
+.speed-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.speed-row button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 1.5rem;
+  color: inherit;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  cursor: pointer;
+  touch-action: manipulation;
+  /* As for the reader's speed buttons: a long press steps the speed. */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.danger-button {
+  min-height: 44px;
+  padding: 0 1rem;
+  color: var(--highlight);
+  background: none;
+  border: 1px solid var(--highlight);
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+/* A setting's ? button and the popup it opens. */
+.help {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  /* Keeps the heading row as tall as the heading. */
+  margin: -0.75rem 0;
+  padding: 0;
+  color: var(--muted);
+  background: none;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.help span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.help-popover {
+  box-sizing: border-box;
+  width: min(20rem, calc(100vw - 2rem));
+  padding: 0.25rem 1rem 1rem;
+  color: inherit;
+  background: var(--background);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+
+.help-popover::backdrop {
+  background: rgb(0 0 0 / 25%);
+}
+
+.help-popover .chip {
+  display: block;
+  margin-left: auto;
+}
+
+.settings .status {
+  color: var(--highlight);
 }

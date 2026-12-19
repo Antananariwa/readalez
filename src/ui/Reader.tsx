@@ -43,6 +43,8 @@ interface Props {
   start: number;
   /** Opens on the Finished card, for a book already finished. */
   startFinished: boolean;
+  /** The default speed, which the book opens at (SPEC.md feature 6). */
+  wpm: number;
   /** Stores the word on screen, or the Finished card; see `useSavePosition`. */
   onSave: (index: number, finished: boolean) => Promise<void>;
   /** Called once the save of the position has finished or failed. */
@@ -66,6 +68,7 @@ export default function Reader({
   flow,
   start,
   startFinished,
+  wpm: startWpm,
   onSave,
   onBack,
 }: Props) {
@@ -77,7 +80,7 @@ export default function Reader({
     () => chapters.map((chapter) => firstWordAt(timing.words, chapter)),
     [timing, chapters],
   );
-  const controls = usePlayback(timing, start, startFinished, flow);
+  const controls = usePlayback(timing, start, startFinished, flow, startWpm);
   const {
     index,
     playing,

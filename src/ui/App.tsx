@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import { bookId } from "../core/bookId.ts";
 import { BUILT_IN_BOOKS } from "../core/builtInBooks.ts";
@@ -11,26 +11,32 @@ import {
   type ProgressTable,
 } from "../core/position.ts";
 import { flowStart, readingFlow, type Flow } from "../core/readingFlow.ts";
+import { DEFAULT_SETTINGS, type Settings } from "../core/settings.ts";
 import { splitText, type SplitProgress } from "../core/text.ts";
 import AddText, { type NewText } from "./AddText.tsx";
 import { readEpub } from "./importEpub.ts";
 import { useOfflineBooks } from "./useOfflineBooks.ts";
 import Library, { type LibraryFilter } from "./Library.tsx";
 import Reader from "./Reader.tsx";
+import SettingsScreen from "./Settings.tsx";
 import {
   addBook,
+  deleteAllData,
   deleteBook,
   getText,
   listBooks,
+  loadSettings,
   markOpened,
   renameBook,
   saveReading,
+  saveSettings,
   type Text,
 } from "./storage.ts";
 
 type Screen =
   | { name: "library" }
   | { name: "addText" }
+  | { name: "settings" }
   | {
       name: "reader";
       id: string;
@@ -43,11 +49,16 @@ type Screen =
     };
 
 /**
- * Three screens in React state, with no router: the library (home), Add text
- * and the reader. A reload lands in the library.
+ * Four screens in React state, with no router: the library (home), Add text,
+ * Settings and the reader. A reload lands in the library.
  */
 export default function App() {
   const [screen, setScreen] = useState<Screen>({ name: "library" });
+  /** Read before the first render, so the first screen already uses them. */
+  const [settings, setSettings] = useState<Settings>(loadSettings);
+  /** Set when the settings couldn't be stored, until the next reload. */
+  const [saveFailed, setSaveFailed] = useState(false);
+  useLayoutEffect(() => applySettings(settings), [settings]);
   const [books, setBooks] = useState<BookInfo[] | null>(null);
   const [failed, setFailed] = useState(false);
   /**
@@ -192,10 +203,32 @@ export default function App() {
         timing={timing}
         start={screen.start}
         startFinished={screen.startFinished}
+        wpm={settings.wpm}
         onSave={(index, finished) =>
           saveReading(id, readingState(timing, table, index, finished, flow))
         }
         onBack={back}
+      />
+    );
+  }
+  if (screen.name === "settings") {
+    return (
+      <SettingsScreen
+        settings={settings}
+        saveFailed={saveFailed}
+        onChange={(next) => {
+          setSettings(next);
+          if (!saveSettings(next)) setSaveFailed(true);
+        }}
+        onDeleteAll={async () => {
+          await deleteAllData();
+          // As on a first visit (SPEC.md feature 8).
+          setSettings({ ...DEFAULT_SETTINGS });
+          setSaveFailed(false);
+          setSource("all");
+          back();
+        }}
+        onBack={() => setScreen({ name: "library" })}
       />
     );
   }
@@ -232,10 +265,12 @@ export default function App() {
       source={source}
       onSource={setSource}
       offline={offline}
+      wpm={settings.wpm}
       onAdd={() => {
         setNewId(null);
         setScreen({ name: "addText" });
       }}
+      onSettings={() => setScreen({ name: "settings" })}
       onOpen={open}
       onRename={(book, title) => {
         renameBook(book.id, title).then(reload, reload);
@@ -245,4 +280,17 @@ export default function App() {
       }}
     />
   );
+}
+
+/**
+ * Applies the theme, the highlight colour and the text size to the page,
+ * through attributes and a variable that styles.css reads. index.html sets
+ * the theme once before the first paint.
+ */
+function applySettings({ theme, highlight, textSize }: Settings): void {
+  const root = document.documentElement;
+  if (theme === "system") delete root.dataset.theme;
+  else root.dataset.theme = theme;
+  root.dataset.highlight = highlight;
+  root.style.setProperty("--word-size", `${textSize / 16}rem`);
 }
