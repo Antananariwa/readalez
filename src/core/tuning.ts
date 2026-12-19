@@ -12,9 +12,9 @@ export interface Limit {
 
 /**
  * Each slider's range and step. No factor goes below 1×, since a pause can't
- * make a word shorter than an ordinary one. 13 letters is the longest chunk
- * of a long word (SPEC.md feature 5), so a higher threshold would change
- * nothing.
+ * make a word shorter than an ordinary one. The threshold stops at 13
+ * letters, the longest chunk of a long word (SPEC.md feature 5); the
+ * long-word factor at 1× turns long words off altogether.
  */
 export const TIMING_LIMITS: Readonly<Record<keyof TimingValues, Limit>> =
   Object.freeze({
