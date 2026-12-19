@@ -295,6 +295,16 @@ button {
   background: rgb(0 0 0 / 40%);
 }
 
+/* The colours WebKit draws for its own buttons, set here so Chromium draws
+   the same: its default grey in the dark theme is lighter (#18). */
+.book-dialog button {
+  padding: 0.25rem 0.5rem;
+  color: var(--text);
+  background: light-dark(#f4f4f4, #343434);
+  border: 1px solid light-dark(#cdcdcd, #404040);
+  border-radius: 0.375rem;
+}
+
 .book-dialog h2 {
   margin-top: 0;
   font-size: 1.125rem;
