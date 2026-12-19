@@ -22,7 +22,6 @@ Options considered:
 
 ## Consequences
 
-- Delete all data, and the backup file's import later, write to both localStorage and IndexedDB. No single transaction covers both, so a failure between the two writes leaves one of them done.
 - Safari's seven-day cap deletes both alike: its list of "script-writable storage forms affected" includes "Indexed DB" and "LocalStorage" ([WebKit, 2020](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/)).
 - `index.html` repeats the key's name from `src/ui/storage.ts` and the theme's values from `src/core/settings.ts`.
 - The unit tests don't cover `src/ui/storage.ts`, as for the library (ADR 0007). The browser tests in `e2e/` do.

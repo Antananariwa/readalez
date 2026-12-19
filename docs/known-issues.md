@@ -156,6 +156,16 @@ Code: `src/ui/App.tsx`, `src/ui/Reader.tsx`, `src/ui/PausedText.tsx`, `src/ui/Pr
 - **Why it's left:** letting go moves to the nearest sentence start (SPEC.md feature 7, Progress bar). Previous sentence, next sentence and the paused view then reach the exact place.
 - **Measures:** show the word or the percentage under the finger while dragging, or make the bar cover the chapter.
 
+## Settings
+
+Code: `src/ui/Settings.tsx`, `src/ui/storage.ts`. Tests: `e2e/settings.spec.ts`.
+
+### Delete all data writes to two storages with no shared transaction
+
+- **What happens:** the library is in IndexedDB (ADR 0007) and the settings in localStorage (ADR 0015). Delete all data clears the library in one transaction, then removes the settings. A failure between the two would leave the library cleared and the settings kept. Not seen (#18). The backup file's import (#21) will write to both as well.
+- **Why it's left:** running Delete all data again removes what is left.
+- **Measures:** #21 decides what its import does when it fails partway.
+
 ## Install and updates
 
 Code: `vite.config.ts`, `src/ui/registerServiceWorker.ts`. Tests: `e2e/pwa.spec.ts`, `tests/tooling/service-worker.test.ts`.

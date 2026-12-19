@@ -26,6 +26,11 @@ Ideas for after v1. None is committed, and a built idea moves into [SPEC.md](../
 - **Prior art:** Play Books filters its library by genre, author, progress and more ([Google Play Help](https://support.google.com/googleplay/answer/9402600)).
 - **Unresolved questions:** how many books make filters or search worth it, and whether own books get genres.
 
+### Reset progress
+
+- **Summary:** an action that sets every book back to 0% and keeps the books.
+- **Motivation:** Delete all data is the only way to reset progress, and it also removes your own books and the settings ([SPEC.md feature 8](../SPEC.md#8-settings)).
+
 ## Single-word display
 
 ### Long-word settings
