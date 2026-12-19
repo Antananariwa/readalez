@@ -66,6 +66,8 @@ export interface PlaybackControls {
  * it jumps over skipped parts, finishes after the flow's last word, and in a
  * skipped part stops at its end. It starts at `startWpm`, the default speed
  * (SPEC.md feature 6); slower and faster change the speed until unmounted.
+ * With `loop`, the flow's first word follows its last on schedule, with no
+ * start pause, and reading never finishes (SPEC.md feature 8).
  */
 export function usePlayback(
   timing: Timing,
@@ -73,6 +75,7 @@ export function usePlayback(
   startFinished = false,
   flow: Flow = readingFlow(timing.words),
   startWpm = DEFAULT_WPM,
+  loop = false,
 ): PlaybackControls {
   const [index, setIndex] = useState(start);
   const [playing, setPlaying] = useState(false);
@@ -87,7 +90,13 @@ export function usePlayback(
     () => sentenceStartsAround(flow, starts, flowStart(flow)),
     [flow, starts],
   );
-  const next = useMemo<Next>(() => (i) => nextWord(flow, i), [flow]);
+  const next = useMemo<Next>(
+    () => (i) => {
+      const following = nextWord(flow, i);
+      return loop && following === "end" ? flowStart(flow) : following;
+    },
+    [flow, loop],
+  );
 
   useEffect(() => {
     if (!playing) return;

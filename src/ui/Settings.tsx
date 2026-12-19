@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { timeWords } from "../core/durations.ts";
+import { timeLoop } from "../core/durations.ts";
 import { parsePaste } from "../core/paste.ts";
 import { readingFlow } from "../core/readingFlow.ts";
 import {
   HIGHLIGHTS,
+  SAMPLE_TEXT,
   TEXT_SIZES,
   THEMES,
   type Highlight,
@@ -27,12 +28,8 @@ interface Props {
   onBack: () => void;
 }
 
-/** The sample's words, timed by the reader's rules. */
-const SAMPLE = timeWords(
-  splitText(
-    parsePaste("Reading one word at a time, your eyes stay still.").sections,
-  ),
-);
+/** The sample's words, timed by the reader's rules to play round and round. */
+const SAMPLE = timeLoop(splitText(parsePaste(SAMPLE_TEXT).sections));
 const SAMPLE_FLOW = readingFlow(SAMPLE.words);
 
 const HIGHLIGHT_NAMES: Record<Highlight, string> = {
@@ -197,19 +194,17 @@ export default function Settings({
 
 /**
  * The sample word: the reader's word frame, which tap plays and pauses at
- * `wpm`. After the last word it goes back to the first.
+ * `wpm`. It plays round and round, the first word straight after the last.
  */
 function Sample({ wpm }: { wpm: number }) {
-  const { index, playing, finished, toggle, startOver } = usePlayback(
+  const { index, playing, toggle } = usePlayback(
     SAMPLE,
     0,
     false,
     SAMPLE_FLOW,
     wpm,
+    true,
   );
-  useEffect(() => {
-    if (finished) startOver();
-  }, [finished, startOver]);
   return (
     <section className="sample" aria-label="Sample">
       <WordFrame

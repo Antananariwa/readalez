@@ -50,6 +50,28 @@ export function timeWords(
 }
 
 /**
+ * Works out every word's factor for a paragraph that plays round and round,
+ * as the sample word in Settings does (SPEC.md feature 8). The first word
+ * follows the last in the same paragraph, so the last word gets the pause
+ * its own punctuation calls for, not a paragraph's.
+ */
+export function timeLoop(
+  words: readonly Word[],
+  values: Readonly<TimingValues> = DEFAULT_TIMING,
+): Timing {
+  const timing = timeWords(words, values);
+  const last = words.at(-1);
+  if (last === undefined) return timing;
+  const factors = [...timing.factors];
+  factors[factors.length - 1] = wordFactor(
+    { ...last, end: null },
+    words[0],
+    values,
+  );
+  return { ...timing, factors };
+}
+
+/**
  * How long word `index` shows at `wpm`, in whole milliseconds. An ordinary
  * word shows for 60,000 ÷ wpm. The first word after play or a jump shows for
  * at least the start factor's time.

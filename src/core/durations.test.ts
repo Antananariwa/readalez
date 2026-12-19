@@ -3,7 +3,7 @@
 // each row of SPEC.md feature 6's table appears.
 
 import { describe, expect, it } from "vitest";
-import { timeWords, wordDuration } from "./durations.ts";
+import { timeLoop, timeWords, wordDuration } from "./durations.ts";
 import { splitText, wordText, type Section } from "./text.ts";
 import { DEFAULT_TIMING } from "./timingValues.ts";
 
@@ -106,5 +106,33 @@ describe("wordDuration", () => {
     const j = words.findIndex((w) => wordText(w) === "Marley");
     expect(wordDuration(tuned, i, 300)).toBe(500);
     expect(wordDuration(tuned, j, 300)).toBe(260);
+  });
+});
+
+describe("timeLoop", () => {
+  const paragraph = (text: string) =>
+    splitText([{ paragraphs: [{ kind: "prose", text }] }]);
+
+  it("times every word as timeWords does, apart from the last", () => {
+    const words = paragraph("Round it goes, and round");
+    const loop = timeLoop(words);
+    expect(loop.factors.slice(0, -1)).toEqual(
+      timeWords(words).factors.slice(0, -1),
+    );
+  });
+
+  it("gives a last word without punctuation no pause, as the first follows it", () => {
+    const words = paragraph("Round it goes, and round");
+    expect(timeWords(words).factors.at(-1)).toBe(DEFAULT_TIMING.paragraph);
+    expect(timeLoop(words).factors.at(-1)).toBe(1);
+  });
+
+  it("gives a last word that ends a sentence the sentence pause", () => {
+    const words = paragraph("Again it goes round.");
+    expect(timeLoop(words).factors.at(-1)).toBe(DEFAULT_TIMING.sentence);
+  });
+
+  it("returns no factors for no words", () => {
+    expect(timeLoop([]).factors).toEqual([]);
   });
 });

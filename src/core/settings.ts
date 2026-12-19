@@ -59,3 +59,11 @@ export function readSettings(stored: unknown): Settings {
 function oneOf<T>(allowed: readonly T[], value: unknown, fallback: T): T {
   return allowed.includes(value as T) ? (value as T) : fallback;
 }
+
+/**
+ * The sample word's text in Settings, which plays round and round (SPEC.md
+ * feature 8). Its last words lead back into its first, so it starts in
+ * lower case.
+ */
+export const SAMPLE_TEXT =
+  "reading these words once more, you change the colour, flip the theme, nudge the size, and promise this is the last round, yet here you are, still";

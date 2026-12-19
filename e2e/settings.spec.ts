@@ -4,6 +4,7 @@ import { timeWords, wordDuration } from "../src/core/durations.ts";
 import { storyOfTheDoor } from "../src/core/fixtures/storyOfTheDoor.ts";
 import { parsePaste } from "../src/core/paste.ts";
 import { bookTimeLeft } from "../src/core/position.ts";
+import { SAMPLE_TEXT } from "../src/core/settings.ts";
 import { splitText, wordText } from "../src/core/text.ts";
 import { formatDuration } from "../src/core/timeLeft.ts";
 import { DEFAULT_WPM } from "../src/core/timingValues.ts";
@@ -390,7 +391,7 @@ test.describe("in a 375-px-wide viewport", () => {
   });
 });
 
-test("the sample word plays at the default speed, then shows its first word again", async ({
+test("the sample word plays round and round at the default speed", async ({
   page,
 }) => {
   await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
@@ -400,19 +401,27 @@ test("the sample word plays at the default speed, then shows its first word agai
   await setSpeed(page, 600);
   const sample = page.getByRole("region", { name: "Sample" });
   const word = sample.getByTestId("word");
-  await expect(word).toHaveText("Reading");
+  await expect(word).toHaveText("reading");
 
   await sample.getByRole("button", { name: "Play" }).click();
   const advanceTo = stopwatch(page);
   // At 600 wpm, the first word after play shows for 1.5 × 100 ms.
   await advanceTo(120);
-  await expect(word).toHaveText("Reading");
+  await expect(word).toHaveText("reading");
   await advanceTo(180);
-  await expect(word).toHaveText("one");
+  await expect(word).toHaveText("these");
 
-  await advanceTo(5000);
-  await expect(word).toHaveText("Reading");
-  await expect(sample.getByRole("button", { name: "Play" })).toBeVisible();
+  // Every word in turn, then the first again, still playing. Each word
+  // shows for at least 100 ms, so a look every 50 ms sees them all.
+  const words = SAMPLE_TEXT.split(" ");
+  const seen = ["reading", "these"];
+  for (let at = 230; seen.length <= words.length && at < 10_000; at += 50) {
+    await advanceTo(at);
+    const text = (await word.textContent()) ?? "";
+    if (text !== seen.at(-1)) seen.push(text);
+  }
+  expect(seen).toEqual([...words, "reading"]);
+  await expect(sample.getByRole("button", { name: "Pause" })).toBeVisible();
 });
 
 test("a ? opens a popup that OK closes", async ({ page }) => {

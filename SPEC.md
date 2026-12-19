@@ -449,7 +449,7 @@ Rationale: Settings also holds actions for the whole app, such as delete all dat
 
 #### Sample word
 
-At the top of Settings, and on screen while the settings below it scroll: the word frame with the first word of a short sentence. It shows each change to the highlight colour, theme and text size at once. Tapping it plays the sentence at the default speed, then shows the first word again.
+At the top of Settings, and on screen while the settings below it scroll: the word frame with the first word of a short text. It shows each change to the highlight colour, theme and text size at once. Tapping it plays the text round and round at the default speed, until tapped again or the default speed changes. The text's last words lead back into its first, and no pause comes between them beyond what the punctuation calls for.
 
 Rationale: A change shows without opening a book.
 
