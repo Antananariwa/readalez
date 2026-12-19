@@ -276,7 +276,7 @@ The focus letter in the highlight colour, red by default; the rest of the word i
 - Highlight off: the focus letter takes the text colour and stays in place.
 - Highlight colours: red, orange, green and blue. Each has a shade per theme, with at least 3:1 contrast against the background.
 
-Rationale: Some readers find the colour distracting; colour-blind readers need a choice. 3:1: WCAG's minimum contrast for large text ([WCAG 2.2, 1.4.3](https://www.w3.org/TR/WCAG22/#contrast-minimum)). Orange, green and blue come from Okabe and Ito's palette, as R's `palette.colors()` gives it ([`colorstuff.R`](https://github.com/wch/r-source/blob/780021752eb83a71e2198019acf069ba8741103b/src/library/grDevices/R/colorstuff.R#L277-L281)).
+Rationale: Some readers find the colour distracting; colour-blind readers need a choice. 3:1: WCAG's minimum contrast for large text ([WCAG 2.2, 1.4.3](https://www.w3.org/TR/WCAG22/#contrast-minimum)). Orange, green and blue come from Okabe and Ito's palette, as R's `palette.colors()` gives it ([`colorstuff.R`](https://github.com/wch/r-source/blob/9d4d050fd05937ab12058d9d4f66b9ed1b28a595/src/library/grDevices/R/colorstuff.R#L277-L281)).
 
 #### Long words
 
