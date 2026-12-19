@@ -808,3 +808,40 @@ button {
 .settings .status {
   color: var(--highlight);
 }
+
+/* The tuning screen's sliders (SPEC.md feature 11), each with its value. */
+.slider {
+  padding: 0.75rem 0 0.25rem;
+}
+
+.slider-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.slider-head output {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.slider input {
+  display: block;
+  width: 100%;
+  /* The same 44px minimum as the reader's buttons. */
+  min-height: 44px;
+  margin: 0;
+  accent-color: var(--text);
+}
+
+.tuning-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tuning-actions p {
+  flex-basis: 100%;
+  margin: 0;
+}

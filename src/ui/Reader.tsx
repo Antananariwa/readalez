@@ -31,7 +31,7 @@ import WordFrame from "./WordFrame.tsx";
 interface Props {
   /** The text's sections, for the paused view. */
   sections: readonly Section[];
-  /** `timeWords(splitText(sections))`. */
+  /** `timeWords(splitText(sections), values)`, with the tuned values. */
   timing: Timing;
   /** The chapter list; empty for pasted text. */
   chapters: readonly Chapter[];

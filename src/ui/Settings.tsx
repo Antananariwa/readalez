@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { timeLoop } from "../core/durations.ts";
 import { parsePaste } from "../core/paste.ts";
 import { readingFlow } from "../core/readingFlow.ts";
@@ -13,10 +13,9 @@ import {
   type Theme,
 } from "../core/settings.ts";
 import { splitText } from "../core/text.ts";
-import { stepSpeed } from "../core/timingValues.ts";
+import { stepSpeed, type TimingValues } from "../core/timingValues.ts";
 import RepeatButton from "./RepeatButton.tsx";
-import { usePlayback } from "./usePlayback.ts";
-import WordFrame from "./WordFrame.tsx";
+import Sample from "./Sample.tsx";
 
 interface Props {
   settings: SettingsValues;
@@ -25,12 +24,12 @@ interface Props {
   onChange: (settings: SettingsValues) => void;
   /** Deletes all data; rejects if that failed. */
   onDeleteAll: () => Promise<void>;
+  onAbout: () => void;
   onBack: () => void;
 }
 
-/** The sample's words, timed by the reader's rules to play round and round. */
-const SAMPLE = timeLoop(splitText(parsePaste(SAMPLE_TEXT).sections));
-const SAMPLE_FLOW = readingFlow(SAMPLE.words);
+const SAMPLE_WORDS = splitText(parsePaste(SAMPLE_TEXT).sections);
+const SAMPLE_FLOW = readingFlow(SAMPLE_WORDS);
 
 const HIGHLIGHT_NAMES: Record<Highlight, string> = {
   red: "Red",
@@ -48,7 +47,8 @@ const THEME_NAMES: Record<Theme, string> = {
 
 /**
  * Settings (SPEC.md feature 8): a sample word at the top, then the default
- * speed, the highlight colour, the theme, the text size and Delete all data.
+ * speed, the highlight colour, the theme, the text size, Delete all data and
+ * About.
  * Each change applies and is stored at once. A ? beside a setting opens a
  * popup that explains it.
  */
@@ -57,6 +57,7 @@ export default function Settings({
   saveFailed,
   onChange,
   onDeleteAll,
+  onAbout,
   onBack,
 }: Props) {
   const [confirming, setConfirming] = useState(false);
@@ -77,7 +78,11 @@ export default function Settings({
         </p>
       )}
       {/* A new speed starts the sample again, at that speed. */}
-      <Sample key={settings.wpm} wpm={settings.wpm} />
+      <SampleWord
+        key={settings.wpm}
+        wpm={settings.wpm}
+        timing={settings.timing}
+      />
       <section className="setting">
         <div className="setting-head">
           <h2>Default speed</h2>
@@ -182,6 +187,11 @@ export default function Settings({
           </Help>
         </div>
       </section>
+      <section className="setting">
+        <button type="button" className="chip" onClick={onAbout}>
+          About
+        </button>
+      </section>
       {confirming && (
         <DeleteDialog
           onCancel={() => setConfirming(false)}
@@ -192,28 +202,11 @@ export default function Settings({
   );
 }
 
-/**
- * The sample word: the reader's word frame, which tap plays and pauses at
- * `wpm`. It plays round and round, the first word straight after the last.
- */
-function Sample({ wpm }: { wpm: number }) {
-  const { index, playing, toggle } = usePlayback(
-    SAMPLE,
-    0,
-    false,
-    SAMPLE_FLOW,
-    wpm,
-    true,
-  );
+/** The sample word, timed by the reader's rules to play round and round. */
+function SampleWord({ wpm, timing }: { wpm: number; timing: TimingValues }) {
+  const sample = useMemo(() => timeLoop(SAMPLE_WORDS, timing), [timing]);
   return (
-    <section className="sample" aria-label="Sample">
-      <WordFrame
-        word={SAMPLE.words[index]!}
-        playing={playing}
-        onToggle={toggle}
-      />
-      <p className="sample-hint">Tap to play</p>
-    </section>
+    <Sample timing={sample} flow={SAMPLE_FLOW} wpm={wpm} hint="Tap to play" />
   );
 }
 
