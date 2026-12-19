@@ -82,9 +82,9 @@ Code: `src/ui/Library.tsx`, `src/ui/storage.ts`, `src/ui/useSavePosition.ts`, `s
 - **Why it's left:** the list shows the new title only once it's stored, so the screen never shows a title that isn't saved.
 - **Measures:** keep the dialog open, with its buttons disabled, until the write has committed.
 
-### Progress in the library can be out of date after an update
+### Progress in the library can be out of date after an update or tuning
 
-- **What happens:** after an update that changes how words are split or timed, the library shows each book's progress and time left from its last save until the book is opened again (ADR 0008).
+- **What happens:** after an update that changes how words are split or timed, or a change on the tuning screen, the library shows each book's progress and time left from its last save until the book is opened again (ADR 0008). A built-in book not yet opened shows time left at the default timing values, from its catalog (#19).
 - **Why it's left:** working them out on each visit to the library means splitting every text again (ADR 0008).
 - **Measures:** store the version of the splitting rules with the figures, and work out stale ones in the background after an update.
 

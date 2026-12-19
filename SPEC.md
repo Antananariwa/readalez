@@ -494,13 +494,13 @@ Rationale: A 5-minute break ends a sitting. Counting only playing time keeps the
 
 ### 11. Tuning screen
 
-- A slider for every value in the timing table ([feature 6](#6-timing)), and one for the long-word threshold.
-- Plays a passage from a built-in book at the current speed with the current values.
-- Copies the values to the clipboard, as text to paste into an issue. Resets them to the defaults.
-- Values apply on this device only, until a PR makes them the defaults; that PR also updates [feature 6](#6-timing)'s table.
+- A slider for every value in the timing table ([feature 6](#6-timing)), and one for the long-word threshold. No factor goes below 1×.
+- Plays the opening of chapter II of _Alice's Adventures in Wonderland_, a built-in book, round and round at the default speed with the current values. It has headings, verse, clause and sentence ends, and long words.
+- Copies the values to the clipboard as JSON, with the speed, to paste into an issue. Resets them to the defaults.
+- Values apply everywhere on this device, until a PR makes them the defaults; that PR also updates [feature 6](#6-timing)'s table. Delete all data resets them.
 - Reached through About, not the main settings.
 
-Rationale: Timing feels robotic until tuned by feel on a device; a PR records the result. No reason recorded for its place behind About.
+Rationale: Timing feels robotic until tuned by feel on a device; a PR records the result. Below 1×, a pause would make a word shorter than an ordinary one. The passage shows every value at work. Developer tuning panels copy values as JSON, as [leva](https://github.com/pmndrs/leva/blob/8aeef8993ab42e67707a09d2f6458e0ccbe57ec6/packages/leva/src/components/UI/Label.tsx#L61-L68) does, and JSON pastes into the code's defaults. No reason recorded for its place behind About.
 
 ### 12. Install, offline and updates
 
