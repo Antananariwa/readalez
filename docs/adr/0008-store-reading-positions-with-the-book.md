@@ -1,4 +1,4 @@
-# 8. Store each book's position as section, paragraph and word, with its progress, in the book's record
+# 8. Store reading positions with the book
 
 Date: 2026-11-09
 
@@ -16,7 +16,7 @@ We will store a book's position in an optional field of the book's record in the
 
 The position is the section, paragraph and word indices. After a change to the splitting rules, the app finds the word again within the same paragraph, whose index the stored text keeps (ADR 0013).
 
-With the position, the app stores the progress it works out at each save: the reading flow's remaining words, counted by timing factor. Time left at any speed is then the sum of each count times its factor's rounded duration. That equals the reader's own time left exactly, since both round each word's duration the same way. So the library splits no text.
+With the position, the app stores the progress it works out at each save: the reading flow's remaining words, counted by timing factor, which give the time left at any speed. So the library splits no text.
 
 We rejected a store of its own because the library would read two stores and match them by ID, only to spare rewriting a small record at each save.
 

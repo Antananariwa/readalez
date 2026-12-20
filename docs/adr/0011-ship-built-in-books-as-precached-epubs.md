@@ -1,4 +1,4 @@
-# 11. Ship the built-in books as precached EPUBs, with a generated catalog
+# 11. Ship the built-in books as precached EPUBs
 
 Date: 2026-11-12
 

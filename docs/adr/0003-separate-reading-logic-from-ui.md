@@ -16,13 +16,13 @@ We will keep reading logic in `src/core/`, as plain TypeScript with unit tests t
 
 Core imports nothing from `src/ui/` and uses no DOM, React or Node APIs. It may use a web API only if the API is in WinterTC's [Minimum Common Web API](https://github.com/WinterTC55/proposal-minimum-common-api/blob/008b840d4eb624c5ab466b069a79cbea67d57c90/index.bs), a list of web APIs for runtimes outside browsers, and every target browser has it. So core runs the same in the unit tests and in every target browser.
 
-We rejected logic inside the React components because a UI rework would break it, and its tests would need a DOM, which the unit tests leave out so they start fast (ADR 0005).
+We rejected logic inside the React components because a UI rework would break it, and its tests would need a DOM, which the unit tests leave out so they start fast.
 
 We rejected allowing no web APIs at all because core would then carry its own code for what the platform does natively, such as inflating DEFLATE (ADR 0009).
 
 ## Consequences
 
 - Unit tests check the reading rules exactly and quickly: a sentence and a speed go in, durations come out, with no clocks or rendering.
-- A UI rework can't break the logic. Playwright tests the UI in the browser instead (ADR 0005).
+- A UI rework can't break the logic. Browser tests check the UI instead.
 - Reading logic can't use a browser-only API, such as `DOMParser` (ADR 0009).
 - Revisit the rule for web APIs if core needs one that WinterTC's list lacks.

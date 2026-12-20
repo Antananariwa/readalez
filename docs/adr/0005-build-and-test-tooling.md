@@ -18,7 +18,7 @@ Vitest runs the unit tests in plain Node, with no DOM emulation, so they start f
 
 Core's boundary is enforced twice, since each check catches what the other can't. Core's typecheck has no DOM or Node types, so a global that core doesn't declare fails it. A lint rule bans imports of React and of `src/ui/` in core, which TypeScript alone would resolve without complaint.
 
-Playwright runs the browser tests against the production build: in Chromium for desktop, in WebKit with iPhone emulation for Safari, and in Chromium with a narrow and a wide Android phone for Android Chrome. CI runs the checks and the browser tests on every pull request, so a broken UI blocks a merge even when a session skipped the browser tests.
+Playwright runs the browser tests against the production build: in Chromium for desktop, in WebKit with iPhone emulation for Safari, and in Chromium with Android phone emulation for Android Chrome. CI runs the checks and the browser tests on every pull request, so a broken UI blocks a merge even when a session skipped the browser tests.
 
 ## Consequences
 

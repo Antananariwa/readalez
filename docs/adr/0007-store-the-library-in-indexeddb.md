@@ -16,7 +16,7 @@ We will store the library in IndexedDB, with no wrapper library. IndexedDB store
 
 The database has a version from the start, raised by each change to its stores. A new optional field in a record needs no new version.
 
-Two stores hold the library, both keyed by the book's ID (ADR 0012): one holds what the library lists about each book, and the other its parsed text (ADR 0013). So the library lists books without reading their texts. Adding or deleting a book changes both stores in one transaction, so a failure leaves nothing half-saved.
+Two stores hold the library, both keyed by the book's ID (ADR 0012): one holds what the library lists about each book, and the other its text. So the library lists books without reading their texts. Adding or deleting a book changes both stores in one transaction, so a failure leaves nothing half-saved.
 
 We rejected localStorage because it holds only strings, under a quota of 5 MiB per origin ([MDN, Storage quotas](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria#web_storage)), in calls that block other JavaScript ([MDN, Web Storage API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API#concepts_and_usage)). A few novels could fill it.
 

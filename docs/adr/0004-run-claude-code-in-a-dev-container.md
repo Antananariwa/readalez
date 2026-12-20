@@ -12,7 +12,7 @@ Claude Code builds this app with little supervision, so it must not run loose on
 
 ## Decision
 
-We will run Claude Code only inside a copy of Anthropic's reference dev container, on Docker Desktop with WSL 2. Its firewall "limits outbound traffic to the destinations the script allows", and it runs Claude Code "as a non-root user" ([Claude Code, Development containers](https://code.claude.com/docs/en/devcontainer)). Anthropic calls it "a working example rather than a maintained base image", so fixes to the copy are ours. The copy's firewall also opens web ports (ADR 0010), and its image holds Playwright's browsers (ADR 0005).
+We will run Claude Code only inside a copy of Anthropic's reference dev container, on Docker Desktop with WSL 2. Its firewall "limits outbound traffic to the destinations the script allows", and it runs Claude Code "as a non-root user" ([Claude Code, Development containers](https://code.claude.com/docs/en/devcontainer)). Anthropic calls it "a working example rather than a maintained base image", so fixes to the copy are ours.
 
 What goes inside is kept to the minimum:
 
@@ -27,7 +27,7 @@ We rejected Anthropic's Claude Code Dev Container Feature, which installs Claude
 
 ## Consequences
 
-- Claude Code runs as a non-root user and reaches only what the firewall allows (ADR 0010).
+- Claude Code runs as a non-root user and reaches only what the firewall allows.
 - The firewall fails open: if its script fails at start, the container runs without it.
 - No volume holds the GitHub login, so the token never sits on a volume, and each rebuild needs a new login.
 - A change to the container takes effect only when the owner rebuilds it.

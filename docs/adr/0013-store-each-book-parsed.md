@@ -1,4 +1,4 @@
-# 13. Store each book parsed, with an EPUB's sections, chapter list and reading flow fixed at import
+# 13. Store each book parsed
 
 Date: 2026-11-09
 
@@ -14,7 +14,7 @@ Positions are stored by section, paragraph and word (ADR 0008), and the backup f
 
 We will store each book's parsed text, never the input, so its paragraphs stay as they were at import, whatever later versions change in the parsers. The app splits words again at each open, so changes to word splitting reach books already stored (ADR 0008).
 
-Each spine item becomes one section, in spine order, items marked `linear="no"` included, so a section's index is its spine item's. A spine item that isn't XHTML, or whose file is missing, becomes an empty section, and a book's notes get one more section after the spine's, so the indices never shift. Two devices that import the same file get the same sections.
+Each spine item becomes one section, in spine order, so a section's index is its spine item's, and two devices that import the same file get the same sections.
 
 Import works out the chapter list and the reading flow's parts once, and stores them with the text. Both name a section and a paragraph, not a word, so they keep their meaning when the splitting rules change.
 
