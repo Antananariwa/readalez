@@ -1,43 +1,28 @@
 # 14. Generate the service worker with vite-plugin-pwa, and let updates wait until no page is open
 
 Date: 2026-11-01
-Status: Accepted
+
+## Status
+
+Accepted
 
 ## Context
 
-- The installed app must reload without a network after the first visit. So a service worker has to precache every build file, some under names that change with their content.
-- A new version must never apply while you read.
-- vite-plugin-pwa generates the worker with Workbox, in one of two strategies ([vite-plugin-pwa, Service Worker Strategies And Behaviors](https://vite-pwa-org.netlify.app/guide/service-worker-strategies-and-behaviors)):
-  - with `generateSW`, "you don't need to write the code for the service worker";
-  - with `injectManifest`, it "will compile your custom service worker and inject its precache manifest".
-- Workbox lists "You want the easiest path to adding a service worker to your site" under "When NOT to use injectManifest" ([Workbox, workbox-build](https://developer.chrome.com/docs/workbox/modules/workbox-build)).
-- With vite-plugin-pwa's `autoUpdate`, "the plugin will force `workbox.clientsClaim` and `workbox.skipWaiting` to `true`" ([Automatic reload](https://vite-pwa-org.netlify.app/guide/auto-update)). With `prompt`, the app can "let the user decide when to update it" (same Strategies And Behaviors page).
-- `clients.claim()` "allows an active service worker to set itself as the controller for all clients within its scope" ([MDN, Clients: claim()](https://developer.mozilla.org/en-US/docs/Web/API/Clients/claim)).
-
-Options considered:
-
-- **The worker:** written by hand, with a build step of its own for the precache list; vite-plugin-pwa's `injectManifest`; or its `generateSW`.
-- **Updates:** `autoUpdate` or `prompt`.
+The installed app must reload without a network after the first visit, so a service worker has to precache every build file, some under names that change with their content. A new version must never apply while someone reads.
 
 ## Decision
 
-- `vite-plugin-pwa` (MIT, a devDependency) writes the service worker and the manifest, in `generateSW` mode. The app's own origin serves the generated `sw.js` and its Workbox runtime (MIT).
-- `vite.config.ts` sets `registerType: "prompt"`, and sets `skipWaiting: false` and `clientsClaim: false` explicitly, so a reviewer sees them.
-  - A new version installs in the background and waits while a page is open, as seen in #46. So it never applies while you read.
-  - The generated worker skips waiting only if a page posts `{ type: "SKIP_WAITING" }`, and the app never posts it.
-- The other options lose:
-  - A hand-written worker would need a build step of its own for the precache list.
-  - `injectManifest` would add a worker to maintain, and the app needs nothing beyond precaching.
-  - `autoUpdate` would turn `skipWaiting` and `clientsClaim` on, so a new version would take control of an open page while you read.
+We will generate the service worker and the web app manifest with vite-plugin-pwa (MIT, a dev dependency), in its `generateSW` mode, where "you don't need to write the code for the service worker" ([vite-plugin-pwa, Service Worker Strategies And Behaviors](https://vite-pwa-org.netlify.app/guide/service-worker-strategies-and-behaviors)). The app's own origin serves the worker and its Workbox runtime (MIT).
+
+Updates use the plugin's `prompt` mode, with Workbox's `skipWaiting` and `clientsClaim` off. A new version installs in the background and waits while a page is open, so it never applies while someone reads. The generated worker skips waiting only if a page posts a `SKIP_WAITING` message, and the app never posts it.
+
+We rejected a hand-written worker because it would need a build step of its own for the precache list.
+
+We rejected the plugin's `injectManifest` mode because it would add a worker of our own to maintain, and the app needs nothing beyond precaching. Workbox lists "You want the easiest path to adding a service worker to your site" under "When NOT to use injectManifest" ([Workbox, workbox-build](https://developer.chrome.com/docs/workbox/modules/workbox-build)).
+
+We rejected the plugin's `autoUpdate` mode because "the plugin will force `workbox.clientsClaim` and `workbox.skipWaiting` to `true`" ([vite-plugin-pwa, Automatic reload](https://vite-pwa-org.netlify.app/guide/auto-update)), so a new version would take control of an open page while someone reads.
 
 ## Consequences
 
-- Two tests hold the update model:
-  - `tests/tooling/service-worker.test.ts` fails if code in `src/` mentions `SKIP_WAITING` or `skipWaiting`;
-  - `e2e/pwa.spec.ts` checks that `sw.js` never skips waiting or claims pages outside the `SKIP_WAITING` listener.
-
-  Neither test sees a library call that posts the message, such as vite-plugin-pwa's `updateSW(true)`.
-
 - The first launch after a deploy can still show the old version, as seen in #40 and #46.
-- `vite-plugin-pwa` brings in `workbox-build`, whose build-time packages have open npm advisories: on 2026-11-24, `npm audit` reported 4 moderate vulnerabilities, in `glob`, `minimatch`, `workbox-build` and `vite-plugin-pwa`.
-- Revisit the update model with #22, which decides whether the app posts `SKIP_WAITING`.
+- vite-plugin-pwa brings in `workbox-build`, whose build-time packages had open npm advisories on 2026-11-24.

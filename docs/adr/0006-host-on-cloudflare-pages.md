@@ -1,38 +1,31 @@
 # 6. Host on Cloudflare Pages
 
 Date: 2026-11-01
-Status: Accepted
+
+## Status
+
+Accepted
 
 ## Context
 
-The owner tests features on physical devices and merges every pull request. The host must:
-
-- serve static files over HTTPS, free for a public repo;
-- deploy `main` to production and give each PR a preview URL, so the owner can check a PR on devices before merging it;
-- give each preview its own origin, so its service worker and storage never touch production's or another preview's. A preview that changes the schema must not touch the owner's real library (ADR 0007);
-- deploy without a workflow file, since CI workflow files need the owner's access;
-- add no analytics, cookies or scripts, since the app sends no requests to other sites.
-
-Options considered: the hosts below, on their free plans, as their docs read on 2026-11-26.
-
-| Host             | Preview on its own origin per PR                                                                                                                                                               | No workflow file                                                                                                                                                                                                                                                        | Settings to switch off                                                                                                                                                                     | Free-plan limits                                                                                                                                                                                                                                                                                                                          |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cloudflare Pages | Yes: `<hash>.<project>.pages.dev` per deployment, and an alias per branch ([preview deployments](https://developers.cloudflare.com/pages/configuration/preview-deployments/#preview-aliases)). | Yes, through Cloudflare's GitHub app, which reports each build as a check run ([GitHub integration](https://developers.cloudflare.com/pages/configuration/git-integration/github-integration/#check-runs)).                                                             | None: Web Analytics stays off until enabled ([Web Analytics](https://developers.cloudflare.com/pages/how-to/web-analytics/)).                                                              | Static requests "free and unlimited" ([pricing](https://developers.cloudflare.com/pages/functions/pricing/#static-asset-requests)). 500 builds a month, one at a time ([limits](https://developers.cloudflare.com/pages/platform/limits/#builds)).                                                                                        |
-| Vercel Hobby     | Yes, on `*.vercel.app` ([generated URLs](https://vercel.com/docs/deployments/generated-urls)).                                                                                                 | Yes: Vercel for GitHub will "deploy every push by default" ([Vercel for GitHub](https://vercel.com/docs/git/vercel-for-github#a-deployment-for-each-push)).                                                                                                             | The Vercel Toolbar, "enabled by default for all preview deployments" ([toolbar](https://vercel.com/docs/vercel-toolbar)).                                                                  | 100 GB of data transfer a month. Past a limit, the feature stops for 30 days ([Hobby](https://vercel.com/docs/plans/hobby)).                                                                                                                                                                                                              |
-| Netlify          | Yes: `deploy-preview-<n>--<site>.netlify.app` ([deploy previews](https://docs.netlify.com/site-deploys/deploy-previews/#deploy-preview-urls)).                                                 | Yes, through the Netlify GitHub App ([repository linking](https://docs.netlify.com/build/git-workflows/repo-permissions-linking/#git-provider-permissions)).                                                                                                            | The Netlify Drawer, "enabled for Deploy Previews" by default ([drawer](https://docs.netlify.com/deploy/review-deploys/netlify-drawer-for-feedback/overview#configure-the-netlify-drawer)). | 300 credits a month, and 15 per production deploy ([pricing](https://www.netlify.com/pricing/)), so at most about 20 merges. Then "all of your web projects (sites/apps) are paused" ([credits](https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/how-credits-work/#monthly-credit-allotment)). |
-| GitHub Pages     | No: every project site of an owner shares the origin `<owner>.github.io` ([about](https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages)).                     | No: a build other than Jekyll needs a workflow, or the built files committed to a branch ([publishing source](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site#about-publishing-sources)). | None.                                                                                                                                                                                      | Fails the origin requirement.                                                                                                                                                                                                                                                                                                             |
+The owner checks each pull request on physical devices before merging it, so each one needs a preview on an origin of its own, whose service worker and storage never touch production's or another preview's. The host also has to serve static files over HTTPS for free, deploy without a CI workflow file, since those need the owner's access, and add no analytics, cookies or scripts, since the app sends no requests to other sites.
 
 ## Decision
 
-- Cloudflare Pages hosts the app, connected through Cloudflare's GitHub app. It meets every requirement without switching anything off.
-- Each branch's alias stays the same across pushes, so an app installed from a PR's preview keeps working while the PR changes.
-- Its build settings live in the owner's Cloudflare dashboard: `npm run build` into `dist`, with `NODE_VERSION=24`.
-- The other options lose:
-  - Vercel and Netlify each add their own tool to previews.
-  - Netlify also pauses every site once a month's credits are spent.
-  - GitHub Pages fails the origin requirement.
+We will host the app on Cloudflare Pages, connected through Cloudflare's GitHub app. As the hosts' docs read on 2026-11-26, Cloudflare Pages meets every requirement without switching anything off:
+
+- It serves static requests "free and unlimited" ([pricing](https://developers.cloudflare.com/pages/functions/pricing/#static-asset-requests)).
+- It gives each deployment its own `pages.dev` origin, and each branch an alias that stays the same across pushes ([preview deployments](https://developers.cloudflare.com/pages/configuration/preview-deployments/#preview-aliases)). So an app installed from a PR's preview keeps working while the PR changes.
+- It deploys without a workflow file, through Cloudflare's GitHub app, which reports each build as a check run ([GitHub integration](https://developers.cloudflare.com/pages/configuration/git-integration/github-integration/#check-runs)).
+- Its Web Analytics stays off until enabled ([Web Analytics](https://developers.cloudflare.com/pages/how-to/web-analytics/)).
+
+We rejected Vercel because its toolbar is "enabled by default for all preview deployments" ([Vercel Toolbar](https://vercel.com/docs/vercel-toolbar)).
+
+We rejected Netlify because its drawer is "enabled for Deploy Previews" by default ([Netlify Drawer](https://docs.netlify.com/deploy/review-deploys/netlify-drawer-for-feedback/overview#configure-the-netlify-drawer)), and because once a month's credits are spent, "all of your web projects (sites/apps) are paused" ([credits](https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/how-credits-work/#monthly-credit-allotment)).
+
+We rejected GitHub Pages because every project site of an owner shares the origin `<owner>.github.io` ([About GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages)).
 
 ## Consequences
 
-- The Cloudflare account, and its connection to the repo, are the owner's.
-- **Main risk:** On 2026-11-28, Cloudflare's Pages docs said "For new static sites and full-stack applications, start with Cloudflare Workers" ([Cloudflare Pages](https://developers.cloudflare.com/pages/)). A static site needs none of the features that only Workers have ([compatibility matrix](https://developers.cloudflare.com/workers/static-assets/migration-guides/migrate-from-pages/#compatibility-matrix)). Cloudflare documents a move from Pages to Workers: a Wrangler config file in the repo, and new addresses ([migration guide](https://developers.cloudflare.com/workers/static-assets/migration-guides/migrate-from-pages/)). That move is the way out if Cloudflare retires Pages.
+- The Cloudflare account, its build settings and its connection to the repo are the owner's.
+- On 2026-11-28, Cloudflare's Pages docs said "For new static sites and full-stack applications, start with Cloudflare Workers" ([Cloudflare Pages](https://developers.cloudflare.com/pages/)). If Cloudflare retires Pages, its migration guide moves a site to Workers, with a Wrangler config file in the repo and new addresses ([migration guide](https://developers.cloudflare.com/workers/static-assets/migration-guides/migrate-from-pages/)).
