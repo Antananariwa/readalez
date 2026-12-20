@@ -498,7 +498,7 @@ Rationale: A 5-minute break ends a sitting. Counting only playing time keeps the
 A fold-out after the other settings in Settings, closed until opened. One sentence says what it sets.
 
 - A slider for every value in the timing table ([feature 6](#6-timing)), and one for the long-word threshold. No factor goes below 1×.
-- The [sample word](#sample-word) plays with the current values, at the default speed, so either can change while it plays.
+- The [sample word](#sample-word) plays with the current values, at the default speed. A change to a value applies from its next word, while it plays.
 - Resets them to the defaults.
 - Values apply everywhere on this device. Delete all data resets them. A PR that makes tuned values the defaults also updates [feature 6](#6-timing)'s table.
 
