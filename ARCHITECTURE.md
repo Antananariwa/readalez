@@ -19,7 +19,7 @@ The reading logic.
 - **Timing:** `durations.ts` gives each word its duration (`Timing`), from the values in `timingValues.ts`. `schedule.ts` says which word shows at a given moment. `timeLeft.ts` works out time left.
 - **Reading flow:** `readingFlow.ts` holds the reading flow over the words (`Flow`), its parts (`Part`, ADR 0013) and where chapters start. `chapterText.ts` gives the paused view a chapter's paragraphs.
 - **Library and positions:** `library.ts` holds what the library knows about a book (`BookInfo`). `bookId.ts` names a book by the SHA-256 of its words (ADR 0012). `position.ts` holds a position (`Position`) and the progress and time left saved with it (ADR 0008). `builtInBooks.ts` is the built-in books' catalog.
-- **Settings:** `settings.ts` holds the settings a reader chooses (`Settings`), their defaults, and `readSettings`, which checks what storage gives back. `tuning.ts` holds pause tuning's slider limits and its copied text.
+- **Settings:** `settings.ts` holds the settings a reader chooses (`Settings`), their defaults, and `readSettings`, which checks what storage gives back. `tuning.ts` holds pause tuning's slider limits.
 
 ### `src/ui/`
 

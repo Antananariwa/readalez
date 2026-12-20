@@ -3,12 +3,7 @@ import { timeWords, wordDuration } from "./durations.ts";
 import { SAMPLE } from "./settings.ts";
 import { splitText, wordText } from "./text.ts";
 import { DEFAULT_TIMING } from "./timingValues.ts";
-import {
-  TIMING_KEYS,
-  TIMING_LIMITS,
-  readTimingValues,
-  timingText,
-} from "./tuning.ts";
+import { TIMING_KEYS, TIMING_LIMITS, readTimingValues } from "./tuning.ts";
 
 describe("TIMING_LIMITS", () => {
   // The sliders' ranges and steps (SPEC.md feature 11).
@@ -65,25 +60,6 @@ describe("readTimingValues", () => {
   it("leaves out fields it doesn't know", () => {
     expect(readTimingValues({ ...DEFAULT_TIMING, comma: 9 })).toEqual(
       DEFAULT_TIMING,
-    );
-  });
-});
-
-describe("timingText", () => {
-  it("gives the speed and every value as JSON", () => {
-    expect(timingText({ ...DEFAULT_TIMING, sentence: 3 }, 300)).toBe(
-      [
-        "{",
-        '  "wpm": 300,',
-        '  "longWordLetters": 8,',
-        '  "longWord": 1.3,',
-        '  "clause": 1.5,',
-        '  "verseLine": 2,',
-        '  "sentence": 3,',
-        '  "paragraph": 5,',
-        '  "start": 1.5',
-        "}",
-      ].join("\n"),
     );
   });
 });

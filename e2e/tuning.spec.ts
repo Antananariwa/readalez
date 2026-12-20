@@ -6,8 +6,8 @@ import { DEFAULT_TIMING, DEFAULT_WPM } from "../src/core/timingValues.ts";
 import { stopwatch } from "./helpers.ts";
 
 // Pause tuning (issue #19, SPEC.md feature 11): a fold-out in Settings whose
-// sliders time the sample word and every book on this device, Copy values
-// and Reset pauses.
+// sliders time the sample word and every book on this device, and Reset
+// pauses.
 
 const back = (page: Page) =>
   page.getByRole("button", { name: "Back", exact: true }).click();
@@ -30,20 +30,9 @@ function startOf(timing: ReturnType<typeof timeLoop>, index: number): number {
   return at;
 }
 
-test("the issue's run: raise the sentence end, see it in the sample word and a book, copy, reload and reset", async ({
+test("the issue's run: raise the sentence end, see it in the sample word and a book, reload and reset", async ({
   page,
 }) => {
-  // Copy values goes through this stand-in: Playwright's clipboard
-  // permissions differ between browsers.
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, "clipboard", {
-      value: {
-        writeText: async (text: string) => {
-          localStorage.setItem("copied", text);
-        },
-      },
-    });
-  });
   await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
   await page.goto("/");
   await page.clock.pauseAt(new Date("2026-01-01T00:01:00Z"));
@@ -80,11 +69,6 @@ test("the issue's run: raise the sentence end, see it in the sample word and a b
   await advanceTo(start + 620);
   await expect(word).toHaveText(wordText(timing.words[pauses + 1]!));
   await sample.getByRole("button", { name: "Pause" }).click();
-
-  await page.getByRole("button", { name: "Copy values" }).click();
-  await expect(page.getByText("Copied.")).toBeVisible();
-  const copied = await page.evaluate(() => localStorage.getItem("copied"));
-  expect(JSON.parse(copied!)).toEqual({ wpm: DEFAULT_WPM, ...tuned });
 
   // The values survive a reload, and a book opened after it uses them.
   await page.reload();

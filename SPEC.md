@@ -499,10 +499,10 @@ A fold-out after the other settings in Settings, closed until opened. One senten
 
 - A slider for every value in the timing table ([feature 6](#6-timing)), and one for the long-word threshold. No factor goes below 1×.
 - The [sample word](#sample-word) plays with the current values, at the default speed, so either can change while it plays.
-- Copies the values to the clipboard as JSON, with the speed, to paste into an issue. Resets them to the defaults.
+- Resets them to the defaults.
 - Values apply everywhere on this device. Delete all data resets them. A PR that makes tuned values the defaults also updates [feature 6](#6-timing)'s table.
 
-Rationale: Timing feels robotic until tuned by feel on a device, and can feel different to each reader. With the one sample, values are tried at the reader's own speed. Speeedy also keeps its pause sliders in its main settings, under "Advanced timing" ([`settings-panel.ts`](https://github.com/sami-29/speeedy/blob/028caa2d41eebb8c54309e4eebfb06f253ccc9f9/src/components/settings-panel.ts#L168-L194)). Last and closed at first, the sliders stay out of the way of a reader who never tunes. Below 1×, a pause would make a word shorter than an ordinary one. Developer tuning panels copy values as JSON, as [leva](https://github.com/pmndrs/leva/blob/8aeef8993ab42e67707a09d2f6458e0ccbe57ec6/packages/leva/src/components/UI/Label.tsx#L61-L68) does, and JSON pastes into the code's defaults.
+Rationale: Timing feels robotic until tuned by feel on a device, and can feel different to each reader. With the one sample, values are tried at the reader's own speed. Speeedy also keeps its pause sliders in its main settings, under "Advanced timing" ([`settings-panel.ts`](https://github.com/sami-29/speeedy/blob/028caa2d41eebb8c54309e4eebfb06f253ccc9f9/src/components/settings-panel.ts#L168-L194)). Last and closed at first, the sliders stay out of the way of a reader who never tunes. Below 1×, a pause would make a word shorter than an ordinary one.
 
 ### 12. Install, offline and updates
 

@@ -83,6 +83,21 @@ Ideas for after v1. None is committed, and a built idea moves into [SPEC.md](../
 - **Motivation:** reading word by word in one spot doesn't by itself carry over to reading a page of a real book. A pacer keeps the same fast pace through whole paragraphs, as books are read.
 - **Unresolved questions:** what moves (a word highlight, a line highlight or a sliding underline), how it scrolls on a phone, and whether it shares the single-word speed.
 
+## Settings
+
+### Advanced settings
+
+- **Summary:** a group at the end of Settings ([SPEC.md feature 8](../SPEC.md#8-settings)) for settings most readers leave alone, open to every reader. Pause tuning ([SPEC.md feature 11](../SPEC.md#11-pause-tuning)) moves into it.
+- **Motivation:** each new setting makes Settings longer for a reader who only changes the speed, theme or text size. Pause tuning alone sets seven values. [Long-word settings](#long-word-settings), [Word groups](#word-groups), [Keep the last speed](#keep-the-last-speed) and [Reader layout options](#reader-layout-options) would add more.
+- **Prior art:**
+  - Speeedy's settings panel puts its sentence and paragraph pause sliders under an "Advanced timing" heading, with nothing to open first ([`settings-panel.ts`](https://github.com/sami-29/speeedy/blob/028caa2d41eebb8c54309e4eebfb06f253ccc9f9/src/components/settings-panel.ts#L168-L194)).
+  - Android's settings guidance: "If there are many settings, prioritize the settings that users find the most important. Group any remaining settings and place them on a separate screen." ([Android Developers, Settings](https://developer.android.com/design/ui/mobile/guides/patterns/settings)).
+  - Android's Developer options "help you profile and debug your app performance". Tapping Build number seven times turns them on ([Android Developers, Configure on-device developer options](https://developer.android.com/studio/debug/dev-options)).
+- **Unresolved questions:**
+  - A heading, a fold-out or a screen of its own.
+  - Which other settings go in it.
+  - Whether Readalez needs a developer section, and what it would hold.
+
 ## Reading sessions
 
 ### Stats screens

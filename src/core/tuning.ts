@@ -1,6 +1,5 @@
-// Pause tuning (SPEC.md feature 11): each slider's range and step, tuned
-// values read back from storage, and the text Copy values puts on the
-// clipboard.
+// Pause tuning (SPEC.md feature 11): each slider's range and step, and tuned
+// values read back from storage.
 
 import { DEFAULT_TIMING, type TimingValues } from "./timingValues.ts";
 
@@ -50,16 +49,4 @@ export function readTimingValues(stored: unknown): TimingValues {
     values[key] = Math.min(max, Math.max(min, value));
   }
   return values;
-}
-
-/**
- * The text Copy values puts on the clipboard: the values as JSON, after the
- * speed they were tuned at, ready to paste into an issue and from there into
- * `DEFAULT_TIMING`.
- */
-export function timingText(
-  values: Readonly<TimingValues>,
-  wpm: number,
-): string {
-  return JSON.stringify({ wpm, ...values }, null, 2);
 }

@@ -1,12 +1,9 @@
-import { useState } from "react";
 import { DEFAULT_TIMING, type TimingValues } from "../core/timingValues.ts";
-import { TIMING_KEYS, TIMING_LIMITS, timingText } from "../core/tuning.ts";
+import { TIMING_KEYS, TIMING_LIMITS } from "../core/tuning.ts";
 import Help from "./Help.tsx";
 
 interface Props {
   timing: TimingValues;
-  /** The default speed, which Copy values gives with the values. */
-  wpm: number;
   onChange: (timing: TimingValues) => void;
 }
 
@@ -58,27 +55,11 @@ const SLIDERS: Record<
 /**
  * Pause tuning (SPEC.md feature 11): a fold-out at the end of Settings,
  * closed at first, with a slider for each timing value, each with a ? that
- * explains it, then Copy values and Reset pauses.
+ * explains it, then Reset pauses.
  * The sample word at the top of Settings plays with the values, and each
  * change applies from its next word.
  */
-export default function Tuning({ timing, wpm, onChange }: Props) {
-  const [copied, setCopied] = useState<boolean | null>(null);
-  const change = (values: TimingValues) => {
-    setCopied(null);
-    onChange(values);
-  };
-  const copy = () => {
-    const done = () => setCopied(true);
-    const failed = () => setCopied(false);
-    try {
-      navigator.clipboard.writeText(timingText(timing, wpm)).then(done, failed);
-    } catch {
-      // No clipboard outside a secure context.
-      failed();
-    }
-  };
-
+export default function Tuning({ timing, onChange }: Props) {
   return (
     <details className="setting tuning">
       <summary>
@@ -111,28 +92,20 @@ export default function Tuning({ timing, wpm, onChange }: Props) {
               value={timing[key]}
               aria-valuetext={shown}
               onChange={(e) =>
-                change({ ...timing, [key]: Number(e.currentTarget.value) })
+                onChange({ ...timing, [key]: Number(e.currentTarget.value) })
               }
             />
           </div>
         );
       })}
       <div className="tuning-actions">
-        <button type="button" className="chip" onClick={copy}>
-          Copy values
-        </button>
         <button
           type="button"
           className="chip"
-          onClick={() => change({ ...DEFAULT_TIMING })}
+          onClick={() => onChange({ ...DEFAULT_TIMING })}
         >
           Reset pauses
         </button>
-        {copied !== null && (
-          <p role="status">
-            {copied ? "Copied." : "Couldn't copy the values."}
-          </p>
-        )}
       </div>
     </details>
   );

@@ -170,7 +170,6 @@ export default function Settings({
       </section>
       <Tuning
         timing={settings.timing}
-        wpm={settings.wpm}
         onChange={(timing) => change({ timing })}
       />
       <section className="setting">

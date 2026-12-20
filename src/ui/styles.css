@@ -882,8 +882,3 @@ button {
   gap: 0.5rem;
   padding-top: 0.75rem;
 }
-
-.tuning-actions p {
-  flex-basis: 100%;
-  margin: 0;
-}
