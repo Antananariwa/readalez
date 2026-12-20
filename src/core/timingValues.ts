@@ -1,5 +1,5 @@
-// Timing values and speed (SPEC.md feature 6). The tuning screen (#19)
-// changes the values on a device; a PR that changes a default also updates
+// Timing values and speed (SPEC.md feature 6). Pause tuning (#19) changes
+// the values on a device; a PR that changes a default also updates
 // the table in SPEC.md feature 6 (feature 11).
 
 /** How long a word shows, as multiples of an ordinary word's time. */

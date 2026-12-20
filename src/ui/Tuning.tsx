@@ -1,24 +1,13 @@
-import { useMemo, useState } from "react";
-import { timeWords } from "../core/durations.ts";
-import { readingFlow } from "../core/readingFlow.ts";
-import { splitText } from "../core/text.ts";
+import { useState } from "react";
 import { DEFAULT_TIMING, type TimingValues } from "../core/timingValues.ts";
 import { TIMING_KEYS, TIMING_LIMITS, timingText } from "../core/tuning.ts";
-import { TUNING_SAMPLE } from "../core/tuningSample.ts";
-import Sample from "./Sample.tsx";
 
 interface Props {
   timing: TimingValues;
-  /** The default speed, which the sample plays at. */
+  /** The default speed, which Copy values gives with the values. */
   wpm: number;
-  /** Set when the settings couldn't be stored on the device. */
-  saveFailed: boolean;
   onChange: (timing: TimingValues) => void;
-  onBack: () => void;
 }
-
-const WORDS = splitText([TUNING_SAMPLE]);
-const FLOW = readingFlow(WORDS);
 
 /** Each slider's label, and what follows its value. */
 const SLIDERS: Record<keyof TimingValues, { label: string; unit: string }> = {
@@ -32,19 +21,12 @@ const SLIDERS: Record<keyof TimingValues, { label: string; unit: string }> = {
 };
 
 /**
- * The tuning screen (SPEC.md feature 11): the sample passage at the top,
- * timed with the values below it, then a slider for each value, Copy values
- * and Reset. Each change applies from the sample's next word and is stored
- * at once.
+ * Pause tuning (SPEC.md feature 11): a fold-out in Settings, closed at
+ * first, with a slider for each timing value, Copy values and Reset pauses.
+ * The sample word at the top of Settings plays with the values, and each
+ * change applies from its next word.
  */
-export default function Tuning({
-  timing,
-  wpm,
-  saveFailed,
-  onChange,
-  onBack,
-}: Props) {
-  const sample = useMemo(() => timeWords(WORDS, timing), [timing]);
+export default function Tuning({ timing, wpm, onChange }: Props) {
   const [copied, setCopied] = useState<boolean | null>(null);
   const change = (values: TimingValues) => {
     setCopied(null);
@@ -62,31 +44,22 @@ export default function Tuning({
   };
 
   return (
-    <main className="settings">
-      <nav className="reader-nav">
-        <button type="button" className="back" onClick={onBack}>
-          Back
-        </button>
-      </nav>
-      <h1>Tuning</h1>
-      {saveFailed && (
-        <p className="status" role="status">
-          Couldn't save the settings on this device.
-        </p>
-      )}
-      <Sample
-        timing={sample}
-        flow={FLOW}
-        wpm={wpm}
-        hint={`Tap to play, at ${wpm} wpm`}
-      />
+    <details className="setting tuning">
+      <summary>
+        <h2>Pause tuning</h2>
+      </summary>
+      <p className="tuning-intro">
+        Each value sets how long a word stays on screen, as a multiple of an
+        ordinary word's time at your speed. A change shows in the sample from
+        its next word, and applies to every book on this device.
+      </p>
       {TIMING_KEYS.map((key) => {
         const { min, max, step } = TIMING_LIMITS[key];
         const { label, unit } = SLIDERS[key];
         const id = `tuning-${key}`;
         const shown = `${timing[key]}${unit}`;
         return (
-          <section className="setting slider" key={key}>
+          <div className="slider" key={key}>
             <div className="slider-head">
               <label htmlFor={id}>{label}</label>
               <output htmlFor={id}>{shown}</output>
@@ -103,10 +76,10 @@ export default function Tuning({
                 change({ ...timing, [key]: Number(e.currentTarget.value) })
               }
             />
-          </section>
+          </div>
         );
       })}
-      <section className="setting tuning-actions">
+      <div className="tuning-actions">
         <button type="button" className="chip" onClick={copy}>
           Copy values
         </button>
@@ -115,14 +88,14 @@ export default function Tuning({
           className="chip"
           onClick={() => change({ ...DEFAULT_TIMING })}
         >
-          Reset
+          Reset pauses
         </button>
         {copied !== null && (
           <p role="status">
             {copied ? "Copied." : "Couldn't copy the values."}
           </p>
         )}
-      </section>
-    </main>
+      </div>
+    </details>
   );
 }

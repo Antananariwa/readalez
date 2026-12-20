@@ -809,7 +809,47 @@ button {
   color: var(--highlight);
 }
 
-/* The tuning screen's sliders (SPEC.md feature 11), each with its value. */
+/* Pause tuning (SPEC.md feature 11): a fold-out, closed at first, with a
+   slider for each value and the value beside its label. */
+.tuning summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  /* The same 44px minimum as the reader's buttons. */
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.tuning summary::-webkit-details-marker {
+  display: none;
+}
+
+.tuning summary h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.tuning summary::after {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  /* Rotated, its corner would reach past the column's edge. */
+  margin: 0 0.25rem 0 auto;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg);
+}
+
+.tuning[open] summary::after {
+  transform: rotate(225deg);
+}
+
+.tuning-intro {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+}
+
 .slider {
   padding: 0.75rem 0 0.25rem;
 }
@@ -828,7 +868,6 @@ button {
 .slider input {
   display: block;
   width: 100%;
-  /* The same 44px minimum as the reader's buttons. */
   min-height: 44px;
   margin: 0;
   accent-color: var(--text);
@@ -839,6 +878,7 @@ button {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
+  padding-top: 0.75rem;
 }
 
 .tuning-actions p {

@@ -1,33 +1,28 @@
 import { expect, test, type Page } from "@playwright/test";
-import { timeWords, wordDuration } from "../src/core/durations.ts";
+import { timeLoop, wordDuration } from "../src/core/durations.ts";
+import { SAMPLE } from "../src/core/settings.ts";
 import { splitText, wordText } from "../src/core/text.ts";
 import { DEFAULT_TIMING, DEFAULT_WPM } from "../src/core/timingValues.ts";
-import { TUNING_SAMPLE } from "../src/core/tuningSample.ts";
 import { stopwatch } from "./helpers.ts";
 
-// The tuning screen (issue #19, SPEC.md feature 11): its sliders time the
-// sample and every book on this device, Copy values and Reset.
+// Pause tuning (issue #19, SPEC.md feature 11): a fold-out in Settings whose
+// sliders time the sample word and every book on this device, Copy values
+// and Reset pauses.
 
 const back = (page: Page) =>
   page.getByRole("button", { name: "Back", exact: true }).click();
 
+/** Opens Settings and its pause tuning fold-out, closed until then. */
 async function openTuning(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Settings" }).click();
-  await page.getByRole("button", { name: "About", exact: true }).click();
-  await page.getByRole("button", { name: "Tuning" }).click();
-  await expect(page.getByRole("heading", { name: "Tuning" })).toBeVisible();
-}
-
-/** Goes back from the tuning screen through About and Settings. */
-async function tuningToLibrary(page: Page): Promise<void> {
-  for (const heading of ["About", "Settings", "Readalez"]) {
-    await back(page);
-    await expect(page.getByRole("heading", { name: heading })).toBeVisible();
-  }
+  const sentence = page.getByRole("slider", { name: "Sentence end" });
+  await expect(sentence).toBeHidden();
+  await page.locator("summary", { hasText: "Pause tuning" }).click();
+  await expect(sentence).toBeVisible();
 }
 
 /** When word `index` starts, counted from the tap on play. */
-function startOf(timing: ReturnType<typeof timeWords>, index: number): number {
+function startOf(timing: ReturnType<typeof timeLoop>, index: number): number {
   let at = 0;
   for (let i = 0; i < index; i++) {
     at += wordDuration(timing, i, DEFAULT_WPM, i === 0);
@@ -35,7 +30,7 @@ function startOf(timing: ReturnType<typeof timeWords>, index: number): number {
   return at;
 }
 
-test("the issue's run: raise the sentence end, see it in the sample and a book, copy, reload and reset", async ({
+test("the issue's run: raise the sentence end, see it in the sample word and a book, copy, reload and reset", async ({
   page,
 }) => {
   // Copy values goes through this stand-in: Playwright's clipboard
@@ -59,22 +54,22 @@ test("the issue's run: raise the sentence end, see it in the sample and a book, 
   await sentence.fill("3");
   await expect(page.locator("output[for=tuning-sentence]")).toHaveText("3×");
 
-  // At 300 wpm, feet!” ends a sentence and shows for 600 ms, not 400.
+  // At 300 wpm, pauses. ends a sentence and shows for 600 ms, not 400.
   const tuned = { ...DEFAULT_TIMING, sentence: 3 };
-  const timing = timeWords(splitText([TUNING_SAMPLE]), tuned);
-  const feet = timing.words.findIndex((w) => wordText(w) === "feet!”");
-  expect(wordDuration(timing, feet, DEFAULT_WPM)).toBe(600);
+  const timing = timeLoop(splitText([SAMPLE]), tuned);
+  const pauses = timing.words.findIndex((w) => wordText(w) === "pauses.");
+  expect(wordDuration(timing, pauses, DEFAULT_WPM)).toBe(600);
   const sample = page.getByRole("region", { name: "Sample" });
   const word = sample.getByTestId("word");
   await sample.getByRole("button", { name: "Play" }).click();
   let advanceTo = stopwatch(page);
-  const start = startOf(timing, feet);
+  const start = startOf(timing, pauses);
   await advanceTo(start + 20);
-  await expect(word).toHaveText("feet!”");
+  await expect(word).toHaveText("pauses.");
   await advanceTo(start + 580);
-  await expect(word).toHaveText("feet!”");
+  await expect(word).toHaveText("pauses.");
   await advanceTo(start + 620);
-  await expect(word).toHaveText(wordText(timing.words[feet + 1]!));
+  await expect(word).toHaveText(wordText(timing.words[pauses + 1]!));
   await sample.getByRole("button", { name: "Pause" }).click();
 
   await page.getByRole("button", { name: "Copy values" }).click();
@@ -87,7 +82,8 @@ test("the issue's run: raise the sentence end, see it in the sample and a book, 
   await page.clock.pauseAt(new Date("2026-01-01T00:02:00Z"));
   await openTuning(page);
   await expect(sentence).toHaveValue("3");
-  await tuningToLibrary(page);
+  await back(page);
+  await expect(page.getByRole("heading", { name: "Readalez" })).toBeVisible();
   await page.getByRole("button", { name: "Add text" }).click();
   await page.getByLabel("Paste text").fill("One two. Three four.");
   await page.getByRole("button", { name: "Save" }).click();
@@ -107,7 +103,7 @@ test("the issue's run: raise the sentence end, see it in the sample and a book, 
   await expect(page.getByRole("heading", { name: "Readalez" })).toBeVisible();
 
   await openTuning(page);
-  await page.getByRole("button", { name: "Reset" }).click();
+  await page.getByRole("button", { name: "Reset pauses" }).click();
   await expect(sentence).toHaveValue("2");
   await expect(page.locator("output[for=tuning-sentence]")).toHaveText("2×");
 });

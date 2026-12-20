@@ -59,7 +59,7 @@ describe("readSettings", () => {
     expect(readSettings({ wpm: Number.NaN }).wpm).toBe(300);
   });
 
-  // Settings stored before the tuning screen (#19) have no timing values.
+  // Settings stored before pause tuning (#19) have no timing values.
   it("gives the default timing values when none are stored", () => {
     expect(readSettings({ wpm: 450 }).timing).toEqual(DEFAULT_TIMING);
   });

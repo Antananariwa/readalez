@@ -48,12 +48,6 @@ Ideas for after v1. None is committed, and a built idea moves into [SPEC.md](../
 
 ## Timing
 
-### Sentence and paragraph pause sliders
-
-- **Summary:** sliders in Settings for the sentence pause and the paragraph pause ([SPEC.md feature 6](../SPEC.md#6-timing)). The [tuning screen](../SPEC.md#11-tuning-screen) sets the defaults; these would be for readers.
-- **Motivation:** pauses are judged by feel: at 3×, a sentence end felt like a stop at every sentence (#36). Timing can feel different to each reader, and speed is v1's only timing setting ([SPEC.md feature 8](../SPEC.md#8-settings)).
-- **Prior art:** [Speeedy](https://github.com/sami-29/speeedy/blob/028caa2d41eebb8c54309e4eebfb06f253ccc9f9/src/components/settings-panel.ts#L174-L194) has both sliders.
-
 ### Keep the last speed
 
 - **Summary:** a setting that keeps the speed last chosen in the reader for every book, instead of opening each book at the default speed ([SPEC.md feature 6](../SPEC.md#6-timing)).

@@ -3,6 +3,7 @@
 // on the device (ADR 0015), and src/ui/styles.css draws the themes, highlight
 // colours and text sizes.
 
+import type { Section } from "./text.ts";
 import { readTimingValues } from "./tuning.ts";
 import {
   clampSpeed,
@@ -32,7 +33,7 @@ export interface Settings {
   highlight: Highlight;
   theme: Theme;
   textSize: TextSize;
-  /** The timing values, as tuned on the tuning screen (SPEC.md feature 11). */
+  /** The timing values, as set in pause tuning (SPEC.md feature 11). */
   timing: TimingValues;
 }
 
@@ -72,8 +73,23 @@ function oneOf<T>(allowed: readonly T[], value: unknown, fallback: T): T {
 
 /**
  * The sample word's text in Settings, which plays round and round (SPEC.md
- * feature 8). Its last words lead back into its first, so it starts in
- * lower case.
+ * feature 8). It has every pause that pause tuning sets (feature 11): clause,
+ * sentence, verse line and paragraph ends, and long words. Its last words lead
+ * back into its first, so it starts in lower case.
  */
-export const SAMPLE_TEXT =
-  "reading these words once more, you change the colour, flip the theme, nudge the size, and promise this is the last round, yet here you are, still";
+export const SAMPLE: Section = {
+  paragraphs: [
+    {
+      kind: "prose",
+      text: "reading these words once more, you change the colour, flip the theme, nudge the size, tune the pauses. Each sentence ends; the next begins.",
+    },
+    {
+      kind: "verse",
+      lines: ["A poem rests", "at every line,", "then moves along."],
+    },
+    {
+      kind: "prose",
+      text: "Paragraphs (like this one) take longer: everything settles. You promise this is the last round, yet here you are, still",
+    },
+  ],
+};

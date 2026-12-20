@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { timeWords, wordDuration } from "./durations.ts";
+import { SAMPLE } from "./settings.ts";
 import { splitText, wordText } from "./text.ts";
 import { DEFAULT_TIMING } from "./timingValues.ts";
 import {
@@ -8,7 +9,6 @@ import {
   readTimingValues,
   timingText,
 } from "./tuning.ts";
-import { TUNING_SAMPLE } from "./tuningSample.ts";
 
 describe("TIMING_LIMITS", () => {
   // The sliders' ranges and steps (SPEC.md feature 11).
@@ -88,11 +88,11 @@ describe("timingText", () => {
   });
 });
 
-describe("TUNING_SAMPLE", () => {
-  // Every timing value shows in the sample (SPEC.md feature 11).
+describe("SAMPLE", () => {
+  // Every timing value shows in the sample word (SPEC.md feature 11).
   // The start factor is left out: it applies to whichever word plays first.
   it("changes some word's factor when any other value changes", () => {
-    const words = splitText([TUNING_SAMPLE]);
+    const words = splitText([SAMPLE]);
     const factors = timeWords(words).factors;
     for (const key of TIMING_KEYS.filter((k) => k !== "start")) {
       const values = { ...DEFAULT_TIMING, [key]: TIMING_LIMITS[key].max };
@@ -102,9 +102,9 @@ describe("TUNING_SAMPLE", () => {
 
   // The issue's check: raising the sentence end by 1× at 300 wpm shows a
   // short word ending a sentence 200 ms longer (#19).
-  it("shows feet!” 200 ms longer at 300 wpm with the sentence end at 3×", () => {
-    const words = splitText([TUNING_SAMPLE]);
-    const i = words.findIndex((w) => wordText(w) === "feet!”");
+  it("shows pauses. 200 ms longer at 300 wpm with the sentence end at 3×", () => {
+    const words = splitText([SAMPLE]);
+    const i = words.findIndex((w) => wordText(w) === "pauses.");
     const before = wordDuration(timeWords(words), i, 300);
     const after = wordDuration(
       timeWords(words, { ...DEFAULT_TIMING, sentence: 3 }),

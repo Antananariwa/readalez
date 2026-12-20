@@ -1,5 +1,5 @@
-// The tuning screen (SPEC.md feature 11): each slider's range and step,
-// tuned values read back from storage, and the text Copy values puts on the
+// Pause tuning (SPEC.md feature 11): each slider's range and step, tuned
+// values read back from storage, and the text Copy values puts on the
 // clipboard.
 
 import { DEFAULT_TIMING, type TimingValues } from "./timingValues.ts";

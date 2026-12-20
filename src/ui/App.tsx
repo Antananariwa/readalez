@@ -13,14 +13,12 @@ import {
 import { flowStart, readingFlow, type Flow } from "../core/readingFlow.ts";
 import { DEFAULT_SETTINGS, type Settings } from "../core/settings.ts";
 import { splitText, type SplitProgress, type Word } from "../core/text.ts";
-import About from "./About.tsx";
 import AddText, { type NewText } from "./AddText.tsx";
 import { readEpub } from "./importEpub.ts";
 import { useOfflineBooks } from "./useOfflineBooks.ts";
 import Library, { type LibraryFilter } from "./Library.tsx";
 import Reader from "./Reader.tsx";
 import SettingsScreen from "./Settings.tsx";
-import Tuning from "./Tuning.tsx";
 import {
   addBook,
   deleteAllData,
@@ -39,8 +37,6 @@ type Screen =
   | { name: "library" }
   | { name: "addText" }
   | { name: "settings" }
-  | { name: "about" }
-  | { name: "tuning" }
   | {
       name: "reader";
       id: string;
@@ -53,9 +49,8 @@ type Screen =
     };
 
 /**
- * Screens in React state, with no router: the library (home), Add text,
- * Settings, About, the tuning screen and the reader. A reload lands in the
- * library.
+ * Four screens in React state, with no router: the library (home), Add text,
+ * Settings and the reader. A reload lands in the library.
  */
 export default function App() {
   const [screen, setScreen] = useState<Screen>({ name: "library" });
@@ -124,12 +119,6 @@ export default function App() {
         : flowStart(flow),
       startFinished: saved?.finished ?? false,
     });
-  };
-
-  /** Applies and stores new settings (SPEC.md feature 8). */
-  const changeSettings = (next: Settings) => {
-    setSettings(next);
-    if (!saveSettings(next)) setSaveFailed(true);
   };
 
   const back = () => {
@@ -239,7 +228,10 @@ export default function App() {
       <SettingsScreen
         settings={settings}
         saveFailed={saveFailed}
-        onChange={changeSettings}
+        onChange={(next) => {
+          setSettings(next);
+          if (!saveSettings(next)) setSaveFailed(true);
+        }}
         onDeleteAll={async () => {
           await deleteAllData();
           // As on a first visit (SPEC.md feature 8).
@@ -248,27 +240,7 @@ export default function App() {
           setSource("all");
           back();
         }}
-        onAbout={() => setScreen({ name: "about" })}
         onBack={() => setScreen({ name: "library" })}
-      />
-    );
-  }
-  if (screen.name === "about") {
-    return (
-      <About
-        onTuning={() => setScreen({ name: "tuning" })}
-        onBack={() => setScreen({ name: "settings" })}
-      />
-    );
-  }
-  if (screen.name === "tuning") {
-    return (
-      <Tuning
-        timing={settings.timing}
-        wpm={settings.wpm}
-        saveFailed={saveFailed}
-        onChange={(timing) => changeSettings({ ...settings, timing })}
-        onBack={() => setScreen({ name: "about" })}
       />
     );
   }

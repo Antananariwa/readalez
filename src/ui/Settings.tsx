@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { timeLoop } from "../core/durations.ts";
-import { parsePaste } from "../core/paste.ts";
 import { readingFlow } from "../core/readingFlow.ts";
 import {
   HIGHLIGHTS,
-  SAMPLE_TEXT,
+  SAMPLE,
   TEXT_SIZES,
   THEMES,
   type Highlight,
@@ -15,7 +14,9 @@ import {
 import { splitText } from "../core/text.ts";
 import { stepSpeed, type TimingValues } from "../core/timingValues.ts";
 import RepeatButton from "./RepeatButton.tsx";
-import Sample from "./Sample.tsx";
+import Tuning from "./Tuning.tsx";
+import { usePlayback } from "./usePlayback.ts";
+import WordFrame from "./WordFrame.tsx";
 
 interface Props {
   settings: SettingsValues;
@@ -24,11 +25,10 @@ interface Props {
   onChange: (settings: SettingsValues) => void;
   /** Deletes all data; rejects if that failed. */
   onDeleteAll: () => Promise<void>;
-  onAbout: () => void;
   onBack: () => void;
 }
 
-const SAMPLE_WORDS = splitText(parsePaste(SAMPLE_TEXT).sections);
+const SAMPLE_WORDS = splitText([SAMPLE]);
 const SAMPLE_FLOW = readingFlow(SAMPLE_WORDS);
 
 const HIGHLIGHT_NAMES: Record<Highlight, string> = {
@@ -47,8 +47,8 @@ const THEME_NAMES: Record<Theme, string> = {
 
 /**
  * Settings (SPEC.md feature 8): a sample word at the top, then the default
- * speed, the highlight colour, the theme, the text size, Delete all data and
- * About.
+ * speed, pause tuning, the highlight colour, the theme, the text size and
+ * Delete all data.
  * Each change applies and is stored at once. A ? beside a setting opens a
  * popup that explains it.
  */
@@ -57,7 +57,6 @@ export default function Settings({
   saveFailed,
   onChange,
   onDeleteAll,
-  onAbout,
   onBack,
 }: Props) {
   const [confirming, setConfirming] = useState(false);
@@ -78,11 +77,7 @@ export default function Settings({
         </p>
       )}
       {/* A new speed starts the sample again, at that speed. */}
-      <SampleWord
-        key={settings.wpm}
-        wpm={settings.wpm}
-        timing={settings.timing}
-      />
+      <Sample key={settings.wpm} wpm={settings.wpm} values={settings.timing} />
       <section className="setting">
         <div className="setting-head">
           <h2>Default speed</h2>
@@ -113,6 +108,11 @@ export default function Settings({
           </RepeatButton>
         </div>
       </section>
+      <Tuning
+        timing={settings.timing}
+        wpm={settings.wpm}
+        onChange={(timing) => change({ timing })}
+      />
       <section className="setting">
         <div className="setting-head">
           <h2>Highlight colour</h2>
@@ -187,11 +187,6 @@ export default function Settings({
           </Help>
         </div>
       </section>
-      <section className="setting">
-        <button type="button" className="chip" onClick={onAbout}>
-          About
-        </button>
-      </section>
       {confirming && (
         <DeleteDialog
           onCancel={() => setConfirming(false)}
@@ -202,11 +197,30 @@ export default function Settings({
   );
 }
 
-/** The sample word, timed by the reader's rules to play round and round. */
-function SampleWord({ wpm, timing }: { wpm: number; timing: TimingValues }) {
-  const sample = useMemo(() => timeLoop(SAMPLE_WORDS, timing), [timing]);
+/**
+ * The sample word: the reader's word frame, which tap plays and pauses at
+ * `wpm`. It plays round and round, the first word straight after the last,
+ * timed with the tuned `values`. A change to them applies from the next word.
+ */
+function Sample({ wpm, values }: { wpm: number; values: TimingValues }) {
+  const timing = useMemo(() => timeLoop(SAMPLE_WORDS, values), [values]);
+  const { index, playing, toggle } = usePlayback(
+    timing,
+    0,
+    false,
+    SAMPLE_FLOW,
+    wpm,
+    true,
+  );
   return (
-    <Sample timing={sample} flow={SAMPLE_FLOW} wpm={wpm} hint="Tap to play" />
+    <section className="sample" aria-label="Sample">
+      <WordFrame
+        word={timing.words[index]!}
+        playing={playing}
+        onToggle={toggle}
+      />
+      <p className="sample-hint">Tap to play</p>
+    </section>
   );
 }
 
