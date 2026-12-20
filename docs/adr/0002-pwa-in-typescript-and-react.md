@@ -12,11 +12,11 @@ The app has to run in Safari on iPhone, in Chrome on Android, and in Chrome, Edg
 
 ## Decision
 
-We will build a progressive web app (PWA) in TypeScript, with React for the UI. A PWA runs in every target browser, and Safari on iPhone installs it through Add to Home Screen ([MDN, Installing PWAs](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Installing)).
+We will build a progressive web app (PWA) in TypeScript, with React for the UI. A PWA runs in every target browser, and Safari on iPhone [installs it](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Installing) through Add to Home Screen.
 
-We rejected a native iOS app because it needs a Mac ([Xcode system requirements](https://developer.apple.com/xcode/system-requirements/)), and either a yearly fee ([Apple Developer Program](https://developer.apple.com/programs/)) or a reinstall every 7 days ([Apple, Developer account overview](https://developer.apple.com/help/account/basics/about-your-developer-account)), and because it doesn't reach Android or desktop.
+We rejected a native iOS app because it [needs a Mac](https://developer.apple.com/xcode/system-requirements/), and either a [yearly fee](https://developer.apple.com/programs/) or a [reinstall every 7 days](https://developer.apple.com/help/account/basics/about-your-developer-account), and because it doesn't reach Android or desktop.
 
-We rejected C# (Blazor WebAssembly) and Python (Pyodide) because a phone would download their runtime before the app could start ([ASP.NET Core Blazor hosting models](https://learn.microsoft.com/en-us/aspnet/core/blazor/hosting-models), [Pyodide, Downloading and deploying](https://pyodide.org/en/stable/usage/downloading-and-deploying.html)).
+We rejected C# (Blazor WebAssembly) and Python (Pyodide) because a phone would first download the [.NET runtime](https://learn.microsoft.com/en-us/aspnet/core/blazor/hosting-models) or the [Python runtime](https://pyodide.org/en/stable/usage/downloading-and-deploying.html) before the app could start.
 
 ## Consequences
 

@@ -8,11 +8,11 @@ Accepted
 
 ## Context
 
-The unit tests have to stay fast for the Stop hook, and a break of core's boundary should fail the turn that makes it (ADR 0003). The app runs on iPhone, Android and desktop browsers, but neither phone's browser runs in the dev container, and Playwright doesn't drive Safari itself, "since it relies on patches" ([Playwright, Browsers](https://playwright.dev/docs/browsers#webkit)).
+The unit tests have to stay fast for the Stop hook, and a break of core's boundary should fail the turn that makes it (ADR 0003). The app runs on iPhone, Android and desktop browsers, but neither phone's browser runs in the dev container, and [Playwright can't drive Safari itself](https://playwright.dev/docs/browsers#webkit), since it relies on patched browsers.
 
 ## Decision
 
-We will build, typecheck and lint with the tools of Vite's `react-ts` template ([create-vite 9.3.3](https://github.com/vitejs/vite/blob/cce559ab158cc6b177d0911a0bea73436b48faff/packages/create-vite/template-react-ts/package.json)): Vite, TypeScript 7 and Oxlint.
+We will build, typecheck and lint with the tools of Vite's [`react-ts` template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts): Vite, TypeScript 7 and Oxlint.
 
 Vitest runs the unit tests in plain Node, with no DOM emulation, so they start fast.
 
@@ -22,7 +22,7 @@ Playwright runs the browser tests against the production build: in Chromium for 
 
 ## Consequences
 
-- Playwright's WebKit "is derived from the latest WebKit main branch sources, often before these updates are incorporated into Apple Safari" ([Playwright, Browsers](https://playwright.dev/docs/browsers#webkit)). It catches differences in the engine, but it can pass a feature that a phone's older Safari lacks.
+- Playwright's WebKit is [built from WebKit's latest sources](https://playwright.dev/docs/browsers#webkit), often ahead of Safari. It catches differences in the engine, but it can pass a feature that a phone's older Safari lacks.
 - WebKit misses what only an iPhone shows, such as the installed app, the on-screen keyboard, safe areas and device speed.
 - No real Android browser runs in the checks.
 - The dev container's image holds the browsers for one Playwright version, so a Playwright update needs the owner to rebuild it.

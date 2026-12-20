@@ -14,7 +14,7 @@ The reading logic is the heart of the app: splitting text into words, the focus 
 
 We will keep reading logic in `src/core/`, as plain TypeScript with unit tests that run in Node. `src/ui/` renders it with React and holds no reading logic.
 
-Core imports nothing from `src/ui/` and uses no DOM, React or Node APIs. It may use a web API only if the API is in WinterTC's [Minimum Common Web API](https://github.com/WinterTC55/proposal-minimum-common-api/blob/008b840d4eb624c5ab466b069a79cbea67d57c90/index.bs), a list of web APIs for runtimes outside browsers, and every target browser has it. So core runs the same in the unit tests and in every target browser.
+Core imports nothing from `src/ui/` and uses no DOM, React or Node APIs. It may use a web API only if the API is in WinterTC's [Minimum Common Web API](https://min-common-api.proposal.wintertc.org/), a list of web APIs for runtimes outside browsers, and every target browser has it. So core runs the same in the unit tests and in every target browser.
 
 We rejected logic inside the React components because a UI rework would break it, and its tests would need a DOM, which the unit tests leave out so they start fast.
 

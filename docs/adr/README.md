@@ -8,7 +8,7 @@ A decision gets an ADR when it affects "the structure, non-functional characteri
 
 ## Format
 
-Copy [0000-template.md](0000-template.md). It follows Nygard's format with a Date line, as [adr-tools](https://github.com/npryce/adr-tools/blob/b3279baf9be2207d1a4f4bbd608fd0b591c72aee/src/template.md) writes it:
+Copy [0000-template.md](0000-template.md). It follows Nygard's format with a Date line, as [adr-tools](https://github.com/npryce/adr-tools/blob/master/src/template.md) writes it:
 
 - **Title:** `# N. The decision, as a short phrase`, in a file named `NNNN-the-decision.md`.
 - **Date:** the day of the decision.
@@ -27,7 +27,7 @@ Copy [0000-template.md](0000-template.md). It follows Nygard's format with a Dat
 
 "The ADR serves as an append-only log. Don't go back and edit accepted records." (Microsoft)
 
-A changed decision gets a new ADR, which names the ADR it supersedes or amends. The old ADR's Status section then changes, as [adr-tools](https://github.com/npryce/adr-tools/blob/b3279baf9be2207d1a4f4bbd608fd0b591c72aee/src/adr-new#L42-L48) marks it, and nothing else in it does:
+A changed decision gets a new ADR, which names the ADR it supersedes or amends. The old ADR's Status section then changes, as [adr-tools](https://github.com/npryce/adr-tools/blob/master/src/adr-new) marks it, and nothing else in it does:
 
 - `Superseded by ADR NNNN` replaces `Accepted` when the new ADR replaces the whole decision.
 - `Amended by ADR NNNN` follows `Accepted` when the new ADR changes part of it.

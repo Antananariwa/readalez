@@ -8,13 +8,13 @@ Accepted
 
 ## Context
 
-EPUB import is reading logic, so it runs in core and is unit-tested in Node (ADR 0003). An EPUB is a ZIP archive of XML and XHTML documents, whose entries are only "stored (uncompressed) and Deflate-compressed" ([EPUB 3.3, § 4.3.2](https://www.w3.org/TR/epub-33/#sec-zip-container-zipreqs)). Node and every target browser inflate Deflate natively with `DecompressionStream` ([Node.js, Globals](https://nodejs.org/api/globals.html#class-decompressionstream), [MDN browser-compat-data](https://github.com/mdn/browser-compat-data/blob/82daeebf5a7073d55223a8cdb8aa54fb9416e27d/api/DecompressionStream.json)), but `DOMParser`, which browsers read XML with, isn't among Node's globals ([Node.js, Globals](https://nodejs.org/api/globals.html)).
+EPUB import is reading logic, so it runs in core and is unit-tested in Node (ADR 0003). An EPUB is a ZIP archive of XML and XHTML documents, whose entries are only [stored or Deflate-compressed](https://www.w3.org/TR/epub-33/#sec-zip-container-zipreqs). [Node](https://nodejs.org/api/globals.html#class-decompressionstream) and [every target browser](https://developer.mozilla.org/en-US/docs/Web/API/DecompressionStream#browser_compatibility) inflate Deflate natively with `DecompressionStream`, but `DOMParser`, which browsers read XML with, [isn't among Node's globals](https://nodejs.org/api/globals.html).
 
 ## Decision
 
 We will parse EPUBs in core with our own ZIP and XML readers, and no new dependency. The ZIP reader inflates entries with `DecompressionStream`. The two web APIs the readers use, `DecompressionStream` and `TextDecoder`, meet ADR 0003's rule.
 
-The readers handle only what EPUBs need. The ZIP reader reads no ZIP64, which an archive needs only past limits far above a book's size, such as 4 GiB for a file ([APPNOTE.TXT, 4.3.9.2](https://github.com/bearcove/rc-zip/blob/15fb2e34283104b9b1bcb9396ee71dbc9f89c177/static/appnote.txt#L431-L433)). The XML reader skips the DTD, replaces only XML's five predefined entities and numeric references, and doesn't resolve namespaces.
+The readers handle only what EPUBs need. The ZIP reader reads no ZIP64, which an archive needs only past limits far above a book's size, such as [4 GiB for a file](https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT). The XML reader skips the DTD, replaces only XML's five predefined entities and numeric references, and doesn't resolve namespaces.
 
 We rejected `fflate` and JSZip because either would add a dependency, and with it download size on phones, updates and license notices, while `DecompressionStream` already does the hard part.
 
