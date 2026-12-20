@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { timeLoop } from "../core/durations.ts";
-import { parsePaste } from "../core/paste.ts";
 import { readingFlow } from "../core/readingFlow.ts";
 import {
   HIGHLIGHTS,
-  SAMPLE_TEXT,
+  SAMPLE,
   TEXT_SIZES,
   THEMES,
   type Highlight,
@@ -13,8 +12,10 @@ import {
   type Theme,
 } from "../core/settings.ts";
 import { splitText } from "../core/text.ts";
-import { stepSpeed } from "../core/timingValues.ts";
+import { stepSpeed, type TimingValues } from "../core/timingValues.ts";
+import Help from "./Help.tsx";
 import RepeatButton from "./RepeatButton.tsx";
+import Tuning from "./Tuning.tsx";
 import { usePlayback } from "./usePlayback.ts";
 import WordFrame from "./WordFrame.tsx";
 
@@ -28,9 +29,8 @@ interface Props {
   onBack: () => void;
 }
 
-/** The sample's words, timed by the reader's rules to play round and round. */
-const SAMPLE = timeLoop(splitText(parsePaste(SAMPLE_TEXT).sections));
-const SAMPLE_FLOW = readingFlow(SAMPLE.words);
+const SAMPLE_WORDS = splitText([SAMPLE]);
+const SAMPLE_FLOW = readingFlow(SAMPLE_WORDS);
 
 const HIGHLIGHT_NAMES: Record<Highlight, string> = {
   red: "Red",
@@ -48,7 +48,8 @@ const THEME_NAMES: Record<Theme, string> = {
 
 /**
  * Settings (SPEC.md feature 8): a sample word at the top, then the default
- * speed, the highlight colour, the theme, the text size and Delete all data.
+ * speed, the highlight colour, the theme, the text size, pause tuning and
+ * Delete all data.
  * Each change applies and is stored at once. A ? beside a setting opens a
  * popup that explains it.
  */
@@ -77,7 +78,7 @@ export default function Settings({
         </p>
       )}
       {/* A new speed starts the sample again, at that speed. */}
-      <Sample key={settings.wpm} wpm={settings.wpm} />
+      <Sample key={settings.wpm} wpm={settings.wpm} values={settings.timing} />
       <section className="setting">
         <div className="setting-head">
           <h2>Default speed</h2>
@@ -167,6 +168,10 @@ export default function Settings({
           onPick={(textSize) => change({ textSize })}
         />
       </section>
+      <Tuning
+        timing={settings.timing}
+        onChange={(timing) => change({ timing })}
+      />
       <section className="setting">
         <div className="setting-head">
           <button
@@ -194,11 +199,13 @@ export default function Settings({
 
 /**
  * The sample word: the reader's word frame, which tap plays and pauses at
- * `wpm`. It plays round and round, the first word straight after the last.
+ * `wpm`. It plays round and round, the first word straight after the last,
+ * timed with the tuned `values`. A change to them applies from the next word.
  */
-function Sample({ wpm }: { wpm: number }) {
+function Sample({ wpm, values }: { wpm: number; values: TimingValues }) {
+  const timing = useMemo(() => timeLoop(SAMPLE_WORDS, values), [values]);
   const { index, playing, toggle } = usePlayback(
-    SAMPLE,
+    timing,
     0,
     false,
     SAMPLE_FLOW,
@@ -208,7 +215,7 @@ function Sample({ wpm }: { wpm: number }) {
   return (
     <section className="sample" aria-label="Sample">
       <WordFrame
-        word={SAMPLE.words[index]!}
+        word={timing.words[index]!}
         playing={playing}
         onToggle={toggle}
       />
@@ -253,49 +260,6 @@ function Choices<T extends string | number>({
         </button>
       ))}
     </div>
-  );
-}
-
-/**
- * A ? button that opens a popup with `children`. The popup is the browser's
- * popover: OK, Escape or a tap outside it closes it. Safari 17, Chrome 114
- * and Firefox 125 have it, and a tap outside closes it on iOS from 18.3:
- * https://github.com/mdn/browser-compat-data/blob/4c803bf945eb4dadf6b39e3b417e895027de9fcb/api/HTMLElement.json
- */
-function Help({
-  id,
-  title,
-  children,
-}: {
-  id: string;
-  title: string;
-  children: ReactNode;
-}) {
-  return (
-    <>
-      <button
-        type="button"
-        className="help"
-        popoverTarget={id}
-        aria-label={`About ${title.toLowerCase()}`}
-      >
-        <span aria-hidden="true">?</span>
-      </button>
-      <div id={id} popover="auto" className="help-popover">
-        <p>
-          <strong>{title}</strong>
-        </p>
-        <p>{children}</p>
-        <button
-          type="button"
-          className="chip"
-          popoverTarget={id}
-          popoverTargetAction="hide"
-        >
-          OK
-        </button>
-      </div>
-    </>
   );
 }
 

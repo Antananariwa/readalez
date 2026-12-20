@@ -3,7 +3,14 @@
 // on the device (ADR 0015), and src/ui/styles.css draws the themes, highlight
 // colours and text sizes.
 
-import { clampSpeed, DEFAULT_WPM } from "./timingValues.ts";
+import type { Section } from "./text.ts";
+import { readTimingValues } from "./tuning.ts";
+import {
+  clampSpeed,
+  DEFAULT_TIMING,
+  DEFAULT_WPM,
+  type TimingValues,
+} from "./timingValues.ts";
 
 /** System follows the device's light or dark mode. */
 export const THEMES = ["system", "light", "dark"] as const;
@@ -26,6 +33,8 @@ export interface Settings {
   highlight: Highlight;
   theme: Theme;
   textSize: TextSize;
+  /** The timing values, as set in pause tuning (SPEC.md feature 11). */
+  timing: TimingValues;
 }
 
 export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({
@@ -33,6 +42,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({
   highlight: "red",
   theme: "system",
   textSize: 36,
+  timing: DEFAULT_TIMING,
 });
 
 /**
@@ -53,6 +63,7 @@ export function readSettings(stored: unknown): Settings {
     highlight: oneOf(HIGHLIGHTS, data.highlight, DEFAULT_SETTINGS.highlight),
     theme: oneOf(THEMES, data.theme, DEFAULT_SETTINGS.theme),
     textSize: oneOf(TEXT_SIZES, data.textSize, DEFAULT_SETTINGS.textSize),
+    timing: readTimingValues(data.timing),
   };
 }
 
@@ -62,8 +73,23 @@ function oneOf<T>(allowed: readonly T[], value: unknown, fallback: T): T {
 
 /**
  * The sample word's text in Settings, which plays round and round (SPEC.md
- * feature 8). Its last words lead back into its first, so it starts in
- * lower case.
+ * feature 8). It has every pause that pause tuning sets (feature 11): clause,
+ * sentence, verse line and paragraph ends, and long words. Its last words lead
+ * back into its first, so it starts in lower case.
  */
-export const SAMPLE_TEXT =
-  "reading these words once more, you change the colour, flip the theme, nudge the size, and promise this is the last round, yet here you are, still";
+export const SAMPLE: Section = {
+  paragraphs: [
+    {
+      kind: "prose",
+      text: "reading these words once more, you change the colour, flip the theme, nudge the size, tune the pauses. Each sentence ends; the next begins.",
+    },
+    {
+      kind: "verse",
+      lines: ["A poem rests", "at every line,", "then moves along."],
+    },
+    {
+      kind: "prose",
+      text: "Paragraphs (like this one) take longer: everything settles. You promise this is the last round, yet here you are, still",
+    },
+  ],
+};

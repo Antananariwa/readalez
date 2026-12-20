@@ -4,7 +4,7 @@ import { timeWords, wordDuration } from "../src/core/durations.ts";
 import { storyOfTheDoor } from "../src/core/fixtures/storyOfTheDoor.ts";
 import { parsePaste } from "../src/core/paste.ts";
 import { bookTimeLeft } from "../src/core/position.ts";
-import { SAMPLE_TEXT } from "../src/core/settings.ts";
+import { SAMPLE } from "../src/core/settings.ts";
 import { splitText, wordText } from "../src/core/text.ts";
 import { formatDuration } from "../src/core/timeLeft.ts";
 import { DEFAULT_WPM } from "../src/core/timingValues.ts";
@@ -413,7 +413,7 @@ test("the sample word plays round and round at the default speed", async ({
 
   // Every word in turn, then the first again, still playing. Each word
   // shows for at least 100 ms, so a look every 50 ms sees them all.
-  const words = SAMPLE_TEXT.split(" ");
+  const words = splitText([SAMPLE]).map(wordText);
   const seen = ["reading", "these"];
   for (let at = 230; seen.length <= words.length && at < 10_000; at += 50) {
     await advanceTo(at);

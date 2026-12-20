@@ -12,7 +12,7 @@ import {
 } from "../core/position.ts";
 import { flowStart, readingFlow, type Flow } from "../core/readingFlow.ts";
 import { DEFAULT_SETTINGS, type Settings } from "../core/settings.ts";
-import { splitText, type SplitProgress } from "../core/text.ts";
+import { splitText, type SplitProgress, type Word } from "../core/text.ts";
 import AddText, { type NewText } from "./AddText.tsx";
 import { readEpub } from "./importEpub.ts";
 import { useOfflineBooks } from "./useOfflineBooks.ts";
@@ -93,12 +93,16 @@ export default function App() {
   }, []);
   useEffect(reload, [reload]);
 
+  /** Times `words` with the tuned values (SPEC.md feature 11). */
+  const time = (words: readonly Word[]) => timeWords(words, settings.timing);
+
   /** Opens `book` where its reading stopped (SPEC.md feature 4). */
   const read = async (
     book: BookInfo,
     text: Text,
-    timing = timeWords(splitText(text.sections)),
+    words: readonly Word[] = splitText(text.sections),
   ) => {
+    const timing = time(words);
     await markOpened(book.id, Date.now());
     setNewId(null);
     const saved = book.reading;
@@ -127,9 +131,17 @@ export default function App() {
    * is returned instead, with `isNew` false (SPEC.md features 1 and 2).
    */
   const store = async (
-    { title, author, sections, chapters, parts, timing }: Omit<NewText, "from">,
+    {
+      title,
+      author,
+      sections,
+      chapters,
+      parts,
+      timing: imported,
+    }: Omit<NewText, "from">,
     builtIn?: string,
   ): Promise<{ book: BookInfo; isNew: boolean }> => {
+    const timing = time(imported.words);
     const flow = readingFlow(timing.words, parts);
     const added: BookInfo = {
       id: bookId(sections),
@@ -170,7 +182,7 @@ export default function App() {
       );
       const { book: stored } = await store(epub, slug);
       setOpening(null);
-      await read(stored, epub, epub.timing);
+      await read(stored, epub, epub.timing.words);
     } catch {
       setOpening(null);
       setOpenFailed(true);
@@ -247,7 +259,7 @@ export default function App() {
             setNewId(book.id);
             back();
           } else {
-            await read(book, text, text.timing);
+            await read(book, text, text.timing.words);
           }
           return null;
         }}

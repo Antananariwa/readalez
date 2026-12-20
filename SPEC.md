@@ -86,7 +86,7 @@ Portrait and landscape. Interface in English.
 8. [Settings](#8-settings)
 9. [Backup file](#9-backup-file)
 10. [Reading sessions](#10-reading-sessions)
-11. [Tuning screen](#11-tuning-screen)
+11. [Pause tuning](#11-pause-tuning)
 12. [Install, offline and updates](#12-install-offline-and-updates)
 13. [About, privacy and licenses](#13-about-privacy-and-licenses)
 14. [Where to find books](#14-where-to-find-books)
@@ -441,6 +441,7 @@ Reached from the settings icon beside the app name in the library. Each change a
 - highlight colour, or off ([feature 5](#5-single-word-display))
 - theme: follows the system, or light or dark
 - text size ([feature 5](#5-single-word-display))
+- pause tuning ([feature 11](#11-pause-tuning))
 - backup file export and import ([feature 9](#9-backup-file))
 - delete all data
 - About ([feature 13](#13-about-privacy-and-licenses))
@@ -449,13 +450,13 @@ Rationale: Settings also holds actions for the whole app, such as delete all dat
 
 #### Sample word
 
-At the top of Settings, and on screen while the settings below it scroll: the word frame with the first word of a short text. It shows each change to the highlight colour, theme and text size at once. Tapping it plays the text round and round at the default speed, until tapped again or the default speed changes. The text's last words lead back into its first, and no pause comes between them beyond what the punctuation calls for.
+At the top of Settings, and on screen while the settings below it scroll: the word frame with the first word of a short text. It shows each change to the highlight colour, theme and text size at once, and a change to pause tuning from its next word. Tapping it plays the text round and round at the default speed, until tapped again or the default speed changes. The text has every pause in [feature 6](#6-timing)'s table, and long words. Its last words lead back into its first, and no pause comes between them beyond what the punctuation calls for.
 
 Rationale: A change shows without opening a book.
 
 #### Explanations
 
-A ? beside the default speed, the highlight colour and delete all data opens a popup that explains the setting.
+A ? beside the default speed, the highlight colour, each of pause tuning's sliders and delete all data opens a popup that explains the setting.
 
 Rationale: Explanations under every setting made the screen hard to read.
 
@@ -492,15 +493,16 @@ Rationale: Stats come after v1, and this way they start with a history.
 
 Rationale: A 5-minute break ends a sitting. Counting only playing time keeps the average speed honest.
 
-### 11. Tuning screen
+### 11. Pause tuning
 
-- A slider for every value in the timing table ([feature 6](#6-timing)), and one for the long-word threshold.
-- Plays a passage from a built-in book at the current speed with the current values.
-- Copies the values to the clipboard, as text to paste into an issue. Resets them to the defaults.
-- Values apply on this device only, until a PR makes them the defaults; that PR also updates [feature 6](#6-timing)'s table.
-- Reached through About, not the main settings.
+A fold-out after the other settings in Settings, closed until opened. One sentence says what it sets.
 
-Rationale: Timing feels robotic until tuned by feel on a device; a PR records the result. No reason recorded for its place behind About.
+- A slider for every value in the timing table ([feature 6](#6-timing)), and one for the long-word threshold. No factor goes below 1×.
+- The [sample word](#sample-word) plays with the current values, at the default speed. A change to a value applies from its next word, while it plays.
+- Resets them to the defaults.
+- Values apply everywhere on this device. Delete all data resets them. A PR that makes tuned values the defaults also updates [feature 6](#6-timing)'s table.
+
+Rationale: Timing feels robotic until tuned by feel on a device, and can feel different to each reader. With the one sample, values are tried at the reader's own speed. Speeedy also keeps its pause sliders in its main settings, under "Advanced timing" ([`settings-panel.ts`](https://github.com/sami-29/speeedy/blob/028caa2d41eebb8c54309e4eebfb06f253ccc9f9/src/components/settings-panel.ts#L168-L194)). Last and closed at first, the sliders stay out of the way of a reader who never tunes. Below 1×, a pause would make a word shorter than an ordinary one.
 
 ### 12. Install, offline and updates
 
@@ -537,7 +539,7 @@ Rationale: Persistent data "is only evicted, or deleted, if the user chooses to"
 
 ### 13. About, privacy and licenses
 
-About shows: version, source code link and its MIT license, privacy note, credits, third-party licenses, the way into the tuning screen. Credits: Standard Ebooks for the built-in editions, as a courtesy; Speeedy for any code taken from it ([Licenses of code](#licenses-of-code)). The privacy note says what [Everything stays on the device](#everything-stays-on-the-device) means for the reader's data, and that the web host serving the app's files handles requests as for any website; Readalez adds no logging.
+About shows: version, source code link and its MIT license, privacy note, credits, third-party licenses. Credits: Standard Ebooks for the built-in editions, as a courtesy; Speeedy for any code taken from it ([Licenses of code](#licenses-of-code)). The privacy note says what [Everything stays on the device](#everything-stays-on-the-device) means for the reader's data, and that the web host serving the app's files handles requests as for any website; Readalez adds no logging.
 
 #### No requests to other sites
 
@@ -621,7 +623,7 @@ A feature's checks live in its tests, which cite it by number, and in its issue 
 
 ## Open questions
 
-- **Final timing values:** set after tuning on a device ([feature 11](#11-tuning-screen)); [feature 6](#6-timing) holds starting values.
+- **Final timing values:** set after tuning on a device ([feature 11](#11-pause-tuning)); [feature 6](#6-timing) holds starting values.
 - **Speed and size targets:** which ones v1 sets, and at what values (#73).
 - **App icon and visual style:** not decided.
 - **Narrowest screen for the largest text size:** [feature 5](#5-single-word-display) uses 375 px, with no recorded reason. In the dev container's Chromium and WebKit, "comprehension" fits a 375-px viewport up to 39.2 px in the system font there, DejaVu Sans, so it shrinks slightly at 40 px. It fits up to 44.1 px in Liberation Sans and 45.4 px in FreeSans. At 360 px, where the `android-small` Playwright project runs, it fits up to 37.5 px in DejaVu Sans (#18). The iPhone's and Android's own fonts: not checked (#74).
@@ -650,6 +652,7 @@ One term per thing, in this file, the other docs and the code.
 | Note marker          | a link in the text to a note ([feature 2](#2-import-epub-files)).                                                                                                                                            |
 | Own book             | a book the reader added by pasting or importing.                                                                                                                                                             |
 | Part                 | a stretch of a book wholly in the reading flow or wholly skipped ([feature 2](#2-import-epub-files)).                                                                                                        |
+| Pause tuning         | the fold-out in Settings with a slider for each timing value ([feature 11](#11-pause-tuning)).                                                                                                               |
 | Paused view          | the chapter's text under the word frame while paused ([feature 7](#7-reader)).                                                                                                                               |
 | Position             | a place in a book, to the word, saved so reading resumes there ([feature 4](#4-library), ADR 0008).                                                                                                          |
 | Progress             | how far a position is through the reading flow, 0% to 100% ([feature 4](#4-library)).                                                                                                                        |
@@ -659,6 +662,5 @@ One term per thing, in this file, the other docs and the code.
 | Sample word          | the word frame at the top of Settings that shows each change ([feature 8](#8-settings)).                                                                                                                     |
 | Section              | a stretch of a book's stored text: one per file in an EPUB's reading order, plus one for its notes if any; one for a whole pasted text (features [1](#1-add-text-by-pasting) and [2](#2-import-epub-files)). |
 | Time left            | how long the rest of a chapter or of the reading flow takes at the current speed ([feature 6](#6-timing)).                                                                                                   |
-| Tuning screen        | the screen with a slider for each timing value ([feature 11](#11-tuning-screen)).                                                                                                                            |
 | Word                 | text between spaces, with its punctuation, cut by [feature 5](#5-single-word-display)'s Words rules; a word over 13 letters shows as chunks.                                                                 |
 | Word frame           | where the word shows in the reader ([feature 5](#5-single-word-display)).                                                                                                                                    |
