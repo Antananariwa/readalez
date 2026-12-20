@@ -51,6 +51,15 @@ test("the issue's run: raise the sentence end, see it in the sample word and a b
   await openTuning(page);
   const sentence = page.getByRole("slider", { name: "Sentence end" });
   await expect(sentence).toHaveValue("2");
+
+  // Each slider's ? explains it.
+  const help = page.locator("#tuning-sentence-help");
+  await page.getByRole("button", { name: "About sentence end" }).click();
+  await expect(help).toBeVisible();
+  await expect(help).toContainText("the last word of a sentence");
+  await help.getByRole("button", { name: "OK" }).click();
+  await expect(help).toBeHidden();
+
   await sentence.fill("3");
   await expect(page.locator("output[for=tuning-sentence]")).toHaveText("3×");
 

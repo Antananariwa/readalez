@@ -856,11 +856,13 @@ button {
 
 .slider-head {
   display: flex;
-  justify-content: space-between;
-  gap: 1rem;
+  align-items: center;
+  gap: 0.125rem;
 }
 
 .slider-head output {
+  margin-left: auto;
+  padding-left: 1rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }

@@ -438,10 +438,10 @@ The screen stays on while words play; once paused, it can lock as usual.
 Reached from the settings icon beside the app name in the library. Each change applies and is stored at once.
 
 - default speed ([feature 6](#6-timing))
-- pause tuning ([feature 11](#11-pause-tuning))
 - highlight colour, or off ([feature 5](#5-single-word-display))
 - theme: follows the system, or light or dark
 - text size ([feature 5](#5-single-word-display))
+- pause tuning ([feature 11](#11-pause-tuning))
 - backup file export and import ([feature 9](#9-backup-file))
 - delete all data
 - About ([feature 13](#13-about-privacy-and-licenses))
@@ -456,7 +456,7 @@ Rationale: A change shows without opening a book.
 
 #### Explanations
 
-A ? beside the default speed, the highlight colour and delete all data opens a popup that explains the setting.
+A ? beside the default speed, the highlight colour, each of pause tuning's sliders and delete all data opens a popup that explains the setting.
 
 Rationale: Explanations under every setting made the screen hard to read.
 
@@ -495,14 +495,14 @@ Rationale: A 5-minute break ends a sitting. Counting only playing time keeps the
 
 ### 11. Pause tuning
 
-A fold-out in Settings, under the default speed, closed until opened.
+A fold-out after the other settings in Settings, closed until opened. One sentence says what it sets.
 
 - A slider for every value in the timing table ([feature 6](#6-timing)), and one for the long-word threshold. No factor goes below 1×.
 - The [sample word](#sample-word) plays with the current values, at the default speed, so either can change while it plays.
 - Copies the values to the clipboard as JSON, with the speed, to paste into an issue. Resets them to the defaults.
 - Values apply everywhere on this device. Delete all data resets them. A PR that makes tuned values the defaults also updates [feature 6](#6-timing)'s table.
 
-Rationale: Timing feels robotic until tuned by feel on a device, and can feel different to each reader. Beside the default speed and with the one sample, values are tried at the reader's own speed. Speeedy also keeps its pause sliders in its main settings, under "Advanced timing" ([`settings-panel.ts`](https://github.com/sami-29/speeedy/blob/028caa2d41eebb8c54309e4eebfb06f253ccc9f9/src/components/settings-panel.ts#L168-L194)). Closed at first, the sliders don't lengthen Settings for a reader who never tunes. Below 1×, a pause would make a word shorter than an ordinary one. Developer tuning panels copy values as JSON, as [leva](https://github.com/pmndrs/leva/blob/8aeef8993ab42e67707a09d2f6458e0ccbe57ec6/packages/leva/src/components/UI/Label.tsx#L61-L68) does, and JSON pastes into the code's defaults.
+Rationale: Timing feels robotic until tuned by feel on a device, and can feel different to each reader. With the one sample, values are tried at the reader's own speed. Speeedy also keeps its pause sliders in its main settings, under "Advanced timing" ([`settings-panel.ts`](https://github.com/sami-29/speeedy/blob/028caa2d41eebb8c54309e4eebfb06f253ccc9f9/src/components/settings-panel.ts#L168-L194)). Last and closed at first, the sliders stay out of the way of a reader who never tunes. Below 1×, a pause would make a word shorter than an ordinary one. Developer tuning panels copy values as JSON, as [leva](https://github.com/pmndrs/leva/blob/8aeef8993ab42e67707a09d2f6458e0ccbe57ec6/packages/leva/src/components/UI/Label.tsx#L61-L68) does, and JSON pastes into the code's defaults.
 
 ### 12. Install, offline and updates
 

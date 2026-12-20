@@ -13,6 +13,7 @@ import {
 } from "../core/settings.ts";
 import { splitText } from "../core/text.ts";
 import { stepSpeed, type TimingValues } from "../core/timingValues.ts";
+import Help from "./Help.tsx";
 import RepeatButton from "./RepeatButton.tsx";
 import Tuning from "./Tuning.tsx";
 import { usePlayback } from "./usePlayback.ts";
@@ -47,7 +48,7 @@ const THEME_NAMES: Record<Theme, string> = {
 
 /**
  * Settings (SPEC.md feature 8): a sample word at the top, then the default
- * speed, pause tuning, the highlight colour, the theme, the text size and
+ * speed, the highlight colour, the theme, the text size, pause tuning and
  * Delete all data.
  * Each change applies and is stored at once. A ? beside a setting opens a
  * popup that explains it.
@@ -108,11 +109,6 @@ export default function Settings({
           </RepeatButton>
         </div>
       </section>
-      <Tuning
-        timing={settings.timing}
-        wpm={settings.wpm}
-        onChange={(timing) => change({ timing })}
-      />
       <section className="setting">
         <div className="setting-head">
           <h2>Highlight colour</h2>
@@ -172,6 +168,11 @@ export default function Settings({
           onPick={(textSize) => change({ textSize })}
         />
       </section>
+      <Tuning
+        timing={settings.timing}
+        wpm={settings.wpm}
+        onChange={(timing) => change({ timing })}
+      />
       <section className="setting">
         <div className="setting-head">
           <button
@@ -260,49 +261,6 @@ function Choices<T extends string | number>({
         </button>
       ))}
     </div>
-  );
-}
-
-/**
- * A ? button that opens a popup with `children`. The popup is the browser's
- * popover: OK, Escape or a tap outside it closes it. Safari 17, Chrome 114
- * and Firefox 125 have it, and a tap outside closes it on iOS from 18.3:
- * https://github.com/mdn/browser-compat-data/blob/4c803bf945eb4dadf6b39e3b417e895027de9fcb/api/HTMLElement.json
- */
-function Help({
-  id,
-  title,
-  children,
-}: {
-  id: string;
-  title: string;
-  children: ReactNode;
-}) {
-  return (
-    <>
-      <button
-        type="button"
-        className="help"
-        popoverTarget={id}
-        aria-label={`About ${title.toLowerCase()}`}
-      >
-        <span aria-hidden="true">?</span>
-      </button>
-      <div id={id} popover="auto" className="help-popover">
-        <p>
-          <strong>{title}</strong>
-        </p>
-        <p>{children}</p>
-        <button
-          type="button"
-          className="chip"
-          popoverTarget={id}
-          popoverTargetAction="hide"
-        >
-          OK
-        </button>
-      </div>
-    </>
   );
 }
 
