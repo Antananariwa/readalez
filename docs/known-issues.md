@@ -174,7 +174,7 @@ Code: `vite.config.ts`, `src/ui/registerServiceWorker.ts`. Tests: `e2e/pwa.spec.
 
 - **What happens:** the first launch after a deploy shows the old version and downloads the new one, which shows from the next launch. Seen in desktop Chrome (#40), and in Chromium and WebKit with a relaunched Playwright profile (#46).
 - **Why it's left:** a new service worker waits while a page is open (ADR 0014), so an update never interrupts reading (SPEC.md feature 12, Updates).
-- **Measures:** #22 decides whether to add a notice that reloads into the new version, through the `SKIP_WAITING` message (ADR 0014).
+- **Measures:** #22 decides whether to add a notice that reloads into the new version.
 
 ## Where to find books
 
@@ -238,4 +238,4 @@ Code: `.devcontainer/init-firewall.sh`, `.devcontainer/devcontainer.json`.
 
 - **What happens:** if `init-firewall.sh` fails at start, the container runs without the firewall, and the agent can reach any host (ADR 0004). How often this has happened is unknown.
 - **Why it's left:** it comes with Anthropic's reference container, which ADR 0004 adopts.
-- **Measures:** before starting Claude, check that the start log shows four `Firewall verification passed` lines (ADR 0010).
+- **Measures:** before starting Claude, check that the start log shows four `Firewall verification passed` lines, one per check in `.devcontainer/init-firewall.sh`.

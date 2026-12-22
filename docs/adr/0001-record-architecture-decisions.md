@@ -1,11 +1,14 @@
 # 1. Record architecture decisions
 
 Date: 2026-10-27
-Status: Accepted
+
+## Status
+
+Accepted
 
 ## Context
 
-Claude Code builds most of this project, across many separate sessions. A session that meets a past decision without its reasons "has only two choices": "Blindly accept the decision" or "Blindly change it" ([Nygard, Documenting Architecture Decisions](https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions)).
+Claude Code builds most of this project, across many separate sessions. A session that meets a past decision without its reasons can only accept it blindly or change it blindly, as [Nygard describes](https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions).
 
 ## Decision
 
