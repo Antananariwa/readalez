@@ -12,6 +12,8 @@ import {
   type Flow,
   type Part,
 } from "../core/readingFlow.ts";
+import type { ProgressTable } from "../core/position.ts";
+import type { ReadingSession } from "../core/readingSession.ts";
 import type { Section } from "../core/text.ts";
 import {
   formatDuration,
@@ -24,11 +26,14 @@ import PausedText from "./PausedText.tsx";
 import ProgressBar from "./ProgressBar.tsx";
 import { usePlayback, type PlaybackControls } from "./usePlayback.ts";
 import RepeatButton from "./RepeatButton.tsx";
+import { useReadingSession } from "./useReadingSession.ts";
 import { useSavePosition } from "./useSavePosition.ts";
 import { useWakeLock } from "./useWakeLock.ts";
 import WordFrame from "./WordFrame.tsx";
 
 interface Props {
+  /** The book's ID, for its reading sessions. */
+  id: string;
   /** The text's sections, for the paused view. */
   sections: readonly Section[];
   /** `timeWords(splitText(sections), values)`, with the tuned values. */
@@ -39,14 +44,25 @@ interface Props {
   parts: readonly Part[];
   /** `readingFlow(timing.words, parts)`. */
   flow: Flow;
+  /** `progressTable(timing)`. */
+  table: ProgressTable;
+  /** The book's reading sessions stored before it was opened. */
+  earlier: readonly ReadingSession[];
   /** The word to open at, from the saved position (#13). */
   start: number;
   /** Opens on the Finished card, for a book already finished. */
   startFinished: boolean;
   /** The default speed, which the book opens at (SPEC.md feature 6). */
   wpm: number;
-  /** Stores the word on screen, or the Finished card; see `useSavePosition`. */
-  onSave: (index: number, finished: boolean) => Promise<void>;
+  /**
+   * Stores the word on screen, or the Finished card, and the reading session
+   * if there is one; see `useSavePosition`.
+   */
+  onSave: (
+    index: number,
+    finished: boolean,
+    session: ReadingSession | undefined,
+  ) => Promise<void>;
   /** Called once the save of the position has finished or failed. */
   onBack: () => void;
 }
@@ -58,14 +74,18 @@ interface Props {
  * reading flow, and when paused, time left and the chapter's text below;
  * after the flow's last word, the Finished card. Chapters, beside Back, opens
  * the chapter list. Reading pauses when the page is hidden, and the screen
- * stays on while words play. The position is saved as `useSavePosition` says.
+ * stays on while words play. The position and the reading session are saved as
+ * `useSavePosition` says.
  */
 export default function Reader({
+  id,
   sections,
   timing,
   chapters,
   parts,
   flow,
+  table: progress,
+  earlier,
   start,
   startFinished,
   wpm: startWpm,
@@ -80,7 +100,19 @@ export default function Reader({
     () => chapters.map((chapter) => firstWordAt(timing.words, chapter)),
     [timing, chapters],
   );
-  const controls = usePlayback(timing, start, startFinished, flow, startWpm);
+  const { onEvent, latest, totals } = useReadingSession(
+    { id, timing, table: progress, flow },
+    earlier,
+  );
+  const controls = usePlayback(
+    timing,
+    start,
+    startFinished,
+    flow,
+    startWpm,
+    false,
+    onEvent,
+  );
   const {
     index,
     playing,
@@ -98,7 +130,9 @@ export default function Reader({
   } = controls;
   useKeys(controls);
   useWakeLock(playing);
-  const saveNow = useSavePosition(index, playing, finished, onSave);
+  const saveNow = useSavePosition(index, playing, finished, (index, finished) =>
+    onSave(index, finished, latest()),
+  );
   // The library lists the books again after this, so it waits for the save.
   const leave = () => void saveNow().finally(onBack);
 
@@ -123,11 +157,14 @@ export default function Reader({
     // the tab being hidden (not checked on devices: #10's device checks).
     // Reading never resumes on its own.
     const onChange = () => {
-      if (document.visibilityState === "hidden") pause();
+      if (document.visibilityState !== "hidden") return;
+      // Ends the reading session, so the pause after it isn't the reader's.
+      onEvent({ type: "leave", at: performance.now() });
+      pause();
     };
     document.addEventListener("visibilitychange", onChange);
     return () => document.removeEventListener("visibilitychange", onChange);
-  }, [pause]);
+  }, [pause, onEvent]);
 
   const word = timing.words[index];
   if (finished) {
@@ -135,6 +172,7 @@ export default function Reader({
       <main className="reader">
         <FinishedCard
           words={wordCount(sections, parts)}
+          totals={totals}
           onBack={leave}
           onStartOver={startOver}
         />

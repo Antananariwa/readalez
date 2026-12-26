@@ -54,6 +54,24 @@ export function ownRows(page: Page): Locator {
     .filter({ has: page.getByRole("button", { name: /^Options for / }) });
 }
 
+/** Stands in for the page being hidden or shown, by faking its state. */
+export function setVisibility(
+  page: Page,
+  state: "hidden" | "visible",
+): Promise<void> {
+  return page.evaluate((state) => {
+    Object.defineProperty(document, "visibilityState", {
+      configurable: true,
+      get: () => state,
+    });
+    Object.defineProperty(document, "hidden", {
+      configurable: true,
+      get: () => state === "hidden",
+    });
+    document.dispatchEvent(new Event("visibilitychange"));
+  }, state);
+}
+
 export interface Measures {
   focus: number;
   ticks: number[];

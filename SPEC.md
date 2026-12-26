@@ -418,12 +418,13 @@ Rationale: KOReader's rule ([readertoc.lua](https://github.com/koreader/koreader
 
 After the reading flow's last word. The book is marked finished.
 
-- Shows: the reading flow's word count (no license or notes), your total reading time for it, your real average speed.
+- Shows: the reading flow's word count (no license or notes), your total reading time and your real average speed.
+- Total reading time and average speed: over all the book's reading sessions ([feature 10](#10-reading-sessions)), second reads included. A book with no sessions shows only its word count.
 - Offers: back to the library, or start over. Starting over goes to the flow's first word, paused, and unmarks the book as finished.
 - Keys do nothing while it shows.
 - Word count: runs of text between spaces, so "yes—no" counts once.
 
-Rationale: The simplest count. It needn't match the words shown exactly.
+Rationale: Counting between spaces is the simplest count. It needn't match the words shown exactly. The total covers every read, as KOReader's "Total time spent on this book" does ([`main.lua`](https://github.com/koreader/koreader/blob/a3ebf281fc19483173b48e71b39ee5e949833385/plugins/statistics.koplugin/main.lua#L1636)).
 
 #### Pausing by itself
 
@@ -480,18 +481,47 @@ Not a Readalez backup file, or from a newer version: a message, and nothing chan
 
 ### 10. Reading sessions
 
-Recorded on the device per session: start time, book, words read, playing time, real average speed. In v1, shown only on the Finished card. Deleting a book keeps its sessions.
+One record per session, on the device. In v1, only the Finished card shows any of it ([feature 7](#7-reader)). Deleting a book keeps its sessions.
 
 Rationale: Stats come after v1, and this way they start with a history.
 
 #### Start and end
 
 - Starts with play.
-- Ends when the book is closed, when the app goes to the background, or after 5 minutes paused.
-- Paused time doesn't count.
-- Words read: the words shown while playing, re-reads included.
+- Ends when the book is closed, when the app goes to the background, when the Finished card shows, or after more than 5 minutes without words playing.
+- Paused time doesn't count as playing time.
+- A session with no word read isn't kept.
 
-Rationale: A 5-minute break ends a sitting. Counting only playing time keeps the average speed honest.
+Rationale: A 5-minute break ends a sitting. Counting only playing time keeps the average speed honest. Ending at the Finished card keeps each session within one read of the book.
+
+#### Words read
+
+- Every word played in a book, each time it plays: re-reads, notes and publishing paperwork too. The [sample word](#sample-word) in Settings doesn't count.
+- A word counts when its time is up. Pausing on it and playing on counts it once; moving away from it before then doesn't count it.
+- A long word counts once, with its last chunk.
+
+Rationale: The words that went by in the playing time, so the two give the real average speed.
+
+#### What a session holds
+
+| Field                | What it holds                                                                                                                                                                                      |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Book                 | the book read                                                                                                                                                                                      |
+| Start and end        | when play first started, and when words last stopped playing                                                                                                                                       |
+| UTC offset           | the device's local time at the start, as minutes ahead of UTC                                                                                                                                      |
+| Speeds               | for each speed set while words played: the words read and the playing time at it. A word's time goes to the speed it shows at, and a new speed applies from the next word ([feature 6](#6-timing)) |
+| Letters              | the letters and digits of the words read, re-reads included                                                                                                                                        |
+| Different words read | the words read, each place in the book counted once                                                                                                                                                |
+| Pauses               | how often the reader paused. Stopping by itself doesn't count: in the background, at the end of a skipped part or on the Finished card                                                             |
+| Moves                | how often the reader moved back, and forward: by sentence, progress bar, chapter list or paused view                                                                                               |
+| Progress             | the book's progress at the start, and at the word last on screen or moved to ([feature 4](#4-library))                                                                                             |
+| Time left            | the book's time left from that last word, at the speed and pause tuning last in use                                                                                                                |
+| Pause tuning         | the timing values in use ([feature 11](#11-pause-tuning))                                                                                                                                          |
+| Finished             | whether it reached the Finished card                                                                                                                                                               |
+
+Total words read, total playing time and the real average speed (words read ÷ playing time) come from the speeds, and aren't kept as well.
+
+Rationale: Stats can't show later what wasn't recorded. The speeds and the pause tuning explain a real speed below the one set. Pauses, moves back and re-reads may show a speed set too high (not checked). No log of each word or tap: it would grow with every word, and need the book's text to make sense.
 
 ### 11. Pause tuning
 

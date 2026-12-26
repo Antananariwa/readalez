@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { measure, openReader, stopwatch } from "./helpers.ts";
+import { measure, openReader, setVisibility, stopwatch } from "./helpers.ts";
 import { timeWords, wordDuration } from "../src/core/durations.ts";
 import { storyOfTheDoor } from "../src/core/fixtures/storyOfTheDoor.ts";
 import { parsePaste } from "../src/core/paste.ts";
@@ -160,21 +160,6 @@ test.describe("controls", () => {
     expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
   const paused = (page: Page) =>
     expect(page.getByRole("button", { name: "Play" })).toBeVisible();
-
-  /** Stands in for the page being hidden or shown, by faking its state. */
-  function setVisibility(page: Page, state: "hidden" | "visible") {
-    return page.evaluate((state) => {
-      Object.defineProperty(document, "visibilityState", {
-        configurable: true,
-        get: () => state,
-      });
-      Object.defineProperty(document, "hidden", {
-        configurable: true,
-        get: () => state === "hidden",
-      });
-      document.dispatchEvent(new Event("visibilitychange"));
-    }, state);
-  }
 
   test("tapping the frame and pressing Space each play and pause", async ({
     page,

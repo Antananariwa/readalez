@@ -11,6 +11,7 @@ import {
   type ProgressTable,
 } from "../core/position.ts";
 import { flowStart, readingFlow, type Flow } from "../core/readingFlow.ts";
+import type { ReadingSession } from "../core/readingSession.ts";
 import { DEFAULT_SETTINGS, type Settings } from "../core/settings.ts";
 import { splitText, type SplitProgress, type Word } from "../core/text.ts";
 import AddText, { type NewText } from "./AddText.tsx";
@@ -23,6 +24,7 @@ import {
   addBook,
   deleteAllData,
   deleteBook,
+  getSessions,
   getText,
   listBooks,
   loadSettings,
@@ -44,6 +46,8 @@ type Screen =
       timing: Timing;
       flow: Flow;
       table: ProgressTable;
+      /** The book's reading sessions from before this opening. */
+      earlier: ReadingSession[];
       start: number;
       startFinished: boolean;
     };
@@ -104,6 +108,7 @@ export default function App() {
   ) => {
     const timing = time(words);
     await markOpened(book.id, Date.now());
+    const earlier = await getSessions(book.id);
     setNewId(null);
     const saved = book.reading;
     const flow = readingFlow(timing.words, text.parts);
@@ -114,6 +119,7 @@ export default function App() {
       timing,
       flow,
       table: progressTable(timing),
+      earlier,
       start: saved
         ? findPosition(timing.words, saved.position)
         : flowStart(flow),
@@ -208,16 +214,23 @@ export default function App() {
     const { id, timing, table, flow } = screen;
     return (
       <Reader
+        id={id}
         sections={screen.text.sections}
         chapters={screen.text.chapters}
         parts={screen.text.parts}
         flow={flow}
         timing={timing}
+        table={table}
+        earlier={screen.earlier}
         start={screen.start}
         startFinished={screen.startFinished}
         wpm={settings.wpm}
-        onSave={(index, finished) =>
-          saveReading(id, readingState(timing, table, index, finished, flow))
+        onSave={(index, finished, session) =>
+          saveReading(
+            id,
+            readingState(timing, table, index, finished, flow),
+            session,
+          )
         }
         onBack={back}
       />

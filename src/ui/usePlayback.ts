@@ -13,6 +13,7 @@ import {
   sentenceStartsAround,
   type Flow,
 } from "../core/readingFlow.ts";
+import type { PlaybackEvent } from "../core/readingSession.ts";
 import {
   isFinished,
   play,
@@ -67,7 +68,9 @@ export interface PlaybackControls {
  * skipped part stops at its end. It starts at `startWpm`, the default speed
  * (SPEC.md feature 6); slower and faster change the speed until unmounted.
  * With `loop`, the flow's first word follows its last on schedule, with no
- * start pause, and reading never finishes (SPEC.md feature 8).
+ * start pause, and reading never finishes (SPEC.md feature 8). `onEvent`
+ * hears of everything a reading session records (SPEC.md feature 10), at the
+ * moment it happens; it must stay the same function between renders.
  */
 export function usePlayback(
   timing: Timing,
@@ -76,6 +79,7 @@ export function usePlayback(
   flow: Flow = readingFlow(timing.words),
   startWpm = DEFAULT_WPM,
   loop = false,
+  onEvent?: (event: PlaybackEvent) => void,
 ): PlaybackControls {
   const [index, setIndex] = useState(start);
   const [playing, setPlaying] = useState(false);
@@ -108,6 +112,7 @@ export function usePlayback(
       playback.current = after;
       if (isFinished(timing, after)) {
         playback.current = null;
+        onEvent?.({ type: "end", at: now, finished: true });
         setPlaying(false);
         setFinished(true);
         return;
@@ -115,38 +120,53 @@ export function usePlayback(
       if (after.stopped) {
         // The end of a skipped part (SPEC.md feature 2): paused on its last word.
         playback.current = null;
+        onEvent?.({ type: "end", at: now, finished: false });
         setPlaying(false);
         return;
       }
-      if (after.index !== current.index) setIndex(after.index);
+      if (after.index !== current.index) {
+        onEvent?.({ type: "next", at: now, index: after.index });
+        setIndex(after.index);
+      }
       frame = requestAnimationFrame(step);
     });
     return () => cancelAnimationFrame(frame);
-  }, [playing, timing, next]);
+  }, [playing, timing, next, onEvent]);
 
-  const pause = useCallback(() => setPlaying(false), []);
+  const pause = useCallback(() => {
+    // Cleared at once, so a frame that comes before the next render doesn't
+    // move on to a word the session hasn't heard of.
+    if (playback.current && playing) {
+      playback.current = null;
+      onEvent?.({ type: "pause", at: performance.now() });
+    }
+    setPlaying(false);
+  }, [playing, onEvent]);
 
   const toggle = useCallback(() => {
     if (playing) {
-      setPlaying(false);
+      pause();
       return;
     }
     if (finished) return;
-    playback.current = play(timing, index, speed.current, performance.now());
+    const now = performance.now();
+    const wpm = speed.current;
+    playback.current = play(timing, index, wpm, now);
+    onEvent?.({ type: "play", at: now, index, wpm, date: new Date() });
     setPlaying(true);
-  }, [playing, finished, index, timing]);
+  }, [playing, pause, finished, index, timing, onEvent]);
 
   const jump = useCallback(
     (to: number | null) => {
       if (to === null) return;
+      const now = performance.now();
+      onEvent?.({ type: "move", at: now, index: to });
       setIndex(to);
       // While playing, the schedule starts again at the new word, which gets
       // the start factor (SPEC.md feature 6). While paused, play starts there.
-      playback.current = playing
-        ? play(timing, to, speed.current, performance.now())
-        : null;
+      playback.current = playing ? play(timing, to, speed.current, now) : null;
     },
-    [playing, timing],
+    [playing, timing, onEvent],
   );
 
   // A sentence move stays in the flow, or in the skipped part it's in.
@@ -175,15 +195,19 @@ export function usePlayback(
     setFinished(false);
   }, [flow]);
 
-  const changeSpeed = useCallback((steps: number) => {
-    const next = stepSpeed(speed.current, steps);
-    speed.current = next;
-    setWpm(next);
-    // While playing, applies from the next word.
-    if (playback.current) {
-      playback.current = setSpeed(playback.current, next);
-    }
-  }, []);
+  const changeSpeed = useCallback(
+    (steps: number) => {
+      const next = stepSpeed(speed.current, steps);
+      speed.current = next;
+      onEvent?.({ type: "speed", at: performance.now(), wpm: next });
+      setWpm(next);
+      // While playing, applies from the next word.
+      if (playback.current) {
+        playback.current = setSpeed(playback.current, next);
+      }
+    },
+    [onEvent],
+  );
   const slower = useCallback(() => changeSpeed(-1), [changeSpeed]);
   const faster = useCallback(() => changeSpeed(1), [changeSpeed]);
 

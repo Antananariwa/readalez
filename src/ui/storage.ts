@@ -6,6 +6,7 @@ import type { Chapter } from "../core/epub.ts";
 import type { BookInfo } from "../core/library.ts";
 import type { Reading } from "../core/position.ts";
 import type { Part } from "../core/readingFlow.ts";
+import type { ReadingSession } from "../core/readingSession.ts";
 import {
   DEFAULT_SETTINGS,
   readSettings,
@@ -14,11 +15,15 @@ import {
 import type { Section } from "../core/text.ts";
 
 const DATABASE = "readalez";
-const VERSION = 1;
+const VERSION = 2;
 
-/** Store names. `books` holds `BookInfo`s, `texts` holds `StoredText`s. */
+/**
+ * Store names. `books` holds `BookInfo`s, `texts` holds `StoredText`s and
+ * `sessions` holds `ReadingSession`s (ADR 0016).
+ */
 const BOOKS = "books";
 const TEXTS = "texts";
+const SESSIONS = "sessions";
 
 interface StoredText {
   id: string;
@@ -62,6 +67,9 @@ function upgrade(db: IDBDatabase, event: IDBVersionChangeEvent): void {
   if (event.oldVersion < 1) {
     db.createObjectStore(BOOKS, { keyPath: "id" });
     db.createObjectStore(TEXTS, { keyPath: "id" });
+  }
+  if (event.oldVersion < 2) {
+    db.createObjectStore(SESSIONS, { keyPath: ["book", "startedAt"] });
   }
 }
 
@@ -142,14 +150,22 @@ export function addBook(book: BookInfo, text: Text): Promise<BookInfo> {
   });
 }
 
+/** Changes one stored book's fields in `tx`, and says whether it's stored. */
+async function putBook(
+  tx: IDBTransaction,
+  id: string,
+  change: Partial<BookInfo>,
+): Promise<boolean> {
+  const books = tx.objectStore(BOOKS);
+  const book = await request(books.get(id) as IDBRequest<BookInfo | undefined>);
+  if (book) books.put({ ...book, ...change, id });
+  return book !== undefined;
+}
+
 /** Changes one stored book's fields, if it's stored. */
 function updateBook(id: string, change: Partial<BookInfo>): Promise<void> {
   return transaction([BOOKS], "readwrite", async (tx) => {
-    const books = tx.objectStore(BOOKS);
-    const book = await request(
-      books.get(id) as IDBRequest<BookInfo | undefined>,
-    );
-    if (book) books.put({ ...book, ...change, id });
+    await putBook(tx, id, change);
   });
 }
 
@@ -157,16 +173,43 @@ export function markOpened(id: string, at: number): Promise<void> {
   return updateBook(id, { openedAt: at });
 }
 
-/** Stores where reading a book stopped (ADR 0008). */
-export function saveReading(id: string, reading: Reading): Promise<void> {
-  return updateBook(id, { reading });
+/**
+ * Stores where reading a book stopped (ADR 0008) and the session it was read
+ * in, if any, in one transaction. A session saved before is replaced, since
+ * it's saved again and again while it goes on. A book no longer stored, such
+ * as one deleted in another tab, saves neither.
+ */
+export function saveReading(
+  id: string,
+  reading: Reading,
+  session?: ReadingSession,
+): Promise<void> {
+  return transaction([BOOKS, SESSIONS], "readwrite", async (tx) => {
+    const stored = await putBook(tx, id, { reading });
+    if (stored && session) tx.objectStore(SESSIONS).put(session);
+  });
+}
+
+/** A book's reading sessions, oldest first. */
+export function getSessions(book: string): Promise<ReadingSession[]> {
+  // Every key that starts with the book's ID: an array sorts after every
+  // number (https://www.w3.org/TR/IndexedDB/#compare-two-keys).
+  const keys = IDBKeyRange.bound([book], [book, []]);
+  return transaction([SESSIONS], "readonly", (tx) =>
+    request(
+      tx.objectStore(SESSIONS).getAll(keys) as IDBRequest<ReadingSession[]>,
+    ),
+  );
 }
 
 export function renameBook(id: string, title: string): Promise<void> {
   return updateBook(id, { title });
 }
 
-/** Deletes a book and its text in one transaction. */
+/**
+ * Deletes a book and its text in one transaction. Its reading sessions stay
+ * (SPEC.md feature 10).
+ */
 export function deleteBook(id: string): Promise<void> {
   return transaction([BOOKS, TEXTS], "readwrite", (tx) => {
     tx.objectStore(BOOKS).delete(id);
@@ -210,14 +253,15 @@ export function saveSettings(settings: Settings): boolean {
 }
 
 /**
- * Deletes every book, its text and its position, then the settings (SPEC.md
- * feature 8, Delete all data). The built-in books then list from their
+ * Deletes every book, its text and its position, and every reading session,
+ * then the settings (SPEC.md feature 8, Delete all data). The built-in books then list from their
  * catalog at 0% (ADR 0011), and import again on their next open.
  */
 export async function deleteAllData(): Promise<void> {
-  await transaction([BOOKS, TEXTS], "readwrite", (tx) => {
+  await transaction([BOOKS, TEXTS, SESSIONS], "readwrite", (tx) => {
     tx.objectStore(BOOKS).clear();
     tx.objectStore(TEXTS).clear();
+    tx.objectStore(SESSIONS).clear();
   });
   try {
     localStorage.removeItem(SETTINGS);

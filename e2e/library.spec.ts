@@ -200,7 +200,7 @@ async function seedUnopened(page: Page, title: string): Promise<void> {
   await page.evaluate(
     (title) =>
       new Promise<void>((resolve, reject) => {
-        const open = indexedDB.open("readalez", 1);
+        const open = indexedDB.open("readalez");
         open.onerror = () => reject(open.error);
         open.onsuccess = () => {
           const db = open.result;

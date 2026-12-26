@@ -88,9 +88,9 @@ Code: `src/ui/Library.tsx`, `src/ui/storage.ts`, `src/ui/useSavePosition.ts`, `s
 - **Why it's left:** working them out on each visit to the library means splitting every text again (ADR 0008).
 - **Measures:** store the version of the splitting rules with the figures, and work out stale ones in the background after an update.
 
-### A failed save of the position shows nothing
+### A failed save of the position and the reading session shows nothing
 
-- **What happens:** if IndexedDB refuses a write, the position isn't saved, and the error reaches only the browser console (`src/ui/useSavePosition.ts`). The next save tries again. Possible cause: a full device (not checked). Not seen; known from the code.
+- **What happens:** if IndexedDB refuses a write, neither the position nor the reading session is saved (they share a transaction, ADR 0016), and the error reaches only the browser console (`src/ui/useSavePosition.ts`). The next save tries again. Possible cause: a full device (not checked). Not seen; known from the code.
 - **Why it's left:** what a reader should do about a failed save is unknown.
 - **Measures:** show a message once in the library if saves keep failing.
 
