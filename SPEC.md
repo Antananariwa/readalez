@@ -491,6 +491,7 @@ Rationale: Stats come after v1, and this way they start with a history.
 - Ends when the book is closed, when the app goes to the background, when the Finished card shows, or after more than 5 minutes without words playing.
 - Paused time doesn't count as playing time.
 - A session with no word read isn't kept.
+- Saved whenever the position is ([Saving progress](#saving-progress)), and when the speed changes while paused.
 
 Rationale: A 5-minute break ends a sitting. Counting only playing time keeps the average speed honest. Ending at the Finished card keeps each session within one read of the book.
 

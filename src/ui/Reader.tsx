@@ -130,8 +130,12 @@ export default function Reader({
   } = controls;
   useKeys(controls);
   useWakeLock(playing);
-  const saveNow = useSavePosition(index, playing, finished, (index, finished) =>
-    onSave(index, finished, latest()),
+  const saveNow = useSavePosition(
+    index,
+    playing,
+    finished,
+    wpm,
+    (index, finished) => onSave(index, finished, latest()),
   );
   // The library lists the books again after this, so it waits for the save.
   const leave = () => void saveNow().finally(onBack);
