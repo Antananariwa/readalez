@@ -24,7 +24,7 @@ We rejected a log of every play, pause and move because its word indices would n
 
 ## Consequences
 
-- The database moves to version 2. A build from before this decision can't open it: [IndexedDB refuses](https://www.w3.org/TR/IndexedDB/#open-a-database-connection) a version lower than the stored one. So undoing a deploy needs a new build that knows version 2.
+- The database moves to version 2. A build from before this decision can't open it: [IndexedDB refuses](https://www.w3.org/TR/IndexedDB/#open-a-database-connection) a version lower than the stored one.
 - A figure the summary leaves out can't be worked out later. A new optional field needs no new version (ADR 0007), but older sessions lack it.
 - Two sessions of one book that start in the same millisecond on two devices would count as one.
 - Revisit if stats have to read more sessions at once than a phone loads quickly.

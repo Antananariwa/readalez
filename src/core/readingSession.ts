@@ -319,11 +319,7 @@ export function sessionTotals(
   return totals;
 }
 
-/** The real average speed in whole words per minute; null with no words read. */
-export function averageSpeed({
-  words,
-  playingMs,
-}: SessionTotals): number | null {
-  if (words === 0 || playingMs <= 0) return null;
-  return Math.round((words * 60_000) / playingMs);
+/** The real average speed in whole words per minute; 0 with nothing read. */
+export function averageSpeed({ words, playingMs }: SessionTotals): number {
+  return playingMs === 0 ? 0 : Math.round((words * 60_000) / playingMs);
 }

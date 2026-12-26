@@ -20,28 +20,22 @@ export default function FinishedCard({
   onBack,
   onStartOver,
 }: Props) {
-  const speed = averageSpeed(totals);
   return (
     <section className="finished" aria-labelledby="finished-title">
       <h2 id="finished-title">Finished</h2>
       <p data-testid="word-count">
         {count.format(words)} {words === 1 ? "word" : "words"}
       </p>
-      {/* A book finished before #20 has no sessions. */}
-      {speed !== null && (
-        <>
-          <p>
-            <span data-testid="reading-time">
-              {formatDuration(totals.playingMs)}
-            </span>{" "}
-            total reading time
-          </p>
-          <p>
-            <span data-testid="average-speed">{count.format(speed)} wpm</span>{" "}
-            average speed
-          </p>
-        </>
-      )}
+      <p>
+        <span data-testid="reading-time">
+          {formatDuration(totals.playingMs)}
+        </span>{" "}
+        total reading time
+      </p>
+      <p>
+        <span data-testid="average-speed">{averageSpeed(totals)} wpm</span>{" "}
+        average speed
+      </p>
       <div className="finished-actions">
         <button type="button" onClick={onBack}>
           Back to library

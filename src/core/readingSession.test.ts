@@ -788,8 +788,7 @@ describe("averageSpeed", () => {
     expect(averageSpeed({ words: 100, playingMs: 35 * SECOND })).toBe(171);
   });
 
-  it("is null with no words read", () => {
-    expect(averageSpeed({ words: 0, playingMs: 0 })).toBeNull();
-    expect(averageSpeed({ words: 0, playingMs: 5 * SECOND })).toBeNull();
+  it("is 0 with nothing read", () => {
+    expect(averageSpeed({ words: 0, playingMs: 0 })).toBe(0);
   });
 });
