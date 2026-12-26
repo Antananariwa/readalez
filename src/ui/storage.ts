@@ -188,9 +188,8 @@ export function saveReading(
 
 /** A book's reading sessions, oldest first. */
 export function getSessions(book: string): Promise<ReadingSession[]> {
-  // Every key that starts with the book's ID: an array sorts after every
-  // number (https://www.w3.org/TR/IndexedDB/#compare-two-keys).
-  const keys = IDBKeyRange.bound([book], [book, []]);
+  // The book's sessions, whatever their start time.
+  const keys = IDBKeyRange.bound([book, 0], [book, Infinity]);
   return transaction([SESSIONS], "readonly", (tx) =>
     request(
       tx.objectStore(SESSIONS).getAll(keys) as IDBRequest<ReadingSession[]>,
@@ -250,8 +249,9 @@ export function saveSettings(settings: Settings): boolean {
 
 /**
  * Deletes every book, its text and its position, and every reading session,
- * then the settings (SPEC.md feature 8, Delete all data). The built-in books then list from their
- * catalog at 0% (ADR 0011), and import again on their next open.
+ * then the settings (SPEC.md feature 8, Delete all data). The built-in books
+ * then list from their catalog at 0% (ADR 0011), and import again on their
+ * next open.
  */
 export async function deleteAllData(): Promise<void> {
   await transaction([BOOKS, TEXTS, SESSIONS], "readwrite", (tx) => {

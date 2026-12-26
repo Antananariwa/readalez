@@ -92,16 +92,11 @@ export interface SessionRecorder {
   sessions(): ReadingSession[];
 }
 
-export interface SessionTotals {
-  words: number;
-  playingMs: number;
-}
-
 /** A session as it's being recorded. */
 interface Recording {
   /**
-   * What's stored, but for what the fields below give. While words play,
-   * `endedAt` is the time up to which playing time is counted.
+   * The stored session, without the fields `stored` works out. While words
+   * play, `endedAt` is the time up to which playing time is counted.
    */
   session: Omit<ReadingSession, "distinctWords" | "endProgress" | "timeLeft">;
   /** The indices of the words read; of a long word, its last chunk's. */
@@ -115,8 +110,7 @@ interface Recording {
 /** Records the reading sessions of a book, from opening it to closing it. */
 export function recordSessions(book: SessionBook): SessionRecorder {
   const { timing, table, flow } = book;
-  const all: Recording[] = [];
-  /** The last of `all`, until it ends. */
+  const ended: ReadingSession[] = [];
   let open: Recording | undefined;
   let playing = false;
 
@@ -149,6 +143,36 @@ export function recordSessions(book: SessionBook): SessionRecorder {
     read.add(index);
   };
 
+  /** What to store of `recording`. */
+  const stored = (recording: Recording): ReadingSession => {
+    const { session, read, index, wpm } = recording;
+    const { finished } = session;
+    // Not `timeLeft`, which is slower: this runs on every save while playing.
+    const { progress, left } = readingState(
+      timing,
+      table,
+      index,
+      finished,
+      flow,
+    );
+    return {
+      ...session,
+      speeds: session.speeds.map((entry) => ({ ...entry })),
+      distinctWords: read.size,
+      endProgress: progress,
+      timeLeft: bookTimeLeft(left, wpm),
+    };
+  };
+
+  /** The open session as it's stored, if a word has been read in it. */
+  const openSession = (): ReadingSession[] =>
+    open && open.read.size > 0 ? [stored(open)] : [];
+
+  const end = (): void => {
+    ended.push(...openSession());
+    open = undefined;
+  };
+
   const record = (event: PlaybackEvent, at = Date.now()): void => {
     if (open && playing) {
       const { session, wpm } = open;
@@ -156,10 +180,8 @@ export function recordSessions(book: SessionBook): SessionRecorder {
       session.endedAt = at;
     }
     if (event.type === "play") {
-      if (!open || at - open.session.endedAt > SESSION_BREAK_MS) {
-        open = start(event.index, event.wpm, at);
-        all.push(open);
-      }
+      if (open && at - open.session.endedAt > SESSION_BREAK_MS) end();
+      open ??= start(event.index, event.wpm, at);
       open.session.endedAt = at;
       playing = true;
     }
@@ -179,7 +201,7 @@ export function recordSessions(book: SessionBook): SessionRecorder {
         playing = false;
         if (event.finished) {
           session.finished = true;
-          open = undefined;
+          end();
         }
         return;
       case "pause":
@@ -188,7 +210,7 @@ export function recordSessions(book: SessionBook): SessionRecorder {
         return;
       case "leave":
         playing = false;
-        open = undefined;
+        end();
         return;
     }
     // After play, next and move, another word shows.
@@ -196,28 +218,9 @@ export function recordSessions(book: SessionBook): SessionRecorder {
     open.wpm = event.wpm;
   };
 
-  const stored = (recording: Recording): ReadingSession => {
-    const { session, read, index, wpm } = recording;
-    const { finished } = session;
-    const { progress, left } = readingState(
-      timing,
-      table,
-      index,
-      finished,
-      flow,
-    );
-    return {
-      ...session,
-      speeds: session.speeds.map((entry) => ({ ...entry })),
-      distinctWords: read.size,
-      endProgress: progress,
-      timeLeft: bookTimeLeft(left, wpm),
-    };
-  };
-
   return {
     record,
-    sessions: () => all.filter(({ read }) => read.size > 0).map(stored),
+    sessions: () => [...ended, ...openSession()],
   };
 }
 
@@ -231,9 +234,14 @@ function entryFor(speeds: SpeedShare[], wpm: number): SpeedShare {
   return entry;
 }
 
+export interface SessionTotals {
+  words: number;
+  playingMs: number;
+}
+
 /** Words read and playing time over all of `sessions`. */
 export function sessionTotals(
-  sessions: readonly ReadingSession[],
+  sessions: readonly Pick<ReadingSession, "speeds">[],
 ): SessionTotals {
   const totals: SessionTotals = { words: 0, playingMs: 0 };
   for (const { speeds } of sessions) {

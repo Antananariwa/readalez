@@ -8,7 +8,6 @@ import {
   sessionTotals,
   type ReadingSession,
   type SessionBook,
-  type SpeedShare,
 } from "./readingSession.ts";
 import { splitText, wordText, type Section } from "./text.ts";
 import { timeLeft } from "./timeLeft.ts";
@@ -559,33 +558,15 @@ describe("progress and time left", () => {
 });
 
 describe("sessionTotals", () => {
-  function sessionWith(speeds: SpeedShare[]): ReadingSession {
-    return {
-      book: "book-1",
-      startedAt: START,
-      endedAt: START + MINUTE,
-      utcOffset: 60,
-      speeds,
-      letters: 0,
-      distinctWords: 0,
-      pauses: 0,
-      movesBack: 0,
-      movesForward: 0,
-      startProgress: 0,
-      endProgress: 0,
-      timeLeft: 0,
-      timing: DEFAULT_TIMING,
-      finished: false,
-    };
-  }
-
   it("adds up the words and playing time of every session and speed", () => {
     const sessions = [
-      sessionWith([
-        { wpm: 300, words: 10, playingMs: 2500 },
-        { wpm: 400, words: 20, playingMs: 4000 },
-      ]),
-      sessionWith([{ wpm: 300, words: 5, playingMs: 1200 }]),
+      {
+        speeds: [
+          { wpm: 300, words: 10, playingMs: 2500 },
+          { wpm: 400, words: 20, playingMs: 4000 },
+        ],
+      },
+      { speeds: [{ wpm: 300, words: 5, playingMs: 1200 }] },
     ];
     expect(sessionTotals(sessions)).toEqual({ words: 35, playingMs: 7700 });
   });

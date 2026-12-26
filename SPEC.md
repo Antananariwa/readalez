@@ -418,8 +418,7 @@ Rationale: KOReader's rule ([readertoc.lua](https://github.com/koreader/koreader
 
 After the reading flow's last word. The book is marked finished.
 
-- Shows: the reading flow's word count (no license or notes), your total reading time and your real average speed.
-- Total reading time and average speed: over all the book's reading sessions ([feature 10](#10-reading-sessions)), second reads included.
+- Shows: the reading flow's word count (no license or notes), and your total reading time and real average speed over all the book's reading sessions ([feature 10](#10-reading-sessions)), second reads included.
 - Offers: back to the library, or start over. Starting over goes to the flow's first word, paused, and unmarks the book as finished.
 - Keys do nothing while it shows.
 - Word count: runs of text between spaces, so "yes—no" counts once.
