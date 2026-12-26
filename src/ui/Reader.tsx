@@ -12,8 +12,11 @@ import {
   type Flow,
   type Part,
 } from "../core/readingFlow.ts";
-import type { ProgressTable } from "../core/position.ts";
-import type { ReadingSession } from "../core/readingSession.ts";
+import {
+  sessionTotals,
+  type ReadingSession,
+  type SessionRecorder,
+} from "../core/readingSession.ts";
 import type { Section } from "../core/text.ts";
 import {
   formatDuration,
@@ -26,14 +29,11 @@ import PausedText from "./PausedText.tsx";
 import ProgressBar from "./ProgressBar.tsx";
 import { usePlayback, type PlaybackControls } from "./usePlayback.ts";
 import RepeatButton from "./RepeatButton.tsx";
-import { useReadingSession } from "./useReadingSession.ts";
 import { useSavePosition } from "./useSavePosition.ts";
 import { useWakeLock } from "./useWakeLock.ts";
 import WordFrame from "./WordFrame.tsx";
 
 interface Props {
-  /** The book's ID, for its reading sessions. */
-  id: string;
   /** The text's sections, for the paused view. */
   sections: readonly Section[];
   /** `timeWords(splitText(sections), values)`, with the tuned values. */
@@ -44,9 +44,9 @@ interface Props {
   parts: readonly Part[];
   /** `readingFlow(timing.words, parts)`. */
   flow: Flow;
-  /** `progressTable(timing)`. */
-  table: ProgressTable;
-  /** The book's reading sessions stored before it was opened. */
+  /** Records the reading sessions from here on. */
+  recorder: SessionRecorder;
+  /** The book's reading sessions from before it was opened. */
   earlier: readonly ReadingSession[];
   /** The word to open at, from the saved position (#13). */
   start: number;
@@ -55,14 +55,10 @@ interface Props {
   /** The default speed, which the book opens at (SPEC.md feature 6). */
   wpm: number;
   /**
-   * Stores the word on screen, or the Finished card, and the reading session
-   * if there is one; see `useSavePosition`.
+   * Stores the word on screen, or the Finished card, and the reading session;
+   * see `useSavePosition`.
    */
-  onSave: (
-    index: number,
-    finished: boolean,
-    session: ReadingSession | undefined,
-  ) => Promise<void>;
+  onSave: (index: number, finished: boolean) => Promise<void>;
   /** Called once the save of the position has finished or failed. */
   onBack: () => void;
 }
@@ -78,13 +74,12 @@ interface Props {
  * `useSavePosition` says.
  */
 export default function Reader({
-  id,
   sections,
   timing,
   chapters,
   parts,
   flow,
-  table: progress,
+  recorder,
   earlier,
   start,
   startFinished,
@@ -100,19 +95,14 @@ export default function Reader({
     () => chapters.map((chapter) => firstWordAt(timing.words, chapter)),
     [timing, chapters],
   );
-  const { onEvent, latest, totals } = useReadingSession(
-    { id, timing, table: progress, flow },
-    earlier,
-  );
-  const controls = usePlayback(
+  const controls = usePlayback({
     timing,
-    start,
-    startFinished,
     flow,
     startWpm,
-    false,
-    onEvent,
-  );
+    start,
+    startFinished,
+    onEvent: recorder.record,
+  });
   const {
     index,
     playing,
@@ -130,13 +120,7 @@ export default function Reader({
   } = controls;
   useKeys(controls);
   useWakeLock(playing);
-  const saveNow = useSavePosition(
-    index,
-    playing,
-    finished,
-    wpm,
-    (index, finished) => onSave(index, finished, latest()),
-  );
+  const saveNow = useSavePosition(index, playing, finished, onSave);
   // The library lists the books again after this, so it waits for the save.
   const leave = () => void saveNow().finally(onBack);
 
@@ -163,15 +147,17 @@ export default function Reader({
     const onChange = () => {
       if (document.visibilityState !== "hidden") return;
       // Ends the reading session, so the pause after it isn't the reader's.
-      onEvent({ type: "leave", at: performance.now() });
+      recorder.record({ type: "leave" });
       pause();
     };
     document.addEventListener("visibilitychange", onChange);
     return () => document.removeEventListener("visibilitychange", onChange);
-  }, [pause, onEvent]);
+  }, [pause, recorder]);
 
   const word = timing.words[index];
   if (finished) {
+    // The recorder's sessions have all ended here, so they no longer change.
+    const totals = sessionTotals([...earlier, ...recorder.sessions()]);
     return (
       <main className="reader">
         <FinishedCard

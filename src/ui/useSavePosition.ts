@@ -10,15 +10,14 @@ export const SAVE_EVERY_MS = 2000;
 
 /**
  * Saves word `index` (or the Finished card) through `save`: on pause, on
- * every move or change of speed (`wpm`) while paused, every `SAVE_EVERY_MS`
- * while playing, when the page is hidden or unloaded, and when the Finished
- * card shows. Returns a function that saves at once, for leaving the reader.
+ * every move while paused, every `SAVE_EVERY_MS` while playing, when the page
+ * is hidden or unloaded, and when the Finished card shows. Returns a function
+ * that saves at once, for leaving the reader.
  */
 export function useSavePosition(
   index: number,
   playing: boolean,
   finished: boolean,
-  wpm: number,
   save: (index: number, finished: boolean) => Promise<void>,
 ): () => Promise<void> {
   const latest = useRef({ index, finished, save });
@@ -31,11 +30,10 @@ export function useSavePosition(
     return save(index, finished);
   }, []);
 
-  // Paused, including on the Finished card: each change of place is saved,
-  // and of speed, which the reading session's time left follows.
+  // Paused, including on the Finished card: each change of place is saved.
   useEffect(() => {
     if (!playing) void saveNow();
-  }, [playing, index, finished, wpm, saveNow]);
+  }, [playing, index, finished, saveNow]);
 
   useEffect(() => {
     if (!playing) return;

@@ -11,7 +11,11 @@ import {
   type ProgressTable,
 } from "../core/position.ts";
 import { flowStart, readingFlow, type Flow } from "../core/readingFlow.ts";
-import type { ReadingSession } from "../core/readingSession.ts";
+import {
+  recordSessions,
+  type ReadingSession,
+  type SessionRecorder,
+} from "../core/readingSession.ts";
 import { DEFAULT_SETTINGS, type Settings } from "../core/settings.ts";
 import { splitText, type SplitProgress, type Word } from "../core/text.ts";
 import AddText, { type NewText } from "./AddText.tsx";
@@ -48,6 +52,7 @@ type Screen =
       table: ProgressTable;
       /** The book's reading sessions from before this opening. */
       earlier: ReadingSession[];
+      recorder: SessionRecorder;
       start: number;
       startFinished: boolean;
     };
@@ -112,14 +117,16 @@ export default function App() {
     setNewId(null);
     const saved = book.reading;
     const flow = readingFlow(timing.words, text.parts);
+    const table = progressTable(timing);
     setScreen({
       name: "reader",
       id: book.id,
       text,
       timing,
       flow,
-      table: progressTable(timing),
+      table,
       earlier,
+      recorder: recordSessions({ id: book.id, timing, table, flow }),
       start: saved
         ? findPosition(timing.words, saved.position)
         : flowStart(flow),
@@ -211,25 +218,24 @@ export default function App() {
   };
 
   if (screen.name === "reader") {
-    const { id, timing, table, flow } = screen;
+    const { id, timing, table, flow, recorder } = screen;
     return (
       <Reader
-        id={id}
         sections={screen.text.sections}
         chapters={screen.text.chapters}
         parts={screen.text.parts}
         flow={flow}
         timing={timing}
-        table={table}
+        recorder={recorder}
         earlier={screen.earlier}
         start={screen.start}
         startFinished={screen.startFinished}
         wpm={settings.wpm}
-        onSave={(index, finished, session) =>
+        onSave={(index, finished) =>
           saveReading(
             id,
             readingState(timing, table, index, finished, flow),
-            session,
+            recorder.sessions().at(-1),
           )
         }
         onBack={back}

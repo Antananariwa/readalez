@@ -488,10 +488,10 @@ Rationale: Stats come after v1, and this way they start with a history.
 #### Start and end
 
 - Starts with play.
-- Ends when the book is closed, when the app goes to the background, when the Finished card shows, or after more than 5 minutes without words playing.
+- Ends when the book is closed, when the app goes to the background or when the Finished card shows. Play after more than 5 minutes without words playing starts a new one.
 - Paused time doesn't count as playing time.
 - A session with no word read isn't kept.
-- Saved whenever the position is ([Saving progress](#saving-progress)), and when the speed changes while paused.
+- Saved whenever the position is ([Saving progress](#saving-progress)).
 
 Rationale: A 5-minute break ends a sitting. Counting only playing time keeps the average speed honest. Ending at the Finished card keeps each session within one read of the book.
 
@@ -499,7 +499,7 @@ Rationale: A 5-minute break ends a sitting. Counting only playing time keeps the
 
 - Every word played in a book, each time it plays: re-reads, notes and publishing paperwork too. The [sample word](#sample-word) in Settings doesn't count.
 - A word counts when its time is up. Pausing on it and playing on counts it once; moving away from it before then doesn't count it.
-- A long word counts once, with its last chunk.
+- A long word counts once, with its last chunk. Each chunk's letters count when its time is up.
 
 Rationale: The words that went by in the playing time, so the two give the real average speed.
 
@@ -516,7 +516,7 @@ Rationale: The words that went by in the playing time, so the two give the real 
 | Pauses               | how often the reader paused. Stopping by itself doesn't count: in the background, at the end of a skipped part or on the Finished card                                                             |
 | Moves                | how often the reader moved back, and forward: by sentence, progress bar, chapter list or paused view                                                                                               |
 | Progress             | the book's progress at the start, and at the word last on screen or moved to ([feature 4](#4-library))                                                                                             |
-| Time left            | the book's time left from that last word, at the speed and pause tuning last in use                                                                                                                |
+| Time left            | the book's time left from that last word, at the speed it showed at and the pause tuning in use                                                                                                    |
 | Pause tuning         | the timing values in use ([feature 11](#11-pause-tuning))                                                                                                                                          |
 | Finished             | whether it reached the Finished card                                                                                                                                                               |
 

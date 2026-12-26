@@ -205,14 +205,12 @@ export default function Settings({
  */
 function Sample({ wpm, values }: { wpm: number; values: TimingValues }) {
   const timing = useMemo(() => timeLoop(SAMPLE_WORDS, values), [values]);
-  const { index, playing, toggle } = usePlayback(
+  const { index, playing, toggle } = usePlayback({
     timing,
-    0,
-    false,
-    SAMPLE_FLOW,
-    wpm,
-    true,
-  );
+    flow: SAMPLE_FLOW,
+    startWpm: wpm,
+    loop: true,
+  });
   return (
     <section className="sample" aria-label="Sample">
       <WordFrame

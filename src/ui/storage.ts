@@ -150,22 +150,23 @@ export function addBook(book: BookInfo, text: Text): Promise<BookInfo> {
   });
 }
 
-/** Changes one stored book's fields in `tx`, and says whether it's stored. */
-async function putBook(
-  tx: IDBTransaction,
+/**
+ * Changes one stored book's fields, and stores `session` with them. Does
+ * neither if the book isn't stored.
+ */
+function updateBook(
   id: string,
   change: Partial<BookInfo>,
-): Promise<boolean> {
-  const books = tx.objectStore(BOOKS);
-  const book = await request(books.get(id) as IDBRequest<BookInfo | undefined>);
-  if (book) books.put({ ...book, ...change, id });
-  return book !== undefined;
-}
-
-/** Changes one stored book's fields, if it's stored. */
-function updateBook(id: string, change: Partial<BookInfo>): Promise<void> {
-  return transaction([BOOKS], "readwrite", async (tx) => {
-    await putBook(tx, id, change);
+  session?: ReadingSession,
+): Promise<void> {
+  return transaction([BOOKS, SESSIONS], "readwrite", async (tx) => {
+    const books = tx.objectStore(BOOKS);
+    const book = await request(
+      books.get(id) as IDBRequest<BookInfo | undefined>,
+    );
+    if (!book) return;
+    books.put({ ...book, ...change, id });
+    if (session) tx.objectStore(SESSIONS).put(session);
   });
 }
 
@@ -175,19 +176,14 @@ export function markOpened(id: string, at: number): Promise<void> {
 
 /**
  * Stores where reading a book stopped (ADR 0008) and the session it was read
- * in, if any, in one transaction. A session saved before is replaced, since
- * it's saved again and again while it goes on. A book no longer stored, such
- * as one deleted in another tab, saves neither.
+ * in, if any. The session replaces what was saved of it before.
  */
 export function saveReading(
   id: string,
   reading: Reading,
   session?: ReadingSession,
 ): Promise<void> {
-  return transaction([BOOKS, SESSIONS], "readwrite", async (tx) => {
-    const stored = await putBook(tx, id, { reading });
-    if (stored && session) tx.objectStore(SESSIONS).put(session);
-  });
+  return updateBook(id, { reading }, session);
 }
 
 /** A book's reading sessions, oldest first. */

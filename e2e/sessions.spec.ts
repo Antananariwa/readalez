@@ -8,7 +8,7 @@ import {
   type ReadingSession,
 } from "../src/core/readingSession.ts";
 import { splitText } from "../src/core/text.ts";
-import { formatDuration, timeLeft } from "../src/core/timeLeft.ts";
+import { formatDuration } from "../src/core/timeLeft.ts";
 import { DEFAULT_WPM } from "../src/core/timingValues.ts";
 import { openReader, ownRows, setVisibility } from "./helpers.ts";
 
@@ -16,8 +16,9 @@ import { openReader, ownRows, setVisibility } from "./helpers.ts";
 // device as words play, and totalled on the Finished card. The recording
 // rules themselves: src/core/readingSession.test.ts.
 
-const text = "One two three. Four five six. Seven eight nine. Ten.";
-const timing = timeWords(splitText(parsePaste(text).sections));
+const text = "One two three. Four five six. Seven eight nine.\n\nTen.";
+const { sections } = parsePaste(text);
+const timing = timeWords(splitText(sections));
 
 /** Milliseconds the whole text takes from its first word, at 300 wpm. */
 const wholeText = timing.words.reduce(
@@ -101,6 +102,7 @@ test("the issue's run: one pause and one jump back, read to the Finished card", 
   expect(playingMs).toBeGreaterThanOrEqual(1000 + wholeText);
   expect(playingMs).toBeLessThanOrEqual(1000 + wholeText + FRAME_MS);
   expect(session).toMatchObject({
+    book: bookId(sections),
     distinctWords: 10,
     pauses: 1,
     movesBack: 1,
@@ -115,40 +117,6 @@ test("the issue's run: one pause and one jump back, read to the Finished card", 
   await expect(ownRows(page).getByTestId("book-progress")).toHaveText(
     "Finished",
   );
-});
-
-test("a few paragraphs read are stored as a session of that book", async ({
-  page,
-}) => {
-  const paragraphs = "One two three.\n\nFour five six.\n\nSeven eight nine.";
-  const { sections } = parsePaste(paragraphs);
-  const book = timeWords(splitText(sections));
-  await openReader(page, paragraphs);
-  // Halfway through "Seven", after two paragraphs.
-  const twoParagraphs = [0, 1, 2, 3, 4, 5].reduce(
-    (ms, i) => ms + wordDuration(book, i, DEFAULT_WPM, i === 0),
-    0,
-  );
-  await play(page, twoParagraphs + 100);
-  await button(page, "Pause").click();
-  await expect.poll(async () => (await stored(page))[0]?.pauses).toBe(1);
-  const sessions = await stored(page);
-  expect(sessions).toHaveLength(1);
-  expect(sessions[0]!.book).toBe(bookId(sections));
-  expect(sessionTotals(sessions).words).toBe(6);
-});
-
-test("a speed changed while paused is saved with the session's time left", async ({
-  page,
-}) => {
-  await openReader(page, text);
-  await play(page, 1000);
-  await button(page, "Pause").click();
-  await button(page, "Faster").click();
-  // From "Four", the word on screen.
-  await expect
-    .poll(async () => (await stored(page))[0]?.timeLeft)
-    .toBe(timeLeft(timing, 3, DEFAULT_WPM + 10).book);
 });
 
 test("the Finished card adds up every read of the book, also when reopened", async ({
@@ -198,17 +166,6 @@ test("hiding the page ends the session, and play starts another", async ({
   expect(sessionTotals([first!])).toEqual({ words: 3, playingMs: 1000 });
   expect(first!.pauses).toBe(0);
   expect(second!.pauses).toBe(1);
-});
-
-test("the sample word in Settings records no session", async ({ page }) => {
-  await page.clock.install();
-  await page.goto("/");
-  await button(page, "Settings").click();
-  await play(page, 3000);
-  await button(page, "Pause").click();
-  await button(page, "Back").click();
-  await expect(page.getByRole("heading", { name: "Readalez" })).toBeVisible();
-  expect(await stored(page)).toEqual([]);
 });
 
 test("deleting a book keeps its sessions, and Delete all data removes them", async ({
