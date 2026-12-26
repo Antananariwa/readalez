@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { chapterText, chapterTexts, wordCount } from "../core/chapterText.ts";
 import type { Timing } from "../core/durations.ts";
 import type { Chapter } from "../core/epub.ts";
@@ -121,8 +121,16 @@ export default function Reader({
   useKeys(controls);
   useWakeLock(playing);
   const saveNow = useSavePosition(index, playing, finished, onSave);
+  // Ends the reading session first, so the pause isn't counted as the reader's.
+  const stop = useCallback(() => {
+    recorder.record({ type: "leave" });
+    pause();
+  }, [recorder, pause]);
   // The library lists the books again after this, so it waits for the save.
-  const leave = () => void saveNow().finally(onBack);
+  const leave = () => {
+    stop();
+    void saveNow().finally(onBack);
+  };
 
   const texts = useMemo(
     () => chapterTexts(sections, timing.words),
@@ -145,14 +153,11 @@ export default function Reader({
     // the tab being hidden (not checked on devices: #10's device checks).
     // Reading never resumes on its own.
     const onChange = () => {
-      if (document.visibilityState !== "hidden") return;
-      // Ends the reading session, so the pause after it isn't the reader's.
-      recorder.record({ type: "leave" });
-      pause();
+      if (document.visibilityState === "hidden") stop();
     };
     document.addEventListener("visibilitychange", onChange);
     return () => document.removeEventListener("visibilitychange", onChange);
-  }, [pause, recorder]);
+  }, [stop]);
 
   const word = timing.words[index];
   if (finished) {

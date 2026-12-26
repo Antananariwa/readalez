@@ -118,7 +118,7 @@ export default function App() {
     const saved = book.reading;
     const flow = readingFlow(timing.words, text.parts);
     const table = progressTable(timing);
-    setScreen({
+    const reader: Screen = {
       name: "reader",
       id: book.id,
       text,
@@ -131,7 +131,10 @@ export default function App() {
         ? findPosition(timing.words, saved.position)
         : flowStart(flow),
       startFinished: saved?.finished ?? false,
-    });
+    };
+    // A second book clicked while the first was opening doesn't take over the
+    // first one's reader.
+    setScreen((now) => (now.name === "reader" ? now : reader));
   };
 
   const back = () => {

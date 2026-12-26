@@ -192,6 +192,34 @@ test("the issue's run: two texts, reopen, rename, reload, delete, reload", async
   await expect(titles(page)).toHaveText(["First"]);
 });
 
+test("a second text clicked while the first opens doesn't take its place", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await save(page, "Alpha beta gamma delta.", "Short");
+  await backToLibrary(page);
+  await save(page, "One two. Three four. Five six.", "Long");
+  await page.getByRole("button", { name: "Next sentence" }).click();
+  await backToLibrary(page);
+  await expect(titles(page)).toHaveText(["Long", "Short"]);
+
+  // Both in one task, before either has opened.
+  await page.evaluate(() => {
+    const books = document.querySelectorAll<HTMLElement>(".book");
+    for (const book of books) {
+      if (/Long|Short/.test(book.textContent)) book.click();
+    }
+  });
+  await expect(page.getByTestId("word")).toHaveText("Three");
+  // Time for the second click's work to finish, which shows nowhere.
+  await page.waitForTimeout(500);
+  await expect(page.getByTestId("word")).toHaveText("Three");
+  await backToLibrary(page);
+  await expect(
+    rows(page).filter({ hasText: "Short" }).getByTestId("book-progress"),
+  ).toHaveText("0%");
+});
+
 /**
  * Stores a book that was never opened and has no progress, as a book stored
  * before #13 is, straight into IndexedDB (`src/ui/storage.ts`).

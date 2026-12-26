@@ -122,6 +122,12 @@ Code: `src/core/sentences.ts`, `src/core/schedule.ts`, `src/core/timeLeft.ts` an
 - **Why it's left:** the fixed schedule is what stops drift (SPEC.md feature 6, No drift, no skipped words).
 - **Measures:** start a new schedule when the next word would get less than half its time. At 1,000 wpm with 30 Hz frames, ordinary frames would then trigger it too, and reading would run slightly slow.
 
+### A computer that sleeps while words play may count the sleep as reading time
+
+- **What happens:** a reading session counts the time between two words as playing time, with no limit (`record` in `src/core/readingSession.ts`). In a simulation where the clock jumped 8 hours during a word, the session got 8 hours of playing time (#20). Whether a real computer hides the page before it sleeps, which ends the session in time, is not checked.
+- **Why it's left:** not seen on a real computer.
+- **Measures:** count no more than the longest time a word can show.
+
 ### Time left leaves out the pause after play
 
 - **What happens:** time left counts the first word after play or a jump at its usual time (`timeLeft` in `src/core/timeLeft.ts`), but that word shows for at least 1.5× (SPEC.md feature 6, Starting values). So time left is up to half an ordinary word short each time you press play.

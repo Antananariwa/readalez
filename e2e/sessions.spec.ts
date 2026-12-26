@@ -179,7 +179,11 @@ test("deleting a book keeps its sessions, and Delete all data removes them", asy
   await options.getByRole("button", { name: "Delete…" }).click();
   await options.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(ownRows(page)).toHaveCount(0);
-  expect(await stored(page)).toHaveLength(1);
+  // Back while playing counts the time of the word on screen too.
+  expect(sessionTotals(await stored(page))).toEqual({
+    words: 3,
+    playingMs: 1000,
+  });
 
   await button(page, "Settings").click();
   await button(page, "Delete all data…").click();

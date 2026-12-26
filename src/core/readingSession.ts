@@ -66,7 +66,7 @@ export type PlaybackEvent =
   | { type: "end"; finished: boolean }
   /** The reader pauses. */
   | { type: "pause" }
-  /** The app goes to the background, while playing or paused. */
+  /** The reader leaves the book or the app, while playing or paused. */
   | { type: "leave" };
 
 /** The book being read. */
