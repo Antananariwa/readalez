@@ -64,14 +64,14 @@ interface Props {
 }
 
 /**
- * The reader (SPEC.md feature 7): tap the frame to play or pause. Below it,
- * one row changes the speed (held, it keeps changing) and one moves by a
- * sentence; the keyboard does the same. Then the progress bar over the
- * reading flow, and when paused, time left and the chapter's text below;
- * after the flow's last word, the Finished card. Chapters, beside Back, opens
- * the chapter list. Reading pauses when the page is hidden, and the screen
- * stays on while words play. The position and the reading session are saved as
- * `useSavePosition` says.
+ * The reader (SPEC.md feature 7): tap the frame to play or pause. When paused,
+ * the chapter's text shows below it. At the bottom, the progress bar over the
+ * reading flow, time left when paused, and one row of buttons for the speed
+ * (held, they keep changing it) and for moving by a sentence; the keyboard
+ * does the same. After the flow's last word, the Finished card. Chapters,
+ * beside Back, opens the chapter list. Reading pauses when the page is hidden,
+ * and the screen stays on while words play. The position and the reading
+ * session are saved as `useSavePosition` says.
  */
 export default function Reader({
   sections,
@@ -208,6 +208,40 @@ export default function Reader({
         />
       )}
       {word && <WordFrame word={word} playing={playing} onToggle={toggle} />}
+      {!playing && word && (
+        <PausedText
+          paragraphs={shown.paragraphs}
+          index={index}
+          paragraph={shown.places.findIndex(
+            (place) =>
+              place.section === word.section &&
+              place.paragraph === word.paragraph,
+          )}
+          onTap={moveTo}
+        />
+      )}
+      <div className="progress-row">
+        <ProgressBar
+          index={Math.min(
+            flowOrdinal(flow, index),
+            Math.max(flow.count - 1, 0),
+          )}
+          count={flow.count}
+          disabled={playing}
+          onSeek={seek}
+        />
+        {/* Hidden while playing: it takes attention from the words (#68). Its
+            space stays, so nothing moves on play and pause (#69). */}
+        <p
+          className="time-left"
+          style={{ visibility: playing ? "hidden" : "visible" }}
+        >
+          <span data-testid="chapter-left">{formatDuration(left.chapter)}</span>{" "}
+          left in chapter ·{" "}
+          <span data-testid="book-left">{formatDuration(left.book)}</span> left
+          in book
+        </p>
+      </div>
       <div className="controls">
         <div className="control-row">
           <RepeatButton label="Slower" onStep={slower}>
@@ -232,40 +266,6 @@ export default function Reader({
           </button>
         </div>
       </div>
-      <div className="progress-row">
-        <ProgressBar
-          index={Math.min(
-            flowOrdinal(flow, index),
-            Math.max(flow.count - 1, 0),
-          )}
-          count={flow.count}
-          disabled={playing}
-          onSeek={seek}
-        />
-        {/* Hidden while playing: it takes attention from the words (#68). */}
-        {!playing && (
-          <p className="time-left">
-            <span data-testid="chapter-left">
-              {formatDuration(left.chapter)}
-            </span>{" "}
-            left in chapter ·{" "}
-            <span data-testid="book-left">{formatDuration(left.book)}</span>{" "}
-            left in book
-          </p>
-        )}
-      </div>
-      {!playing && word && (
-        <PausedText
-          paragraphs={shown.paragraphs}
-          index={index}
-          paragraph={shown.places.findIndex(
-            (place) =>
-              place.section === word.section &&
-              place.paragraph === word.paragraph,
-          )}
-          onTap={moveTo}
-        />
-      )}
     </main>
   );
 }

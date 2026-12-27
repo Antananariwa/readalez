@@ -399,3 +399,59 @@ test.describe("controls", () => {
     await expect(word(page)).toHaveText("five");
   });
 });
+
+// The reader's layout (issue #69).
+test.describe("layout", () => {
+  const long = Array(30).fill(threeParagraphs).join("\n\n");
+
+  test.describe("on a small phone in portrait", () => {
+    test.use({ viewport: { width: 375, height: 667 } });
+
+    test("the paused text gets at least 45% of the screen", async ({
+      page,
+    }) => {
+      await openReader(page, long);
+      const box = (await page.getByTestId("paused-text").boundingBox())!;
+      expect(box.height).toBeGreaterThanOrEqual(0.45 * 667);
+    });
+
+    test("nothing moves on play and pause", async ({ page }) => {
+      await openReader(page, long);
+      const places = async () => [
+        await page
+          .getByRole("button", { name: /^(Play|Pause)$/ })
+          .boundingBox(),
+        await page.getByLabel("Progress").boundingBox(),
+        await page.locator(".controls").boundingBox(),
+      ];
+      const before = await places();
+      await page.getByRole("button", { name: "Play" }).click();
+      await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+      expect(await places()).toEqual(before);
+      await page.getByRole("button", { name: "Pause" }).click();
+      await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
+      expect(await places()).toEqual(before);
+    });
+  });
+
+  for (const viewport of [
+    { width: 667, height: 375 },
+    { width: 852, height: 393 },
+  ]) {
+    test.describe(`in landscape at ${viewport.width} × ${viewport.height}`, () => {
+      test.use({ viewport });
+
+      test("the paused reader fits the screen, so the page doesn't scroll", async ({
+        page,
+      }) => {
+        await openReader(page, long);
+        await expect(page.getByTestId("paused-text")).toBeVisible();
+        const { content, screen } = await page.evaluate(() => ({
+          content: document.documentElement.scrollHeight,
+          screen: window.innerHeight,
+        }));
+        expect(content).toBeLessThanOrEqual(screen);
+      });
+    });
+  }
+});
