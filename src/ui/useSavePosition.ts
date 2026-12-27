@@ -1,6 +1,7 @@
-// Saving the reading position (SPEC.md feature 4, issue #13). iOS can close
-// a web app in the background without warning, so the position is saved at
-// every moment the SPEC lists rather than only when the reader closes.
+// Saving the reading position (SPEC.md feature 4, issue #13), and the reading
+// session with it (`Reader.tsx`). iOS can close a web app in the background
+// without warning, so both are saved at every moment the SPEC lists rather
+// than only when the reader closes.
 
 import { useCallback, useEffect, useRef } from "react";
 

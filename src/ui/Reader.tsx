@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { chapterText, chapterTexts, wordCount } from "../core/chapterText.ts";
 import type { Timing } from "../core/durations.ts";
 import type { Chapter } from "../core/epub.ts";
@@ -12,6 +12,11 @@ import {
   type Flow,
   type Part,
 } from "../core/readingFlow.ts";
+import {
+  sessionTotals,
+  type ReadingSession,
+  type SessionRecorder,
+} from "../core/readingSession.ts";
 import type { Section } from "../core/text.ts";
 import {
   formatDuration,
@@ -39,13 +44,20 @@ interface Props {
   parts: readonly Part[];
   /** `readingFlow(timing.words, parts)`. */
   flow: Flow;
+  /** Records the reading sessions from here on. */
+  recorder: SessionRecorder;
+  /** The book's reading sessions from before it was opened. */
+  earlier: readonly ReadingSession[];
   /** The word to open at, from the saved position (#13). */
   start: number;
   /** Opens on the Finished card, for a book already finished. */
   startFinished: boolean;
   /** The default speed, which the book opens at (SPEC.md feature 6). */
   wpm: number;
-  /** Stores the word on screen, or the Finished card; see `useSavePosition`. */
+  /**
+   * Stores the word on screen, or the Finished card, and the reading session;
+   * see `useSavePosition`.
+   */
   onSave: (index: number, finished: boolean) => Promise<void>;
   /** Called once the save of the position has finished or failed. */
   onBack: () => void;
@@ -58,7 +70,8 @@ interface Props {
  * reading flow, and when paused, time left and the chapter's text below;
  * after the flow's last word, the Finished card. Chapters, beside Back, opens
  * the chapter list. Reading pauses when the page is hidden, and the screen
- * stays on while words play. The position is saved as `useSavePosition` says.
+ * stays on while words play. The position and the reading session are saved as
+ * `useSavePosition` says.
  */
 export default function Reader({
   sections,
@@ -66,6 +79,8 @@ export default function Reader({
   chapters,
   parts,
   flow,
+  recorder,
+  earlier,
   start,
   startFinished,
   wpm: startWpm,
@@ -80,7 +95,14 @@ export default function Reader({
     () => chapters.map((chapter) => firstWordAt(timing.words, chapter)),
     [timing, chapters],
   );
-  const controls = usePlayback(timing, start, startFinished, flow, startWpm);
+  const controls = usePlayback({
+    timing,
+    flow,
+    startWpm,
+    start,
+    startFinished,
+    onEvent: recorder.record,
+  });
   const {
     index,
     playing,
@@ -99,8 +121,16 @@ export default function Reader({
   useKeys(controls);
   useWakeLock(playing);
   const saveNow = useSavePosition(index, playing, finished, onSave);
+  // Ends the reading session first, so the pause isn't counted as the reader's.
+  const stop = useCallback(() => {
+    recorder.record({ type: "leave" });
+    pause();
+  }, [recorder, pause]);
   // The library lists the books again after this, so it waits for the save.
-  const leave = () => void saveNow().finally(onBack);
+  const leave = () => {
+    stop();
+    void saveNow().finally(onBack);
+  };
 
   const texts = useMemo(
     () => chapterTexts(sections, timing.words),
@@ -123,18 +153,21 @@ export default function Reader({
     // the tab being hidden (not checked on devices: #10's device checks).
     // Reading never resumes on its own.
     const onChange = () => {
-      if (document.visibilityState === "hidden") pause();
+      if (document.visibilityState === "hidden") stop();
     };
     document.addEventListener("visibilitychange", onChange);
     return () => document.removeEventListener("visibilitychange", onChange);
-  }, [pause]);
+  }, [stop]);
 
   const word = timing.words[index];
   if (finished) {
+    // The recorder's sessions have all ended here, so they no longer change.
+    const totals = sessionTotals([...earlier, ...recorder.sessions()]);
     return (
       <main className="reader">
         <FinishedCard
           words={wordCount(sections, parts)}
+          totals={totals}
           onBack={leave}
           onStartOver={startOver}
         />

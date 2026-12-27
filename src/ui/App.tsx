@@ -11,6 +11,11 @@ import {
   type ProgressTable,
 } from "../core/position.ts";
 import { flowStart, readingFlow, type Flow } from "../core/readingFlow.ts";
+import {
+  recordSessions,
+  type ReadingSession,
+  type SessionRecorder,
+} from "../core/readingSession.ts";
 import { DEFAULT_SETTINGS, type Settings } from "../core/settings.ts";
 import { splitText, type SplitProgress, type Word } from "../core/text.ts";
 import AddText, { type NewText } from "./AddText.tsx";
@@ -23,6 +28,7 @@ import {
   addBook,
   deleteAllData,
   deleteBook,
+  getSessions,
   getText,
   listBooks,
   loadSettings,
@@ -44,6 +50,9 @@ type Screen =
       timing: Timing;
       flow: Flow;
       table: ProgressTable;
+      /** The book's reading sessions from before this opening. */
+      earlier: ReadingSession[];
+      recorder: SessionRecorder;
       start: number;
       startFinished: boolean;
     };
@@ -104,21 +113,28 @@ export default function App() {
   ) => {
     const timing = time(words);
     await markOpened(book.id, Date.now());
+    const earlier = await getSessions(book.id);
     setNewId(null);
     const saved = book.reading;
     const flow = readingFlow(timing.words, text.parts);
-    setScreen({
+    const table = progressTable(timing);
+    const reader: Screen = {
       name: "reader",
       id: book.id,
       text,
       timing,
       flow,
-      table: progressTable(timing),
+      table,
+      earlier,
+      recorder: recordSessions({ id: book.id, timing, table, flow }),
       start: saved
         ? findPosition(timing.words, saved.position)
         : flowStart(flow),
       startFinished: saved?.finished ?? false,
-    });
+    };
+    // A second book clicked while the first was opening doesn't take over the
+    // first one's reader.
+    setScreen((now) => (now.name === "reader" ? now : reader));
   };
 
   const back = () => {
@@ -205,7 +221,7 @@ export default function App() {
   };
 
   if (screen.name === "reader") {
-    const { id, timing, table, flow } = screen;
+    const { id, timing, table, flow, recorder } = screen;
     return (
       <Reader
         sections={screen.text.sections}
@@ -213,11 +229,17 @@ export default function App() {
         parts={screen.text.parts}
         flow={flow}
         timing={timing}
+        recorder={recorder}
+        earlier={screen.earlier}
         start={screen.start}
         startFinished={screen.startFinished}
         wpm={settings.wpm}
         onSave={(index, finished) =>
-          saveReading(id, readingState(timing, table, index, finished, flow))
+          saveReading(
+            id,
+            readingState(timing, table, index, finished, flow),
+            recorder.sessions().at(-1),
+          )
         }
         onBack={back}
       />

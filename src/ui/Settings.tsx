@@ -182,8 +182,9 @@ export default function Settings({
             Delete all data…
           </button>
           <Help id="delete-help" title="Delete all data">
-            Removes your own books, progress and settings from this device. The
-            built-in books stay, at 0%. You're asked to confirm first.
+            Removes your own books, progress, settings and reading sessions from
+            this device. The built-in books stay, at 0%. You're asked to confirm
+            first.
           </Help>
         </div>
       </section>
@@ -204,14 +205,12 @@ export default function Settings({
  */
 function Sample({ wpm, values }: { wpm: number; values: TimingValues }) {
   const timing = useMemo(() => timeLoop(SAMPLE_WORDS, values), [values]);
-  const { index, playing, toggle } = usePlayback(
+  const { index, playing, toggle } = usePlayback({
     timing,
-    0,
-    false,
-    SAMPLE_FLOW,
-    wpm,
-    true,
-  );
+    flow: SAMPLE_FLOW,
+    startWpm: wpm,
+    loop: true,
+  });
   return (
     <section className="sample" aria-label="Sample">
       <WordFrame
@@ -300,8 +299,8 @@ function DeleteDialog({
     >
       <h2 id="delete-all-title">Delete all data?</h2>
       <p>
-        Your own books, progress and settings are removed from this device. The
-        built-in books stay, at 0%.
+        Your own books, progress, settings and reading sessions are removed from
+        this device. The built-in books stay, at 0%.
       </p>
       {failed && <p role="status">Couldn't delete the data on this device.</p>}
       <div className="dialog-actions">
