@@ -64,15 +64,14 @@ interface Props {
 }
 
 /**
- * The reader (SPEC.md feature 7): tap the frame to play or pause. Above it,
- * when paused, one row of buttons changes the speed (held, they keep changing
- * it) and one moves by a sentence; the keyboard does the same, also while
- * playing. Then the progress bar over the reading flow, and time left when
- * paused. The chapter's text shows below the frame when paused. After the
- * flow's last word, the Finished card. Chapters, beside Back, opens the
- * chapter list. Reading pauses when the page is hidden, and the screen stays
- * on while words play. The position and the reading session are saved as
- * `useSavePosition` says.
+ * The reader (SPEC.md feature 7): tap the frame to play or pause. One row of
+ * buttons above it changes the speed (held, they keep changing it) and moves
+ * by a sentence; the keyboard does the same. When paused, the chapter's text
+ * shows below the frame. At the bottom, the progress bar over the reading
+ * flow, and time left when paused. After the flow's last word, the Finished
+ * card. Chapters, beside Back, opens the chapter list. Reading pauses when the
+ * page is hidden, and the screen stays on while words play. The position and
+ * the reading session are saved as `useSavePosition` says.
  */
 export default function Reader({
   sections,
@@ -208,11 +207,7 @@ export default function Reader({
           onClose={() => setListOpen(false)}
         />
       )}
-      {/* Hidden while playing, with its space kept (#69). */}
-      <div
-        className="controls"
-        style={{ visibility: playing ? "hidden" : "visible" }}
-      >
+      <div className="controls">
         <div className="control-row">
           <RepeatButton label="Slower" onStep={slower}>
             −
@@ -236,6 +231,19 @@ export default function Reader({
           </button>
         </div>
       </div>
+      {word && <WordFrame word={word} playing={playing} onToggle={toggle} />}
+      {!playing && word && (
+        <PausedText
+          paragraphs={shown.paragraphs}
+          index={index}
+          paragraph={shown.places.findIndex(
+            (place) =>
+              place.section === word.section &&
+              place.paragraph === word.paragraph,
+          )}
+          onTap={moveTo}
+        />
+      )}
       <div className="progress-row">
         <ProgressBar
           index={Math.min(
@@ -258,19 +266,6 @@ export default function Reader({
           in book
         </p>
       </div>
-      {word && <WordFrame word={word} playing={playing} onToggle={toggle} />}
-      {!playing && word && (
-        <PausedText
-          paragraphs={shown.paragraphs}
-          index={index}
-          paragraph={shown.places.findIndex(
-            (place) =>
-              place.section === word.section &&
-              place.paragraph === word.paragraph,
-          )}
-          onTap={moveTo}
-        />
-      )}
     </main>
   );
 }
