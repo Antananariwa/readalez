@@ -434,6 +434,44 @@ test.describe("layout", () => {
     });
   });
 
+  test("the buttons stay put as the speed reaches 1000 wpm", async ({
+    page,
+  }) => {
+    await openReader(page, long);
+    const faster = page.getByRole("button", { name: "Faster" });
+    const before = await faster.boundingBox();
+    for (let wpm = 310; wpm <= 1000; wpm += 10)
+      await page.keyboard.press("ArrowUp");
+    await expect(page.locator(".controls")).toContainText("1000 wpm");
+    expect(await faster.boundingBox()).toEqual(before);
+  });
+
+  test.describe("on a 360 px wide phone", () => {
+    test.use({ viewport: { width: 360, height: 740 } });
+
+    test("the buttons fit in one row", async ({ page }) => {
+      await openReader(page, long);
+      const top = async (name: string) =>
+        (await page.getByRole("button", { name }).boundingBox())!.y;
+      expect(await top("Next sentence")).toBe(await top("Slower"));
+    });
+  });
+
+  // Wider than high, as in landscape, but too narrow for one row of
+  // everything: a phone's split screen.
+  test.describe("in a short and narrow window", () => {
+    test.use({ viewport: { width: 412, height: 380 } });
+
+    test("the buttons stay below the row with Back and Chapters", async ({
+      page,
+    }) => {
+      await openReader(page, long);
+      const nav = (await page.locator(".reader-nav").boundingBox())!;
+      const controls = (await page.locator(".controls").boundingBox())!;
+      expect(controls.y).toBeGreaterThanOrEqual(nav.y + nav.height);
+    });
+  });
+
   for (const viewport of [
     { width: 667, height: 375 },
     { width: 852, height: 393 },
