@@ -49,7 +49,7 @@
 - **Finished card.** After the last word, it shows the book's word count, your total reading time and your average speed.
 - **Library.** Your books with their author, progress, time left and when you last opened them, most recent first. Chips show only these Public books or only your own. Rename or delete a book of your own. Your place is saved as you read, so a book opens where you left off. Adding a book that's already there says so instead of making a copy.
 - **On your device.** Books are read and kept in your browser's storage on this device, never uploaded. There are no accounts.
-- **Settings.** The default speed every book opens at, the highlight colour or none, a light or dark theme or your system's, and the text size, with a sample word that shows each change. Pause tuning sets how long the words before each kind of pause show, and long words. Delete all data clears your own books, progress, settings and reading sessions from this device.
+- **Settings.** The default speed every book opens at, the highlight colour or none, a light or dark theme or your system's, and the text size, with a sample word that shows each change. Pause tuning sets the extra time for long words, words before a pause, and the first word after play. Delete all data clears your own books, progress, settings and reading sessions from this device.
 
 ## Status
 
