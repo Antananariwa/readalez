@@ -267,7 +267,7 @@ Rationale: The convention's rows, as in speedread's [`find_ORP`](https://github.
 
 The focus letter lands on the focus point, 44% of the way across the word frame. A thin line above and below the frame, each with a short tick at the focus point.
 
-Rationale: The eyes never move. Left of centre: most of a word sits right of its focus letter. 44% because at 40%, words still sat a little too far left on the iPhone (#102). Further right leaves less room for long words: at 44%, "comprehension" still fits a 375-px-wide screen at the default text size in the dev container's wide system font, with 0.6 px to spare ([Open questions](#open-questions)).
+Rationale: The eyes never move. Left of centre: most of a word sits right of its focus letter. 44% because at 40%, words still sat a little too far left on the iPhone (#102). Further right leaves less room for long words: at 44%, "comprehension" fits a 375-px-wide screen up to a text size of 36.6 px in the dev container's wide system font, just over the default 36 px ([Open questions](#open-questions)).
 
 #### Highlight
 
