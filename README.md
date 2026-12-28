@@ -5,7 +5,7 @@
 <h1 align="center">Readalez</h1>
 
 <p align="center">
-  A free, open-source speed-reading web app for practicing on real, meaningful texts.<br>
+  A free, open-source speed-reading web app for practising on real, meaningful texts.<br>
   It shows a book one word at a time, with the focus letter highlighted and always on the same spot.
 </p>
 
@@ -19,7 +19,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/library-dark.png">
-    <img src="docs/images/library-light.png" width="200" alt="The library: the three filters with all books shown, an imported book at 50%, then built-in books with their one-line summaries, each book with its author, progress and time left, and when it was opened or that it is not opened yet">
+    <img src="docs/images/library-light.png" width="200" alt="The library: the settings icon beside the app name, the three filters with all books shown, an imported book at 50%, then built-in books with their one-line summaries, each book with its author, progress and time left, and when it was opened or that it is not opened yet">
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/reader-dark.png">
@@ -46,9 +46,10 @@
 - **Timing that follows the text.** Long words, commas, sentence ends and paragraph ends each show for longer, at the speed you set ([details](SPEC.md#6-timing)).
 - **Controls.** Tap the word to play or pause. Buttons change the speed and move back or forward a sentence; on a keyboard, Space, ← → and ↑ ↓ do the same. Drag the progress bar, or jump to a chapter from the chapter list.
 - **Paused view.** When you pause, the chapter's text shows below the word with the current word marked, with time left for the chapter and the book. Tap any word to start from there.
+- **Finished card.** After the last word, it shows the book's word count, your total reading time and your average speed.
 - **Library.** Your books with their author, progress, time left and when you last opened them, most recent first. Chips show only these Public books or only your own. Rename or delete a book of your own. Your place is saved as you read, so a book opens where you left off. Adding a book that's already there says so instead of making a copy.
 - **On your device.** Books are read and kept in your browser's storage on this device, never uploaded. There are no accounts.
-- **Settings.** The default speed every book opens at, the highlight colour or none, a light or dark theme or your system's, and the text size, with a sample word that shows each change. Delete all data clears your books, progress and settings from this device.
+- **Settings.** The default speed every book opens at, the highlight colour or none, a light or dark theme or your system's, and the text size, with a sample word that shows each change. Pause tuning sets how long the words before each kind of pause show, and long words. Delete all data clears your own books, progress, settings and reading sessions from this device.
 
 ## Status
 
