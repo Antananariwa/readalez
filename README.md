@@ -12,7 +12,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/playing-dark.gif">
-    <img src="docs/images/playing-light.gif" width="375" alt="Words from Alice's Adventures in Wonderland playing one at a time at 300 words per minute, each with its focus letter in red on the same spot, above the speed and sentence buttons">
+    <img src="docs/images/playing-light.gif" width="375" alt="Words from Alice's Adventures in Wonderland playing one at a time at 300 words per minute, each with its focus letter in red on the same spot, below the speed and sentence buttons">
   </picture>
 </p>
 
@@ -23,11 +23,11 @@
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/reader-dark.png">
-    <img src="docs/images/reader-light.png" width="200" alt="The reader while playing: one word in its frame, the speed and sentence buttons, and the progress bar">
+    <img src="docs/images/reader-light.png" width="200" alt="The reader while playing: the speed and sentence buttons, one word in its frame below them, and the progress bar at the bottom">
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/paused-dark.png">
-    <img src="docs/images/paused-light.png" width="200" alt="The reader paused: the word in its frame, time left for the chapter and the book, and the chapter's text below with the current word marked">
+    <img src="docs/images/paused-light.png" width="200" alt="The reader paused: the word in its frame, the chapter's text below with the current word marked, and time left for the chapter and the book at the bottom">
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/chapters-dark.png">

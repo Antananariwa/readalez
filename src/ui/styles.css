@@ -550,7 +550,7 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem 0.25rem;
-  margin-top: 0.5rem;
+  margin-top: clamp(0.5rem, 3vh, 2rem);
 }
 
 .control-row {

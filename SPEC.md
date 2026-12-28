@@ -363,16 +363,22 @@ For the chapter and the book, at the current speed, from the same rules as the w
 
 The screen where a book plays, one word at a time, in the word frame.
 
+#### Layout
+
+From top to bottom: the way back to the library and to the chapter list, the controls, the word frame with space above and below it, the chapter's text while paused, the progress bar and time left. On a phone in landscape, the controls move up into the top row. Nothing moves on play or pause.
+
+Rationale: The space keeps other content from crowding the word. Controls under the chapter's text are easy to miss at the bottom of the screen, though other readers put them there ([rsvp-speed-reader](https://github.com/valentinbayard/rsvp-speed-reader/blob/3e27123cebbcdee7b3988ddbe05ea52858f44a2c/web/reader/reader.css), [Speeedy](https://github.com/sami-29/speeedy/blob/028caa2d41eebb8c54309e4eebfb06f253ccc9f9/src/components/rsvp-reader.ts)). In landscape, the move leaves more height for the text.
+
 #### Controls
 
 - Tapping the word frame plays or pauses.
-- Below the frame, row 1: slower and faster, by 10 wpm, either side of the current speed. Row 2: previous sentence and next sentence.
+- One row of buttons, also while playing: slower and faster, by 10 wpm, either side of the current speed; previous sentence and next sentence. A screen too narrow for one row shows two.
 - Holding slower or faster keeps changing the speed until you let go.
 - Previous sentence: to the start of the sentence on screen; already at its start, to the start of the sentence before.
 - Next sentence: to the start of the next sentence.
 - Desktop: Space plays or pauses; ← and → move to the previous and next sentence; ↑ and ↓ change the speed.
 
-Rationale: One big tap target suits a phone. A second row costs screen space but keeps the controls apart for a first-time reader. Holding saves many taps, as on iPhone, where [`UIStepper`'s `autorepeat`](https://developer.apple.com/documentation/uikit/uistepper/autorepeat) is on by default. Previous sentence goes to the sentence start because play resumes at the word on screen, not the sentence start ([Resume where you left off](#resume-where-you-left-off)).
+Rationale: One big tap target suits a phone. One row leaves more of the screen to the text than two. Holding saves many taps, as on iPhone, where [`UIStepper`'s `autorepeat`](https://developer.apple.com/documentation/uikit/uistepper/autorepeat) is on by default. Previous sentence goes to the sentence start because play resumes at the word on screen, not the sentence start ([Resume where you left off](#resume-where-you-left-off)).
 
 #### Resume where you left off
 
