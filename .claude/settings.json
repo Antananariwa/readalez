@@ -22,6 +22,16 @@
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/pr-review.sh\""
           }
         ]
+      },
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -d \"$CLAUDE_PROJECT_DIR/.leeroy/locked\" ] || exit 0; node \"$CLAUDE_PROJECT_DIR/.claude/hooks/leeroy.ts\" guard",
+            "onFailure": "block"
+          }
+        ]
       }
     ],
     "Stop": [
@@ -33,6 +43,33 @@
           }
         ]
       }
+    ],
+    "UserPromptExpansion": [
+      {
+        "matcher": "leeroy",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/leeroy.ts\" start",
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -d \"$CLAUDE_PROJECT_DIR/.leeroy/locked\" ] || exit 0; node \"$CLAUDE_PROJECT_DIR/.claude/hooks/leeroy.ts\" prompt"
+          }
+        ]
+      }
     ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "[ -d \"$CLAUDE_PROJECT_DIR/.leeroy/locked\" ] || exit 0; node \"$CLAUDE_PROJECT_DIR/.claude/hooks/leeroy.ts\" status",
+    "refreshInterval": 5
   }
 }

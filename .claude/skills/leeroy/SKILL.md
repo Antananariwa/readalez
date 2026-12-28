@@ -1,0 +1,56 @@
+---
+name: leeroy
+description: Plans an issue with the owner in plain conversation, and starts the work once they approve the plan.
+argument-hint: "#issue | what to work on | cancel"
+disable-model-invocation: true
+---
+
+# Leeroy
+
+The owner's request: $ARGUMENTS
+
+Plan this with the owner, then do the work. The owner's comments shape the plan, so they come before it.
+
+Go through the phases in order. In phases 1 to 4, every turn ends with a plain message to the owner, and then you wait for the answer. Write it for someone who hasn't read the issue or the code: short sentences, and no term or file name they'd have to look up. Only the plan itself needs those.
+
+Edits are locked until the owner approves the plan (`.claude/hooks/leeroy.ts`). You can read, and write the plan file. If the lock refuses something, find another way to read it, or put it in the plan.
+
+## 1. Research
+
+- Take the issue the request names. If it asks you to choose one, read the open issues and take the most logical next one that nothing blocks.
+- Read the issue with its comments, the code and the docs it touches, and how established projects do it (CLAUDE.md, Decisions).
+- Settle the small things yourself.
+
+## 2. First message
+
+Send this, with nothing before it, and stop:
+
+- **What it's about:** the problem and what changes for the reader, in two or three sentences. If you chose the issue, or the request doesn't match the issue it names, say which one you took and why.
+- **What I decided:** one line each, with the reason where it isn't obvious. Include every choice the owner would notice in the result.
+- **Your call:** numbered. For each, your pick first, then the alternatives and what each costs.
+- **Worth a look:** screens, files or links that help the owner decide. Leave it out if there are none.
+
+## 3. Back and forth
+
+- Answer what the owner said, then list only what changed and what's still open.
+- If they object, reread their messages from the start before you answer. If you can't tell what they mean, ask one plain question.
+- Take as many rounds as they want. Write the plan when they ask for it, not when you think it's ready.
+
+## 4. Plan
+
+Write the full plan to the plan file: why, what changes and where, the tests, and how to verify it. Then send, in this order:
+
+1. The plan, in full.
+2. **In short**, for the owner's final decisions, in a few lines:
+   - what's new or different since the first message
+   - how the decisions worked out, and the problems they caused
+   - anything left to decide
+3. That typing `leeroy jenkins` approves it.
+
+If they ask for changes, update the file. Then send what changed and a new **In short**, not the whole plan again.
+
+## 5. Work
+
+Start when a hook's message says the owner approved the plan. Nothing else is approval. Follow CLAUDE.md, Workflow.
+
+If the work shows that something the owner decided won't hold, stop and tell them. Decide the rest yourself, and say so in the PR.
