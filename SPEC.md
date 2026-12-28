@@ -265,9 +265,9 @@ Rationale: The convention's rows, as in speedread's [`find_ORP`](https://github.
 
 #### Fixed spot
 
-The focus letter lands on the focus point, 40% of the way across the word frame. A thin line above and below the frame, each with a short tick at the focus point.
+The focus letter lands on the focus point, 44% of the way across the word frame. A thin line above and below the frame, each with a short tick at the focus point.
 
-Rationale: The eyes never move. Left of centre: most of a word sits right of its focus letter. 40% because at a third, 5- and 6-letter words sat wholly in the left half of the screen (#36).
+Rationale: The eyes never move. Left of centre: most of a word sits right of its focus letter. 44% because at 40%, words still sat a little too far left on the iPhone (#102). Further right leaves less room for long words: at 44%, "comprehension" still fits a 375-px-wide screen at the default text size in the dev container's wide system font, with 0.6 px to spare ([Open questions](#open-questions)).
 
 #### Highlight
 
@@ -662,7 +662,7 @@ A feature's checks live in its tests, which cite it by number, and in its issue 
 - **Final timing values:** set after tuning on a device ([feature 11](#11-pause-tuning)); [feature 6](#6-timing) holds starting values.
 - **Speed and size targets:** which ones v1 sets, and at what values (#73).
 - **App icon and visual style:** not decided.
-- **Narrowest screen for the largest text size:** [feature 5](#5-single-word-display) uses 375 px, with no recorded reason. In the dev container's Chromium and WebKit, "comprehension" fits a 375-px viewport up to 39.2 px in the system font there, DejaVu Sans, so it shrinks slightly at 40 px. It fits up to 44.1 px in Liberation Sans and 45.4 px in FreeSans. At 360 px, where the `android-small` Playwright project runs, it fits up to 37.5 px in DejaVu Sans (#18). The iPhone's and Android's own fonts: not checked (#74).
+- **Narrowest screen for the largest text size:** [feature 5](#5-single-word-display) uses 375 px, with no recorded reason. In the dev container's Chromium and WebKit, "comprehension" fits a 375-px viewport up to 36.6 px in the system font there, DejaVu Sans, so it shrinks at 40 px. It fits up to 41.1 px in Liberation Sans and 42.3 px in FreeSans. At 360 px, where the `android-small` Playwright project runs, it fits up to 35.1 px in DejaVu Sans (#102). The iPhone's and Android's own fonts: not checked (#74).
 
 ## Glossary
 

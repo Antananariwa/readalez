@@ -80,6 +80,9 @@ export interface Measures {
   frame: { left: number; right: number };
 }
 
+/** The focus point, as a share of the frame's width (SPEC.md feature 5). */
+export const FOCUS_POINT = 0.44;
+
 /** Centres of the focus letter and the ticks, and the word's extent. */
 export function measure(page: Page): Promise<Measures> {
   return page.evaluate(() => {

@@ -28,7 +28,7 @@
   --word-size: 2.25rem;
   /* Where the focus letter sits: left of centre, as in Spritz-style readers,
      since most of a word lies right of its focus letter (SPEC.md feature 5). */
-  --focus-point: 40%;
+  --focus-point: 44%;
   /* The space above and below the reader's word frame. */
   --frame-gap: clamp(0.5rem, 5vh, 3rem);
   font-family:
