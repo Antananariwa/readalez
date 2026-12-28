@@ -9,6 +9,7 @@ import { splitText, wordText } from "../src/core/text.ts";
 import { formatDuration } from "../src/core/timeLeft.ts";
 import { DEFAULT_WPM } from "../src/core/timingValues.ts";
 import {
+  FOCUS_POINT,
   contrast,
   measure,
   openReader,
@@ -318,7 +319,7 @@ for (const theme of ["Light", "Dark"] as const) {
       }
       // Words shown whole at the chosen size; a word too wide shrinks.
       expect(Math.max(...sizes)).toBe(parseInt(size));
-      const point = frame.left + 0.4 * (frame.right - frame.left);
+      const point = frame.left + FOCUS_POINT * (frame.right - frame.left);
       for (const centre of centres) {
         expect(Math.abs(centre - point)).toBeLessThanOrEqual(1);
       }
@@ -337,7 +338,7 @@ test("with the highlight off, the focus letter has the text colour and stays in 
   const colours = await wordColours(page);
   expect(colours.focus).toBe(colours.text);
   const { focus, frame } = await measure(page);
-  const point = frame.left + 0.4 * (frame.right - frame.left);
+  const point = frame.left + FOCUS_POINT * (frame.right - frame.left);
   expect(Math.abs(focus - point)).toBeLessThanOrEqual(1);
 });
 

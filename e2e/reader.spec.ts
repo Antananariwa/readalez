@@ -1,5 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
-import { measure, openReader, setVisibility, stopwatch } from "./helpers.ts";
+import {
+  FOCUS_POINT,
+  measure,
+  openReader,
+  setVisibility,
+  stopwatch,
+} from "./helpers.ts";
 import { timeWords, wordDuration } from "../src/core/durations.ts";
 import { storyOfTheDoor } from "../src/core/fixtures/storyOfTheDoor.ts";
 import { parsePaste } from "../src/core/paste.ts";
@@ -95,8 +101,8 @@ for (const colorScheme of ["light", "dark"] as const) {
         start += duration;
       }
 
-      // Every centre sits on the focus point, 40% of the way across.
-      const point = frame.left + 0.4 * (frame.right - frame.left);
+      // Every centre sits on the focus point.
+      const point = frame.left + FOCUS_POINT * (frame.right - frame.left);
       for (const centre of centres) {
         expect(Math.abs(centre - point)).toBeLessThanOrEqual(1);
       }

@@ -1,5 +1,5 @@
 // The word frame (SPEC.md feature 5): the focus letter's centre sits on a
-// fixed point, 40% of the way across, with lines above and below and a
+// fixed point, 44% of the way across, with lines above and below and a
 // tick on each at that point. Placement is pure CSS (styles.css): the focus
 // letter is centred on the point, and the text before and after it hangs off
 // its sides. A word too wide for the frame shrinks while it shows.
