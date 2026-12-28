@@ -399,3 +399,97 @@ test.describe("controls", () => {
     await expect(word(page)).toHaveText("five");
   });
 });
+
+// The reader's layout (issue #69).
+test.describe("layout", () => {
+  const long = Array(30).fill(threeParagraphs).join("\n\n");
+
+  test.describe("on a small phone in portrait", () => {
+    test.use({ viewport: { width: 375, height: 667 } });
+
+    test("the paused text gets at least 45% of the screen", async ({
+      page,
+    }) => {
+      await openReader(page, long);
+      const box = (await page.getByTestId("paused-text").boundingBox())!;
+      expect(box.height).toBeGreaterThanOrEqual(0.45 * 667);
+    });
+
+    test("nothing moves on play and pause", async ({ page }) => {
+      await openReader(page, long);
+      const places = async () => [
+        await page
+          .getByRole("button", { name: /^(Play|Pause)$/ })
+          .boundingBox(),
+        await page.getByLabel("Progress").boundingBox(),
+        await page.locator(".controls").boundingBox(),
+      ];
+      const before = await places();
+      await page.getByRole("button", { name: "Play" }).click();
+      await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+      expect(await places()).toEqual(before);
+      await page.getByRole("button", { name: "Pause" }).click();
+      await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
+      expect(await places()).toEqual(before);
+    });
+  });
+
+  test("the buttons stay put as the speed reaches 1000 wpm", async ({
+    page,
+  }) => {
+    await openReader(page, long);
+    const faster = page.getByRole("button", { name: "Faster" });
+    const before = await faster.boundingBox();
+    for (let wpm = 310; wpm <= 1000; wpm += 10)
+      await page.keyboard.press("ArrowUp");
+    await expect(page.locator(".controls")).toContainText("1000 wpm");
+    expect(await faster.boundingBox()).toEqual(before);
+  });
+
+  test.describe("on a 360 px wide phone", () => {
+    test.use({ viewport: { width: 360, height: 740 } });
+
+    test("the buttons fit in one row", async ({ page }) => {
+      await openReader(page, long);
+      const top = async (name: string) =>
+        (await page.getByRole("button", { name }).boundingBox())!.y;
+      expect(await top("Next sentence")).toBe(await top("Slower"));
+    });
+  });
+
+  // Wider than high, as in landscape, but too narrow for one row of
+  // everything: a phone's split screen.
+  test.describe("in a short and narrow window", () => {
+    test.use({ viewport: { width: 412, height: 380 } });
+
+    test("the buttons stay below the row with Back and Chapters", async ({
+      page,
+    }) => {
+      await openReader(page, long);
+      const nav = (await page.locator(".reader-nav").boundingBox())!;
+      const controls = (await page.locator(".controls").boundingBox())!;
+      expect(controls.y).toBeGreaterThanOrEqual(nav.y + nav.height);
+    });
+  });
+
+  for (const viewport of [
+    { width: 667, height: 375 },
+    { width: 852, height: 393 },
+  ]) {
+    test.describe(`in landscape at ${viewport.width} × ${viewport.height}`, () => {
+      test.use({ viewport });
+
+      test("the paused reader fits the screen, so the page doesn't scroll", async ({
+        page,
+      }) => {
+        await openReader(page, long);
+        await expect(page.getByTestId("paused-text")).toBeVisible();
+        const { content, screen } = await page.evaluate(() => ({
+          content: document.documentElement.scrollHeight,
+          screen: window.innerHeight,
+        }));
+        expect(content).toBeLessThanOrEqual(screen);
+      });
+    });
+  }
+});

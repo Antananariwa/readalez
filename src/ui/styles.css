@@ -29,6 +29,8 @@
   /* Where the focus letter sits: left of centre, as in Spritz-style readers,
      since most of a word lies right of its focus letter (SPEC.md feature 5). */
   --focus-point: 40%;
+  /* The space above and below the reader's word frame. */
+  --frame-gap: clamp(0.5rem, 5vh, 3rem);
   font-family:
     system-ui,
     -apple-system,
@@ -417,7 +419,7 @@ button {
 }
 
 /* One screen high, so the paused text scrolls inside its pane. When the
-   screen is too short (a phone in landscape), the page scrolls instead. */
+   screen is too short for that, the page scrolls instead. */
 .reader {
   display: flex;
   flex-direction: column;
@@ -458,7 +460,8 @@ button {
 .frame {
   display: block;
   width: 100%;
-  margin-top: 25vh;
+  /* Space around the word, so nothing crowds it (#69). */
+  margin: var(--frame-gap) 0;
   padding: 0;
   color: inherit;
   background: none;
@@ -539,19 +542,21 @@ button {
   left: 100%;
 }
 
-/* Under the frame: a row for the speed, and one for moving by a sentence. */
+/* Above the frame: the speed at the left, moving by a sentence at the right.
+   On a screen too narrow for both, they take a row each. */
 .controls {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1rem;
-  margin-top: 2rem;
+  justify-content: space-between;
+  gap: 0.5rem 0.125rem;
+  margin-top: clamp(0.5rem, 3vh, 2rem);
 }
 
 .control-row {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.125rem;
 }
 
 .controls button {
@@ -582,9 +587,23 @@ button {
   color: var(--muted);
 }
 
-/* The progress bar and time left, under the controls. */
+/* Smaller in the reader, so one row fits a phone. */
+.controls .control-label {
+  min-width: 0;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+/* Room for "1000 wpm", so the buttons stay put as the speed changes. */
+.controls .control-label[role="status"] {
+  min-width: 4.65rem;
+}
+
+/* The progress bar and time left. The auto margin keeps them at the bottom
+   while words play, with no paused text to fill the screen. */
 .progress-row {
-  margin-top: 1.5rem;
+  margin-top: auto;
+  padding-top: 0.5rem;
 }
 
 .progress {
@@ -600,21 +619,22 @@ button {
 }
 
 .time-left {
-  margin: 0.5rem 0 0;
+  margin: 0.25rem 0 0;
   text-align: center;
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
 
-/* The paused view: the chapter's text, filling the rest of the screen. */
+/* The paused view: the chapter's text, filling the rest of the screen, and at
+   least three lines high. Scrolled text fades out at the top, within the
+   space above the first paragraph. */
 .paused-text {
   flex: 1 1 0;
-  min-height: 10rem;
-  margin-top: 1rem;
+  min-height: 4.5rem;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-top: 1px solid var(--line);
+  mask-image: linear-gradient(transparent, black 0.75rem);
   line-height: 1.5;
 }
 
@@ -634,6 +654,33 @@ button {
 .paused-text mark {
   color: var(--background);
   background: var(--highlight);
+}
+
+/* A phone in landscape: the buttons move up between Back and Chapters,
+   which leaves their height to the paused text. A narrower window has no room
+   for them there. */
+@media (orientation: landscape) and (max-height: 30rem) and (min-width: 35rem) {
+  :root {
+    --frame-gap: 0.5rem;
+  }
+
+  .reader {
+    position: relative;
+  }
+
+  .reader-nav {
+    min-height: 44px;
+  }
+
+  .controls {
+    position: absolute;
+    top: 1rem;
+    left: 50%;
+    flex-wrap: nowrap;
+    gap: 2rem;
+    margin: 0;
+    transform: translateX(-50%);
+  }
 }
 
 /* The Finished card. */
@@ -674,7 +721,7 @@ button {
 }
 
 .sample .frame {
-  margin-top: 0.5rem;
+  margin: 0.5rem 0 0;
 }
 
 .sample-hint {
