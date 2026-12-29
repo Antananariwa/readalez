@@ -1,13 +1,15 @@
 ---
 name: leeroy
-description: Plans an issue with the owner in plain conversation, and starts the work once they approve the plan.
-argument-hint: "#issue | what to work on | jenkins | cancel"
+description: Starts a planning mode. Plans any work with the owner in plain conversation, and does it once they approve the plan.
+argument-hint: "what to plan | jenkins | cancel"
 disable-model-invocation: true
 ---
 
 # Leeroy
 
 The owner's request: $ARGUMENTS
+
+It can be any work: an issue, something that has no issue, or writing a new issue. If it's empty, ask what they want to plan, and stop.
 
 If the request is only `jenkins`, the owner approved the plan you wrote in this conversation. Go to phase 5. If it's only `cancel`, planning is over without an approved plan, and none of the phases apply any more. Say so in one line, and wait for the owner. If you're already planning, take the request as the owner's next message.
 
@@ -25,15 +27,15 @@ Until the owner approves the plan, you can edit only the plan file. A hook block
 
 ## 1. Research
 
-- Take the issue the request names. If it asks you to choose one, read the open issues and take the most logical next one that nothing blocks.
-- Read the issue with its comments, the code and the docs it touches, and how established projects do it (CLAUDE.md, Decisions).
+- If the request asks you to choose an issue, read the open issues and take the most logical next one that nothing blocks.
+- Read the issue with its comments, if there is one, the code and the docs the work touches, and how established projects do it (CLAUDE.md, Decisions).
 - Settle the small things yourself.
 
 ## 2. First message
 
 Send this, with nothing before it, and stop:
 
-- **What it's about:** the problem and what changes for the reader, in two or three sentences. If you chose the issue, or the request doesn't match the issue it names, say which one you took and why.
+- **What it's about:** the problem and what will change, in two or three sentences. If you chose the issue, or the request doesn't match the issue it names, say which one you took and why.
 - **What I decided:** one line each, with the reason where it isn't obvious. Include every choice the owner would notice in the result.
 - **Your call:** numbered. For each, your pick first, then the alternatives and what each costs.
 - **Worth a look:** screens, files or links that help the owner decide. Leave it out if there are none.
