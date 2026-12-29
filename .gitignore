@@ -29,3 +29,6 @@ playwright-report/
 
 # Claude Code worktrees (https://code.claude.com/docs/en/worktrees)
 .claude/worktrees/
+
+# Plans and edit locks of the /leeroy skill
+.leeroy/
