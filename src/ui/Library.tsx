@@ -32,6 +32,8 @@ interface Props {
   onSource: (source: LibraryFilter) => void;
   /** How far saving the built-in books for offline use has got. */
   offline: OfflineBooks;
+  /** Hides that progress, once "ready" has shown for a while. */
+  onHideOffline: () => void;
   /** The default speed, for time left (SPEC.md feature 6). */
   wpm: number;
   onAdd: () => void;
@@ -40,6 +42,9 @@ interface Props {
   onRename: (book: BookInfo, title: string) => void;
   onDelete: (book: BookInfo) => void;
 }
+
+/** How long "Ready to use offline." shows (SPEC.md feature 12). */
+const READY_MS = 5000;
 
 const date = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
 
@@ -59,11 +64,12 @@ const SOURCES: [LibraryFilter, string][] = [
 /**
  * The library (SPEC.md features 3 and 4), the home screen: every text with
  * its title, author, progress, time left and when it was last opened, most
- * recently opened first. A book just imported is marked New. Three chips, one
- * always on, show every book, only the built-in ones (Public) or only
- * your own. Each of your own texts has an options button that opens a
- * dialog to rename or delete it; built-in books have none. The icon beside
- * the app name opens Settings.
+ * recently opened first. A built-in book's summary comes after these. A book
+ * just imported is marked New. Three chips, one always on, show every book,
+ * only the built-in ones (Public) or only your own. Each of your own texts
+ * has an options button that opens a dialog to rename or delete it; built-in
+ * books have none. Beside the app name are Add text and the icon that opens
+ * Settings.
  */
 export default function Library({
   books,
@@ -74,6 +80,7 @@ export default function Library({
   source,
   onSource,
   offline,
+  onHideOffline,
   wpm,
   onAdd,
   onSettings,
@@ -93,9 +100,12 @@ export default function Library({
 
   return (
     <main className="library">
-      <OfflineBanner offline={offline} />
+      <OfflineBanner offline={offline} onHide={onHideOffline} />
       <div className="library-head">
         <h1>{APP_NAME}</h1>
+        <button type="button" className="add" disabled={busy} onClick={onAdd}>
+          Add text
+        </button>
         <button
           type="button"
           className="icon-button"
@@ -106,9 +116,6 @@ export default function Library({
           <Gear />
         </button>
       </div>
-      <button type="button" className="add" disabled={busy} onClick={onAdd}>
-        Add text
-      </button>
       <div className="sources" role="group" aria-label="Show">
         {SOURCES.map(([value, label]) => (
           <button
@@ -141,17 +148,31 @@ export default function Library({
               >
                 <span className="book-title">{book.title}</span>
                 <span className="book-author">{book.author}</span>
+                {book.openedAt === undefined ? (
+                  <span className="book-opened">
+                    Not opened yet
+                    {book.reading && (
+                      <>
+                        {" · "}
+                        <TimeLeft reading={book.reading} wpm={wpm} />
+                      </>
+                    )}
+                  </span>
+                ) : (
+                  <>
+                    {book.reading && (
+                      <Progress reading={book.reading} wpm={wpm} />
+                    )}
+                    <span className="book-opened">
+                      Opened {date.format(book.openedAt)}
+                    </span>
+                  </>
+                )}
                 {book.builtIn !== undefined && (
                   <span className="book-summary">
                     {summaries.get(book.builtIn)}
                   </span>
                 )}
-                {book.reading && <Progress reading={book.reading} wpm={wpm} />}
-                <span className="book-opened">
-                  {book.openedAt === undefined
-                    ? "Not opened yet"
-                    : `Opened ${date.format(book.openedAt)}`}
-                </span>
                 {opening?.id === book.id && (
                   // A span, since a label can't sit inside a button.
                   <span className="book-opening">
@@ -200,14 +221,28 @@ export default function Library({
 
 /**
  * A band at the top while the built-in books download for offline use, then
- * "Ready to use offline" for the rest of the visit, or that saving failed.
- * Why: SPEC.md feature 12.
+ * "Ready to use offline" for `READY_MS`, or that saving failed. The time
+ * starts again when you come back to the library, so the message isn't missed
+ * while a book is open. Why: SPEC.md feature 12.
  */
-function OfflineBanner({ offline }: { offline: OfflineBooks }) {
+function OfflineBanner({
+  offline,
+  onHide,
+}: {
+  offline: OfflineBooks;
+  onHide: () => void;
+}) {
+  const ready = offline.state === "ready";
+  useEffect(() => {
+    if (!ready) return;
+    const timer = setTimeout(onHide, READY_MS);
+    return () => clearTimeout(timer);
+  }, [ready, onHide]);
+
   if (offline.state === "hidden") return null;
   return (
     <div className="offline-banner" role="status">
-      {offline.state === "ready" ? (
+      {ready ? (
         "Ready to use offline."
       ) : offline.state === "failed" ? (
         "Couldn't save the books for offline use. Reload the page to try again."
@@ -228,7 +263,7 @@ function OfflineBanner({ offline }: { offline: OfflineBooks }) {
   );
 }
 
-/** "Finished", or the progress and the time left at `wpm`. */
+/** "Finished", or a bar, the progress and the time left at `wpm`. */
 function Progress({ reading, wpm }: { reading: Reading; wpm: number }) {
   if (reading.finished) {
     return (
@@ -237,17 +272,29 @@ function Progress({ reading, wpm }: { reading: Reading; wpm: number }) {
       </span>
     );
   }
+  const percent = `${progressPercent(reading.progress)}%`;
   return (
-    <span className="book-progress">
-      <span data-testid="book-progress">
-        {progressPercent(reading.progress)}%
-      </span>{" "}
-      ·{" "}
+    <>
+      {/* Hidden from screen readers: the line below says the same. */}
+      <span className="book-bar" data-testid="book-bar" aria-hidden="true">
+        <span style={{ width: percent }} />
+      </span>
+      <span className="book-progress">
+        <span data-testid="book-progress">{percent}</span> ·{" "}
+        <TimeLeft reading={reading} wpm={wpm} />
+      </span>
+    </>
+  );
+}
+
+function TimeLeft({ reading, wpm }: { reading: Reading; wpm: number }) {
+  return (
+    <>
       <span data-testid="book-left">
         {formatDuration(bookTimeLeft(reading.left, wpm))}
       </span>{" "}
       left
-    </span>
+    </>
   );
 }
 

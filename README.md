@@ -19,7 +19,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/library-dark.png">
-    <img src="docs/images/library-light.png" width="200" alt="The library: the settings icon beside the app name, the three filters with all books shown, an imported book at 50%, then built-in books with their one-line summaries, each book with its author, progress and time left, and when it was opened or that it is not opened yet">
+    <img src="docs/images/library-light.png" width="200" alt="The library: Add text and the settings icon beside the app name, the three filters with all books shown, an imported book with its progress bar at 50%, its time left and when it was opened, then built-in books not opened yet, each with its author, time left and one-line summary">
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/reader-dark.png">

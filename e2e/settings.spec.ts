@@ -186,7 +186,7 @@ test("the theme follows the system until it's set to light or dark", async ({
   expect(await background(page)).toBe(DARK);
 });
 
-test("Delete all data leaves only the built-in books, at 0%, and the default settings", async ({
+test("Delete all data leaves only the built-in books, not opened, and the default settings", async ({
   page,
 }) => {
   await page.emulateMedia({ colorScheme: "light" });
@@ -231,12 +231,10 @@ test("Delete all data leaves only the built-in books, at 0%, and the default set
     if (reload) await page.reload();
     await expect(rows(page)).toHaveCount(BUILT_IN_BOOKS.length);
     await expect(ownRows(page)).toHaveCount(0);
-    for (const progress of await rows(page)
-      .getByTestId("book-progress")
-      .all()) {
-      await expect(progress).toHaveText("0%");
-    }
-    await expect(row(page, jekyll.title)).toContainText("Not opened yet");
+    await expect(rows(page).getByTestId("book-progress")).toHaveCount(0);
+    await expect(rows(page).filter({ hasText: "Not opened yet" })).toHaveCount(
+      BUILT_IN_BOOKS.length,
+    );
     expect(await background(page)).toBe(WHITE);
     await openSettings(page);
     await expect(page.getByTestId("default-speed")).toHaveText("300 wpm");

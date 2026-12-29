@@ -200,7 +200,7 @@ Rationale: Proofread, cleanly marked-up EPUB 3. Contributors dedicate their own 
 
 #### First open
 
-Goes through the same import as the reader's own EPUBs, on first open, with a progress bar on its library row. Until then, listed at 0% with its time left.
+Goes through the same import as the reader's own EPUBs, on first open, with a progress bar on its library row. Until then, listed as not opened, with its time left.
 
 Rationale: Importing all of them on the first visit would keep the page busy for a long time ([known issue](docs/known-issues.md#a-long-book-keeps-the-page-busy-while-its-imported-and-opened), [ADR 0011](docs/adr/0011-ship-built-in-books-as-precached-epubs.md)).
 
@@ -208,10 +208,14 @@ Rationale: Importing all of them on the first visit would keep the page busy for
 
 The home screen. Lists every book, built-in or own: most recently opened first, unopened last.
 
-- Each book: title, author, progress, time left ([feature 6](#6-timing)), when last opened. A finished book shows as finished instead of progress and time left.
-- A built-in book: also its one-line summary.
+- Each book: title, author, time left ([feature 6](#6-timing)).
+- An opened book: also its progress, as a bar and a percentage, and when last opened. A finished book shows as finished instead of progress and time left.
+- A book not opened: says so, with no progress.
+- A built-in book: also its one-line summary, whole, after the details and set apart from them.
 - Tapping a book opens it where you left off ([feature 7](#7-reader)), or a finished one on its Finished card.
 - Own books: rename, and delete with a confirmation.
+
+Rationale: The bar tells opened books from the rest at a glance, with no colour code to learn (#101). Foliate's library rows have one too ([`book-row.ui`](https://github.com/johnfactotum/foliate/blob/67b6676d3f936c5edea91d4d903385ef39dd25c0/src/ui/book-row.ui)). The summary is whole because no other screen shows it.
 
 #### Library filters
 
@@ -468,7 +472,7 @@ Rationale: Explanations under every setting made the screen hard to read.
 
 #### Delete all data
 
-After a confirmation, removes own books, progress, settings and reading sessions. The built-in books stay, at 0% and not opened; each is imported again at its next open ([feature 3](#3-built-in-books)).
+After a confirmation, removes own books, progress, settings and reading sessions. The built-in books stay, as not opened; each is imported again at its next open ([feature 3](#3-built-in-books)).
 
 ### 9. Backup file
 
@@ -548,9 +552,9 @@ A full-screen app named Readalez, with its own icon, added through the browser: 
 
 #### Offline
 
-After the first visit, the app and every book work offline. The built-in books download with the app, in the background. A band at the top of the library shows how many are saved and asks you to stay online, then says the app is ready offline for the rest of the visit. On later visits, no band. If saving fails, it says so, with a reload to try again.
+After the first visit, the app and every book work offline. The built-in books download with the app, in the background. A band at the top of the library shows how many are saved and asks you to stay online, then says for 5 seconds that the app is ready offline. The 5 seconds count only while the library is on screen, and start again when you come back to it. On later visits, no band. If saving fails, it says so, with a reload to try again.
 
-Rationale: Offline before the built-in books are saved, a book doesn't open, and only the band shows it.
+Rationale: Offline before the built-in books are saved, a book doesn't open, and only the band shows it. The ready message needs no action, so it goes by itself, but not while you're in a book and can't see it (#101).
 
 #### Updates
 

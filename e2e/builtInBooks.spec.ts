@@ -41,7 +41,7 @@ async function openBook(page: Page, title: string): Promise<void> {
   });
 }
 
-test("a fresh visit lists every built-in book at 0%, with its summary and no options", async ({
+test("a fresh visit lists every built-in book as not opened, with its time left and summary, and no options", async ({
   page,
 }) => {
   await page.goto("/");
@@ -54,11 +54,15 @@ test("a fresh visit lists every built-in book at 0%, with its summary and no opt
   const first = row(page, jekyll.title);
   await expect(first).toContainText(jekyll.author);
   await expect(first).toContainText(jekyll.summary);
-  await expect(first).toContainText("Not opened yet");
-  await expect(first.getByTestId("book-progress")).toHaveText("0%");
-  await expect(first.getByTestId("book-left")).toHaveText(
-    formatDuration(bookTimeLeft(jekyll.reading.left, DEFAULT_WPM)),
+  const left = formatDuration(bookTimeLeft(jekyll.reading.left, DEFAULT_WPM));
+  await expect(first.locator(".book-opened")).toHaveText(
+    `Not opened yet · ${left} left`,
   );
+  // Progress starts with the first open.
+  await expect(first.getByTestId("book-progress")).toHaveCount(0);
+  await expect(first.getByTestId("book-bar")).toHaveCount(0);
+  // The summary comes after the details.
+  await expect(first.locator(".book > span").last()).toHaveText(jekyll.summary);
   // Built-in books can't be renamed or deleted (SPEC.md feature 3).
   await expect(page.getByRole("button", { name: /^Options for / })).toHaveCount(
     0,
@@ -156,7 +160,7 @@ test("after one visit, a built-in book never opened opens and plays with the net
   await expect(page.getByTestId("word")).not.toHaveText("Preface");
 });
 
-test("shows the books saving for offline use, then that the app is ready, and nothing on later visits", async ({
+test("shows the books saving for offline use, then for a moment that the app is ready, and nothing on later visits", async ({
   page,
 }) => {
   await page.goto("/");
@@ -165,11 +169,28 @@ test("shows the books saving for offline use, then that the app is ready, and no
   await expect(banner).toHaveText("Ready to use offline.", {
     timeout: 30_000,
   });
+  // It goes by itself after 5 seconds.
+  await expect(banner).toHaveCount(0, { timeout: 10_000 });
   await page.reload();
   await expect(titles(page)).toHaveCount(BUILT_IN_BOOKS.length);
   // Given a moment to count the saved books.
   await page.waitForTimeout(2000);
   await expect(banner).toHaveCount(0);
+});
+
+test("the ready message waits for you to come back to the library", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const banner = page.locator(".offline-banner");
+  await expect(banner).toContainText("Saving books for offline use");
+  await page.getByRole("button", { name: "Settings" }).click();
+  await waitForServiceWorker(page);
+  // Longer than the message shows for, plus the wait between two counts.
+  await page.waitForTimeout(7000);
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(banner).toHaveText("Ready to use offline.");
+  await expect(banner).toHaveCount(0, { timeout: 10_000 });
 });
 
 test("says so when saving the books for offline use fails, rather than saving forever", async ({

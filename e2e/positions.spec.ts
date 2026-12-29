@@ -162,6 +162,7 @@ test("the last word marks the book finished; Start over clears it", async ({
   await page.getByRole("button", { name: "Back to library" }).click();
   await expect(row(page).getByTestId("book-progress")).toHaveText("Finished");
   await expect(row(page).getByTestId("book-left")).toHaveCount(0);
+  await expect(row(page).getByTestId("book-bar")).toHaveCount(0);
 
   await page.reload();
   await expect(row(page).getByTestId("book-progress")).toHaveText("Finished");
@@ -172,6 +173,7 @@ test("the last word marks the book finished; Start over clears it", async ({
   await expect(frameWord(page)).toHaveText("One");
   await backToLibrary(page);
   await expect(row(page).getByTestId("book-progress")).toHaveText("0%");
+  await expect(row(page).getByTestId("book-bar")).toHaveCount(1);
 });
 
 /** The position stored for the only book, read straight from IndexedDB. */

@@ -119,8 +119,12 @@ test("lists title, author, progress, time left and last opened, by last opened, 
   await expect(rows(page).nth(1).getByTestId("book-left")).toHaveText(
     wholeTime(first),
   );
+  // Only an opened book has a progress bar.
+  await expect(rows(page).nth(0).getByTestId("book-bar")).toHaveCount(1);
+  await expect(rows(page).nth(2).getByTestId("book-bar")).toHaveCount(0);
   // A book stored before #13 shows no progress until it's read.
   await expect(rows(page).nth(2).getByTestId("book-progress")).toHaveCount(0);
+  await expect(rows(page).nth(2).getByTestId("book-left")).toHaveCount(0);
 
   await page.clock.pauseAt(wednesday);
   await openText(page, "First");
@@ -130,6 +134,48 @@ test("lists title, author, progress, time left and last opened, by last opened, 
   await expect(rows(page).nth(0)).toContainText(
     `Opened ${await format(wednesday)}`,
   );
+});
+
+test("an opened book's bar is filled as far as its progress", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await save(page, "One two three. Four five six.");
+  await page.getByRole("button", { name: "Next sentence" }).click();
+  await backToLibrary(page);
+  await expect(rows(page).getByTestId("book-progress")).toHaveText("50%");
+  const bar = rows(page).getByTestId("book-bar");
+  const filled = await bar.evaluate(
+    (el) =>
+      el.firstElementChild!.getBoundingClientRect().width /
+      el.getBoundingClientRect().width,
+  );
+  expect(filled).toBeCloseTo(0.5, 2);
+});
+
+test("Add text sits between the app name and the settings icon, in one row that fits the screen", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.getByRole("list", { name: "Library" })).toBeVisible();
+  const box = async (name: string, role: "heading" | "button") =>
+    (await page.getByRole(role, { name, exact: true }).boundingBox())!;
+  const name = await box("Readalez", "heading");
+  const add = await box("Add text", "button");
+  const settings = await box("Settings", "button");
+  const middle = (b: { y: number; height: number }) => b.y + b.height / 2;
+  expect(Math.abs(middle(add) - middle(name))).toBeLessThan(2);
+  expect(Math.abs(middle(add) - middle(settings))).toBeLessThan(2);
+  expect(add.x).toBeGreaterThanOrEqual(name.x + name.width);
+  expect(settings.x).toBeGreaterThanOrEqual(add.x + add.width);
+  expect(add.height).toBeGreaterThanOrEqual(44);
+  expect(
+    await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
+    ),
+  ).toBe(0);
 });
 
 test("renaming one text and deleting another both survive a reload", async ({
