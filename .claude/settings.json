@@ -24,23 +24,11 @@
         ]
       },
       {
-        "matcher": "*",
+        "matcher": "Edit|Write|NotebookEdit",
         "hooks": [
           {
             "type": "command",
-            "command": "[ -d \"$CLAUDE_PROJECT_DIR/.leeroy/locked\" ] || exit 0; node \"$CLAUDE_PROJECT_DIR/.claude/hooks/leeroy.ts\" guard",
-            "onFailure": "block"
-          }
-        ]
-      }
-    ],
-    "PreSkillShellCommand": [
-      {
-        "matcher": "Bash|PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "[ -d \"$CLAUDE_PROJECT_DIR/.leeroy/locked\" ] || exit 0; node \"$CLAUDE_PROJECT_DIR/.claude/hooks/leeroy.ts\" guard",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/leeroy.sh\" edit",
             "onFailure": "block"
           }
         ]
@@ -62,7 +50,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/leeroy.ts\" command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/leeroy.sh\" command",
             "onFailure": "block"
           }
         ]
@@ -71,7 +59,7 @@
   },
   "statusLine": {
     "type": "command",
-    "command": "[ -d \"$CLAUDE_PROJECT_DIR/.leeroy/locked\" ] || exit 0; node \"$CLAUDE_PROJECT_DIR/.claude/hooks/leeroy.ts\" status",
+    "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/leeroy.sh\" status",
     "refreshInterval": 5
   }
 }

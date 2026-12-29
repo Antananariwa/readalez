@@ -9,13 +9,19 @@ disable-model-invocation: true
 
 The owner's request: $ARGUMENTS
 
-If the request is only `jenkins`, the owner approved the plan you wrote in this conversation. Go to phase 5. If it's only `cancel`, planning is over without an approved plan, and none of the phases apply any more. Say so in one line, and wait for the owner.
+If the request is only `jenkins`, the owner approved the plan you wrote in this conversation. Go to phase 5. If it's only `cancel`, planning is over without an approved plan, and none of the phases apply any more. Say so in one line, and wait for the owner. If you're already planning, take the request as the owner's next message.
 
 Plan this with the owner, then do the work. The owner's comments shape the plan, so they come before it.
 
 Go through the phases in order. In phases 1 to 4, every turn ends with a plain message to the owner, and then you wait for the answer. Write it for someone who hasn't read the issue or the code: short sentences, and no term or file name they'd have to look up. Only the plan itself needs those.
 
-Edits are locked until the owner approves the plan (`.claude/hooks/leeroy.ts`). You can read, and write the plan file. If the lock refuses something, find another way to read it, or put it in the plan.
+End each of these messages with one line that says which stage we're at, what you need from the owner, and how to move on. For example:
+
+- **First message:** "Stage: decisions. Tell me what you'd change. Happy with all of it? Say so, and I'll write the plan."
+- **Back and forth:** "Stage: decisions. Only number 2 is still open." Or, when nothing is: "Nothing is open any more. Shall I write the plan?"
+- **Plan:** "Stage: plan. Are we done planning? Type `/leeroy jenkins` to start the work, or tell me what to change."
+
+Until the owner approves the plan, you can edit only the plan file. A hook blocks other edits, but not shell commands: use those only to read and to run checks, and change nothing with them, on GitHub either.
 
 ## 1. Research
 
@@ -47,7 +53,6 @@ Write the full plan to the plan file: why, what changes and where, the tests, an
    - what's new or different since the first message
    - how the decisions worked out, and the problems they caused
    - anything left to decide
-3. That typing `/leeroy jenkins` approves it.
 
 If they ask for changes, update the file. Then send what changed and a new **In short**, not the whole plan again.
 
