@@ -250,7 +250,7 @@ export function saveSettings(settings: Settings): boolean {
 /**
  * Deletes every book, its text and its position, and every reading session,
  * then the settings (SPEC.md feature 8, Delete all data). The built-in books
- * then list from their catalog at 0% (ADR 0011), and import again on their
+ * then list from their catalog, not opened (ADR 0011), and import again on their
  * next open.
  */
 export async function deleteAllData(): Promise<void> {

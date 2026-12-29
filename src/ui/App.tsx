@@ -164,7 +164,7 @@ export default function App() {
       title,
       author,
       addedAt: Date.now(),
-      // So the library shows 0% and the whole time left at once.
+      // So the library shows the whole time left at once.
       reading: readingState(
         timing,
         progressTable(timing),

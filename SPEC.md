@@ -552,9 +552,9 @@ A full-screen app named Readalez, with its own icon, added through the browser: 
 
 #### Offline
 
-After the first visit, the app and every book work offline. The built-in books download with the app, in the background. A band at the top of the library shows how many are saved and asks you to stay online, then says for 5 seconds that the app is ready offline. The 5 seconds count only while the library is on screen, and start again when you come back to it. On later visits, no band. If saving fails, it says so, with a reload to try again.
+After the first visit, the app and every book work offline. The built-in books download with the app, in the background. A band at the top of the library shows how many are saved and asks you to stay online, then says for 5 seconds that the app is ready offline. The 5 seconds count only while the library is on screen, and start again when you come back to it from a book or another app. On later visits, no band. If saving fails, it says so, with a reload to try again.
 
-Rationale: Offline before the built-in books are saved, a book doesn't open, and only the band shows it. The ready message needs no action, so it goes by itself, but not while you're in a book and can't see it (#101).
+Rationale: Offline before the built-in books are saved, a book doesn't open, and only the band shows it. The ready message needs no action, so it goes by itself, but not while you can't see it (#101).
 
 #### Updates
 

@@ -222,8 +222,8 @@ export default function Library({
 /**
  * A band at the top while the built-in books download for offline use, then
  * "Ready to use offline" for `READY_MS`, or that saving failed. The time
- * starts again when you come back to the library, so the message isn't missed
- * while a book is open. Why: SPEC.md feature 12.
+ * starts again when you come back to the library or to the app, so the message
+ * isn't missed meanwhile. Why: SPEC.md feature 12.
  */
 function OfflineBanner({
   offline,
@@ -235,8 +235,19 @@ function OfflineBanner({
   const ready = offline.state === "ready";
   useEffect(() => {
     if (!ready) return;
-    const timer = setTimeout(onHide, READY_MS);
-    return () => clearTimeout(timer);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const restart = () => {
+      clearTimeout(timer);
+      if (document.visibilityState === "visible") {
+        timer = setTimeout(onHide, READY_MS);
+      }
+    };
+    restart();
+    document.addEventListener("visibilitychange", restart);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", restart);
+    };
   }, [ready, onHide]);
 
   if (offline.state === "hidden") return null;

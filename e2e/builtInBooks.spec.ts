@@ -3,7 +3,7 @@ import { BUILT_IN_BOOKS } from "../src/core/builtInBooks.ts";
 import { bookTimeLeft } from "../src/core/position.ts";
 import { formatDuration } from "../src/core/timeLeft.ts";
 import { DEFAULT_WPM } from "../src/core/timingValues.ts";
-import { ownRows } from "./helpers.ts";
+import { ownRows, setVisibility } from "./helpers.ts";
 
 // The built-in books (issue #17, SPEC.md features 3 and 4): listed in the
 // library from the first visit under the Public chip, permanent, imported on
@@ -190,6 +190,21 @@ test("the ready message waits for you to come back to the library", async ({
   await page.waitForTimeout(7000);
   await page.getByRole("button", { name: "Back", exact: true }).click();
   await expect(banner).toHaveText("Ready to use offline.");
+  await expect(banner).toHaveCount(0, { timeout: 10_000 });
+});
+
+test("the ready message waits while the app is in the background", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const banner = page.locator(".offline-banner");
+  await expect(banner).toContainText("Saving books for offline use");
+  await setVisibility(page, "hidden");
+  await waitForServiceWorker(page);
+  // As above.
+  await page.waitForTimeout(7000);
+  await expect(banner).toHaveText("Ready to use offline.");
+  await setVisibility(page, "visible");
   await expect(banner).toHaveCount(0, { timeout: 10_000 });
 });
 
