@@ -1,13 +1,15 @@
 ---
 name: leeroy
 description: Plans an issue with the owner in plain conversation, and starts the work once they approve the plan.
-argument-hint: "#issue | what to work on | cancel"
+argument-hint: "#issue | what to work on | jenkins | cancel"
 disable-model-invocation: true
 ---
 
 # Leeroy
 
 The owner's request: $ARGUMENTS
+
+If the request is only `jenkins`, the owner approved the plan you wrote in this conversation. Go to phase 5.
 
 Plan this with the owner, then do the work. The owner's comments shape the plan, so they come before it.
 
@@ -45,12 +47,12 @@ Write the full plan to the plan file: why, what changes and where, the tests, an
    - what's new or different since the first message
    - how the decisions worked out, and the problems they caused
    - anything left to decide
-3. That typing `leeroy jenkins` approves it.
+3. That typing `/leeroy jenkins` approves it.
 
 If they ask for changes, update the file. Then send what changed and a new **In short**, not the whole plan again.
 
 ## 5. Work
 
-Start when a hook's message says the owner approved the plan. Nothing else is approval. Follow CLAUDE.md, Workflow.
+Start when a hook's message says the owner approved the plan. Nothing else is approval: if they approve in other words, ask them to type `/leeroy jenkins`. Follow CLAUDE.md, Workflow.
 
 If the work shows that something the owner decided won't hold, stop and tell them. Decide the rest yourself, and say so in the PR.

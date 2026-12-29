@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { isApproval, whyNotReadOnly } from "../../.claude/hooks/leeroy.ts";
+import { whyNotReadOnly } from "../../.claude/hooks/leeroy.ts";
 
 // The /leeroy skill's edit lock (#170).
 
@@ -98,21 +98,6 @@ describe("shell commands while planning", () => {
   });
 });
 
-describe("the approval phrase", () => {
-  it.each(["leeroy jenkins", "  Leeroy  Jenkins!!! ", "LEEROY JENKINS."])(
-    "is accepted: %s",
-    (prompt) => expect(isApproval(prompt)).toBe(true),
-  );
-
-  it.each([
-    "leeroy jenkins, but move the button",
-    "not leeroy jenkins",
-    "leeroy",
-    "go",
-    "leeroy jenkins?",
-  ])("isn't read into: %s", (prompt) => expect(isApproval(prompt)).toBe(false));
-});
-
 // Runs the hook commands from .claude/settings.json as Claude Code does: in a
 // shell, with the event on stdin and CLAUDE_PROJECT_DIR set.
 describe("the hooks in .claude/settings.json", () => {
@@ -156,8 +141,6 @@ describe("the hooks in .claude/settings.json", () => {
       { command_name: "leeroy", command_args: args },
       session,
     );
-  const say = (prompt: string, session?: string) =>
-    run(hook("UserPromptSubmit").command, { prompt }, session);
   const tool = (name: string, input: object, session?: string) =>
     run(
       hook("PreToolUse").command,
@@ -188,10 +171,11 @@ describe("the hooks in .claude/settings.json", () => {
     expect(status()).toBe("");
     start();
     expect(edit(join(project, "a.ts"), "another").code).toBe(0);
-    expect(say("leeroy jenkins", "another")).toMatchObject({
-      code: 0,
-      out: "",
-    });
+  });
+
+  it("refuse an approval when nothing is being planned", () => {
+    expect(leeroy("jenkins").out).toContain('"decision":"block"');
+    expect(status()).toBe("");
   });
 
   it("lock every edit but the plan's, and show it", () => {
@@ -219,31 +203,38 @@ describe("the hooks in .claude/settings.json", () => {
     expect(tool("TaskCreate", { subject: "x" }).code).toBe(0);
   });
 
-  it("lift the lock on the phrase, once a plan is written", () => {
+  it.each(["jenkins", "Jenkins", "  JENKINS!!! "])(
+    "lift the lock on /leeroy %s, once a plan is written",
+    (args) => {
+      const plan = start();
+      expect(leeroy(args).out).toContain('"decision":"block"');
+      expect(edit(join(project, "a.ts")).code).toBe(2);
+
+      writeFileSync(plan, "# Plan\n");
+      expect(leeroy(args).out).toContain("approved");
+      expect(edit(join(project, "a.ts")).code).toBe(0);
+      expect(status()).toBe("");
+    },
+  );
+
+  it("keep the lock and the plan when /leeroy jenkins says more", () => {
     const plan = start();
-    const early = JSON.parse(say("leeroy jenkins").out) as { decision: string };
-    expect(early.decision).toBe("block");
-    expect(edit(join(project, "a.ts")).code).toBe(2);
-
     writeFileSync(plan, "# Plan\n");
-    expect(say("leeroy jenkins, but smaller").out).toBe("");
+    expect(leeroy("jenkins, but smaller").out).toContain('"decision":"block"');
     expect(edit(join(project, "a.ts")).code).toBe(2);
-
-    expect(say("Leeroy Jenkins!").out).toContain("approved");
-    expect(edit(join(project, "a.ts")).code).toBe(0);
-    expect(status()).toBe("");
+    expect(edit(plan).code).toBe(0);
   });
 
   it("lock again, with a new plan, when /leeroy is typed again", () => {
     const first = start();
     writeFileSync(first, "# Plan\n");
-    say("leeroy jenkins");
+    leeroy("jenkins");
     const second = start("#78");
     expect(second).not.toBe(first);
     expect(existsSync(first)).toBe(true);
     expect(edit(join(project, "a.ts")).code).toBe(2);
     expect(edit(first).code).toBe(2);
-    expect(say("leeroy jenkins").out).toContain("block");
+    expect(leeroy("jenkins").out).toContain('"decision":"block"');
   });
 
   it("lift the lock without a plan on /leeroy cancel", () => {

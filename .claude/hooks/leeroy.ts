@@ -1,9 +1,9 @@
 // The /leeroy skill's edit lock (#170), a copy of plan mode's: from /leeroy
 // until the owner approves the plan, Claude can read, and write one file, the
-// plan. .claude/settings.json runs this script, with one of four arguments:
+// plan. .claude/settings.json runs this script, with one of three arguments:
 //
-// - start: /leeroy was typed. Locks the session, or unlocks it on "cancel".
-// - prompt: a message was sent. The approval phrase unlocks the session.
+// - command: /leeroy was typed. Locks the session, or unlocks it on
+//   "/leeroy jenkins", the approval, and on "/leeroy cancel".
 // - guard: Claude is about to use a tool. Blocks it unless it only reads.
 // - status: prints the status line while the session is locked.
 //
@@ -22,17 +22,6 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join, resolve } from "node:path";
-
-const PHRASE = "leeroy jenkins";
-
-/** True when the whole message is the approval phrase. */
-export function isApproval(prompt: string): boolean {
-  const words = prompt
-    .trim()
-    .toLowerCase()
-    .replace(/[.!]+$/, "");
-  return words.replace(/\s+/g, " ") === PHRASE;
-}
 
 /**
  * Tools that read, talk to the owner or a subagent, or only act through other
@@ -269,7 +258,6 @@ export function whyNotReadOnly(line: string): string | null {
 interface HookInput {
   session_id: string;
   cwd?: string;
-  prompt?: string;
   command_args?: string;
   tool_name?: string;
   tool_input?: { command?: string; file_path?: string };
@@ -296,36 +284,39 @@ function main(event: string, input: HookInput, project: string): Result {
     }
   };
 
-  if (event === "start") {
-    if (input.command_args?.trim().toLowerCase() === "cancel") {
+  if (event === "command") {
+    const args = (input.command_args ?? "").trim().toLowerCase();
+    if (args === "cancel") {
       unlock();
-      const reason = "Planning cancelled. Edits are unlocked.";
-      return { out: { decision: "block", reason } };
+      return stop("Planning cancelled. Edits are unlocked.");
+    }
+    if (/^jenkins\b/.test(args)) {
+      if (plan === null) return stop("There's no plan to approve.");
+      if (!/^jenkins[.!]*$/.test(args)) {
+        return stop(
+          `Not approved: "/leeroy jenkins" takes no other words. Send your change as a message first.`,
+        );
+      }
+      if (!readIfThere(plan)?.trim()) {
+        return stop(
+          `There's no written plan to approve yet. Ask for the plan first, or type "/leeroy cancel" to unlock edits without one.`,
+        );
+      }
+      unlock();
+      return context(
+        `The owner approved the plan in ${plan}. Edits are unlocked. Start the work.`,
+      );
     }
     const time = new Date().toISOString().replace(/[:.]/g, "-");
     const path = join(folder, `${time}-${session.slice(0, 8)}.md`);
     mkdirSync(locks, { recursive: true });
     writeFileSync(lock, path);
     return context(
-      "UserPromptExpansion",
       `Edits are locked. The plan file is ${path}, the only file you can write until the owner approves the plan.`,
     );
   }
 
   if (plan === null) return {};
-
-  if (event === "prompt") {
-    if (!isApproval(input.prompt ?? "")) return {};
-    if (!readIfThere(plan)?.trim()) {
-      const reason = `There's no written plan to approve yet. Ask for the plan first, or type "/leeroy cancel" to unlock edits without one.`;
-      return { out: { decision: "block", reason } };
-    }
-    unlock();
-    return context(
-      "UserPromptSubmit",
-      `The owner approved the plan in ${plan}. Edits are unlocked. Start the work.`,
-    );
-  }
 
   if (event === "guard") {
     const { tool_name: tool = "", tool_input: args = {} } = input;
@@ -347,11 +338,18 @@ function main(event: string, input: HookInput, project: string): Result {
 
   // Bold black on yellow, then plain text.
   return {
-    out: `\u001B[1;30;43m LEEROY PLANNING \u001B[0m edits locked · "${PHRASE}" approves the plan · "/leeroy cancel" stops`,
+    out: `\u001B[1;30;43m LEEROY PLANNING \u001B[0m edits locked · "/leeroy jenkins" approves the plan · "/leeroy cancel" stops`,
   };
 }
 
-function context(hookEventName: string, additionalContext: string): Result {
+/** Tells the owner why, and doesn't send the command to Claude. */
+function stop(reason: string): Result {
+  return { out: { decision: "block", reason } };
+}
+
+/** Sends the command to Claude, with this added. */
+function context(additionalContext: string): Result {
+  const hookEventName = "UserPromptExpansion";
   return { out: { hookSpecificOutput: { hookEventName, additionalContext } } };
 }
 
