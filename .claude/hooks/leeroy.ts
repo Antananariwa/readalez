@@ -4,7 +4,8 @@
 //
 // - command: /leeroy was typed. Locks the session, or unlocks it on
 //   "/leeroy jenkins", the approval, and on "/leeroy cancel".
-// - guard: Claude is about to use a tool. Blocks it unless it only reads.
+// - guard: Claude is about to use a tool, or a skill to run a command as it
+//   loads. Blocks it unless it only reads.
 // - status: prints the status line while the session is locked.
 //
 // A locked session has a file in .leeroy/locked/, named by its ID, holding its
@@ -286,16 +287,17 @@ function main(event: string, input: HookInput, project: string): Result {
 
   if (event === "command") {
     const args = (input.command_args ?? "").trim().toLowerCase();
-    if (args === "cancel") {
-      unlock();
-      return stop("Planning cancelled. Edits are unlocked.");
-    }
-    if (/^jenkins\b/.test(args)) {
-      if (plan === null) return stop("There's no plan to approve.");
-      if (!/^jenkins[.!]*$/.test(args)) {
+    const word = /^(jenkins|cancel)\b/.exec(args)?.[1];
+    if (word) {
+      if (plan === null) return stop("Nothing is being planned.");
+      if (args.replace(/[.!]+$/, "") !== word) {
         return stop(
-          `Not approved: "/leeroy jenkins" takes no other words. Send your change as a message first.`,
+          `Nothing changed: "/leeroy ${word}" takes no other words. Send the rest as a message first.`,
         );
+      }
+      if (word === "cancel") {
+        unlock();
+        return context("The owner cancelled planning. Edits are unlocked.");
       }
       if (!readIfThere(plan)?.trim()) {
         return stop(

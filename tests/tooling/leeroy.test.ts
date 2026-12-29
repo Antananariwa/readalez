@@ -163,6 +163,7 @@ describe("the hooks in .claude/settings.json", () => {
 
   it("block the action if they fail", () => {
     expect(hook("PreToolUse").onFailure).toBe("block");
+    expect(hook("PreSkillShellCommand").onFailure).toBe("block");
     expect(hook("UserPromptExpansion").onFailure).toBe("block");
   });
 
@@ -173,10 +174,13 @@ describe("the hooks in .claude/settings.json", () => {
     expect(edit(join(project, "a.ts"), "another").code).toBe(0);
   });
 
-  it("refuse an approval when nothing is being planned", () => {
-    expect(leeroy("jenkins").out).toContain('"decision":"block"');
-    expect(status()).toBe("");
-  });
+  it.each(["jenkins", "cancel"])(
+    "refuse /leeroy %s when nothing is being planned",
+    (args) => {
+      expect(leeroy(args).out).toContain('"decision":"block"');
+      expect(status()).toBe("");
+    },
+  );
 
   it("lock every edit but the plan's, and show it", () => {
     const plan = start();
@@ -217,12 +221,27 @@ describe("the hooks in .claude/settings.json", () => {
     },
   );
 
-  it("keep the lock and the plan when /leeroy jenkins says more", () => {
-    const plan = start();
-    writeFileSync(plan, "# Plan\n");
-    expect(leeroy("jenkins, but smaller").out).toContain('"decision":"block"');
-    expect(edit(join(project, "a.ts")).code).toBe(2);
-    expect(edit(plan).code).toBe(0);
+  it.each(["jenkins, but smaller", "cancel, never mind"])(
+    "keep the lock and the plan on /leeroy %s",
+    (args) => {
+      const plan = start();
+      writeFileSync(plan, "# Plan\n");
+      expect(leeroy(args).out).toContain('"decision":"block"');
+      expect(edit(join(project, "a.ts")).code).toBe(2);
+      expect(edit(plan).code).toBe(0);
+    },
+  );
+
+  it("guard the commands that run while a skill loads", () => {
+    const load = (command: string) =>
+      run(hook("PreSkillShellCommand").command, {
+        tool_name: "Bash",
+        tool_input: { command },
+      }).code;
+    expect(load("npm install")).toBe(0);
+    start();
+    expect(load("npm install")).toBe(2);
+    expect(load("git status")).toBe(0);
   });
 
   it("lock again, with a new plan, when /leeroy is typed again", () => {
@@ -237,11 +256,16 @@ describe("the hooks in .claude/settings.json", () => {
     expect(leeroy("jenkins").out).toContain('"decision":"block"');
   });
 
-  it("lift the lock without a plan on /leeroy cancel", () => {
-    start();
-    expect(leeroy("cancel").out).toContain("block");
-    expect(edit(join(project, "a.ts")).code).toBe(0);
-  });
+  it.each(["cancel", " Cancel. "])(
+    "lift the lock without a plan on /leeroy %s, and tell Claude",
+    (args) => {
+      start();
+      const { out } = leeroy(args);
+      expect(out).toContain("additionalContext");
+      expect(out).toContain("cancelled");
+      expect(edit(join(project, "a.ts")).code).toBe(0);
+    },
+  );
 
   it("block edits while planning if the script breaks", () => {
     start();

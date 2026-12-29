@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 The owner's request: $ARGUMENTS
 
-If the request is only `jenkins`, the owner approved the plan you wrote in this conversation. Go to phase 5.
+If the request is only `jenkins`, the owner approved the plan you wrote in this conversation. Go to phase 5. If it's only `cancel`, planning is over without an approved plan, and none of the phases apply any more. Say so in one line, and wait for the owner.
 
 Plan this with the owner, then do the work. The owner's comments shape the plan, so they come before it.
 
