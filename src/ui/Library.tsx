@@ -56,12 +56,11 @@ const SOURCES: [LibraryFilter, string][] = [
 
 /**
  * The library (SPEC.md features 3 and 4), the home screen: the texts in groups
- * by status, a small card each. A click on a card opens a popup with the
- * details and the button that opens the book; a card in progress also has
- * Continue, which opens it at once. A book just imported is marked New. Three
- * filters, one always on, show every book, only the built-in ones (Public) or
- * only your own. Each of your own texts has an options button that opens a
- * dialog to rename or delete it; built-in books have none.
+ * by status, a card each with a button that opens it. A click anywhere else on
+ * the card opens a popup with the details. A book just imported is marked New.
+ * Three filters, one always on, show every book, only the built-in ones
+ * (Public) or only your own. Each of your own texts has an options button that
+ * opens a dialog to rename or delete it; built-in books have none.
  */
 export default function Library({
   books,

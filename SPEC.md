@@ -178,7 +178,7 @@ Rationale: Less code than importing in the background, and nothing else on the p
 
 #### New mark
 
-A New mark on a book just imported, in the library. Stays until you open a book, go to the Add text screen or reload.
+A New mark on a book just imported, which comes first in its group in the library ([feature 4](#4-library)). Stays until you open a book, go to the Add text screen or reload.
 
 Rationale: An import lands in the library, not the book; the mark shows which book arrived.
 
@@ -200,22 +200,32 @@ Rationale: Proofread, cleanly marked-up EPUB 3. Contributors dedicate their own 
 
 #### First open
 
-Goes through the same import as the reader's own EPUBs, on first open, with a progress bar on its library row. Until then, listed as not opened, with its time left.
+Goes through the same import as the reader's own EPUBs, on first open, with a progress bar on its library card. Until then, listed as not opened, with its reading time.
 
 Rationale: Importing all of them on the first visit would keep the page busy for a long time ([known issue](docs/known-issues.md#a-long-book-keeps-the-page-busy-while-its-imported-and-opened), [ADR 0011](docs/adr/0011-ship-built-in-books-as-precached-epubs.md)).
 
 ### 4. Library
 
-The home screen. Lists every book, built-in or own: most recently opened first, unopened last.
+The home screen. Lists every book, built-in or own, in three groups: Reading, Finished and Not opened, each with its count. An empty group doesn't show. Within a group: most recently opened first; books not opened by title.
 
-- Each book: title, author, time left ([feature 6](#6-timing)).
-- An opened book: also its progress, as a bar and a percentage, and when last opened. A finished book shows as finished instead of progress and time left.
-- A book not opened: says so, with no progress.
-- A built-in book: also its one-line summary, whole, after the details and set apart from them.
-- Tapping a book opens it where you left off ([feature 7](#7-reader)), or a finished one on its Finished card.
+- Each book is a card: a cover, title, author, and a button that opens it. All cards have the same size and the same parts in the same places. A long title takes two lines, then is cut.
+- **Continue** on a book in progress opens it where you left off ([feature 7](#7-reader)). **Start** on any other: a finished book opens on its Finished card.
+- A book in progress: also its progress, as a bar and a percentage, and its time left ([feature 6](#6-timing)). A book not opened: its reading time. A finished book: when it was last opened, such as "9 days ago". Times are in whole minutes, rounded up.
 - Own books: rename, and delete with a confirmation.
 
-Rationale: The bar tells opened books from the rest at a glance, with no colour code to learn (#101). Foliate's library rows have one too ([`book-row.ui`](https://github.com/johnfactotum/foliate/blob/67b6676d3f936c5edea91d4d903385ef39dd25c0/src/ui/book-row.ui)). The summary is whole because no other screen shows it.
+Rationale: Groups, colours and the bar tell books in progress from the rest at a glance. Same-sized cards with little text are quicker to scan than rows of details (#101). Seconds don't help in choosing a book.
+
+#### Book details
+
+Tapping a card anywhere but its buttons opens a popup: a large cover, title, author, a built-in book's one-line summary and genres, progress, time left, when last opened, and the button that opens the book. An own book can be renamed or deleted from here too.
+
+Rationale: The summaries made the list hard to scan (#101).
+
+#### Covers
+
+Drawn by the app, not taken from the EPUB: a pattern, colours and lettering, picked by the book's ID ([ADR 0012](docs/adr/0012-know-each-book-by-the-sha-256-of-its-words.md)) from those for its genre, or from a general set when it has none. So a book always has the same cover.
+
+Rationale: They tell books apart by sight (#101). Pasted texts have no cover, and the built-in books come without their pictures ([Editions](#editions)).
 
 #### Library filters
 
@@ -665,7 +675,7 @@ A feature's checks live in its tests, which cite it by number, and in its issue 
 
 - **Final timing values:** set after tuning on a device ([feature 11](#11-pause-tuning)); [feature 6](#6-timing) holds starting values.
 - **Speed and size targets:** which ones v1 sets, and at what values (#73).
-- **App icon and visual style:** not decided.
+- **App icon and visual style:** not decided (#174). The library's look is its own until then.
 - **Narrowest screen for the largest text size:** [feature 5](#5-single-word-display) uses 375 px, with no recorded reason. In the dev container's Chromium and WebKit, "comprehension" fits a 375-px viewport up to 36.6 px in the system font there, DejaVu Sans, so it shrinks at 40 px. It fits up to 41.1 px in Liberation Sans and 42.3 px in FreeSans. At 360 px, where the `android-small` Playwright project runs, it fits up to 35.1 px in DejaVu Sans (#102). The iPhone's and Android's own fonts: not checked (#74).
 
 ## Glossary

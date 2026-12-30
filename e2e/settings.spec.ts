@@ -6,12 +6,15 @@ import { parsePaste } from "../src/core/paste.ts";
 import { bookTimeLeft } from "../src/core/position.ts";
 import { SAMPLE } from "../src/core/settings.ts";
 import { splitText, wordText } from "../src/core/text.ts";
-import { formatDuration } from "../src/core/timeLeft.ts";
+import { formatHours } from "../src/core/readableTime.ts";
 import { DEFAULT_WPM } from "../src/core/timingValues.ts";
 import {
   FOCUS_POINT,
   contrast,
+  group,
+  libraryRows,
   measure,
+  openCard,
   openReader,
   ownRows,
   stopwatch,
@@ -21,8 +24,7 @@ import {
 // colour, the theme and the text size, kept across reloads, and Delete all
 // data. Also feature 5's checks that need the text size and highlight.
 
-const rows = (page: Page) =>
-  page.getByRole("list", { name: "Library" }).getByRole("listitem");
+const rows = libraryRows;
 
 const row = (page: Page, title: string) =>
   rows(page).filter({
@@ -139,7 +141,7 @@ test("every book opens at the default speed, and the reader's buttons change it 
   await backToLibrary(page);
   // Time left in the library is at the default speed (SPEC.md feature 6).
   await expect(row(page, jekyll.title).getByTestId("book-left")).toHaveText(
-    formatDuration(bookTimeLeft(jekyll.reading.left, 600)),
+    formatHours(bookTimeLeft(jekyll.reading.left, 600)),
   );
 
   await page.getByRole("button", { name: "Add text" }).click();
@@ -150,7 +152,7 @@ test("every book opens at the default speed, and the reader's buttons change it 
   await expect(page.getByTestId("speed")).toHaveText("610 wpm");
 
   await backToLibrary(page);
-  await ownRows(page).locator(".book").click();
+  await openCard(ownRows(page));
   await expect(page.getByTestId("speed")).toHaveText("600 wpm");
   await backToLibrary(page);
   await openSettings(page);
@@ -207,12 +209,12 @@ test("Delete all data leaves only the built-in books, not opened, and the defaul
   await expect(ownRows(page).getByTestId("book-progress")).toHaveText("50%");
 
   // A built-in book, opened.
-  await row(page, jekyll.title).locator(".book").click();
+  await openCard(row(page, jekyll.title));
   await expect(page.getByRole("button", { name: "Play" })).toBeVisible({
     timeout: 30_000,
   });
   await backToLibrary(page);
-  await expect(row(page, jekyll.title)).toContainText("Opened");
+  await expect(group(page, "Reading").getByRole("listitem")).toHaveCount(2);
 
   // Cancel changes nothing.
   await openSettings(page);
@@ -232,7 +234,7 @@ test("Delete all data leaves only the built-in books, not opened, and the defaul
     await expect(rows(page)).toHaveCount(BUILT_IN_BOOKS.length);
     await expect(ownRows(page)).toHaveCount(0);
     await expect(rows(page).getByTestId("book-progress")).toHaveCount(0);
-    await expect(rows(page).filter({ hasText: "Not opened yet" })).toHaveCount(
+    await expect(group(page, "Not opened").getByRole("listitem")).toHaveCount(
       BUILT_IN_BOOKS.length,
     );
     expect(await background(page)).toBe(WHITE);

@@ -2,13 +2,14 @@ import { expect, test, type Page } from "@playwright/test";
 import { timeWords } from "../src/core/durations.ts";
 import { parsePaste } from "../src/core/paste.ts";
 import { splitText } from "../src/core/text.ts";
-import { formatDuration, timeLeft } from "../src/core/timeLeft.ts";
+import { formatHours } from "../src/core/readableTime.ts";
+import { timeLeft } from "../src/core/timeLeft.ts";
 import { DEFAULT_WPM } from "../src/core/timingValues.ts";
-import { ownRows } from "./helpers.ts";
+import { group, libraryRows, openCard, ownRows } from "./helpers.ts";
 
 // The library (issues #12 and #13, SPEC.md feature 4): texts stay on the
-// device, the library lists them most recently opened first with their
-// progress, and they can be renamed and deleted. Saved positions:
+// device, the library lists them by status, most recently opened first, with
+// their progress, and they can be renamed and deleted. Saved positions:
 // e2e/positions.spec.ts.
 
 const first = "Marley was dead: to begin with.\n\nThere is no doubt whatever.";
@@ -30,7 +31,11 @@ async function save(page: Page, text: string, title?: string): Promise<void> {
 }
 
 async function openText(page: Page, title: string): Promise<void> {
-  await titles(page).getByText(title, { exact: true }).click();
+  await openCard(
+    rows(page).filter({
+      has: page.locator(".book-title").getByText(title, { exact: true }),
+    }),
+  );
 }
 
 async function backToLibrary(page: Page): Promise<void> {
@@ -63,7 +68,7 @@ test("starts with none of your own, and a saved text opens at its first word and
   page,
 }) => {
   await page.goto("/");
-  await expect(page.getByRole("list", { name: "Library" })).toBeVisible();
+  await expect(libraryRows(page).first()).toBeVisible();
   await expect(rows(page)).toHaveCount(0);
   await save(page, first);
   await expect(page.getByTestId("word")).toHaveText("Marley");
@@ -76,10 +81,10 @@ test("starts with none of your own, and a saved text opens at its first word and
 /** A whole text's time left at the default speed, as the library shows it. */
 function wholeTime(text: string): string {
   const timing = timeWords(splitText(parsePaste(text).sections));
-  return formatDuration(timeLeft(timing, 0, DEFAULT_WPM).book);
+  return formatHours(timeLeft(timing, 0, DEFAULT_WPM).book);
 }
 
-test("lists title, author, progress, time left and last opened, by last opened, unopened last", async ({
+test("groups texts by status, by last opened, with title, author, progress and time left", async ({
   page,
 }) => {
   const monday = new Date("2026-11-02T10:00:00Z");
@@ -96,21 +101,20 @@ test("lists title, author, progress, time left and last opened, by last opened, 
   await seedUnopened(page, "Never opened");
   await page.reload();
 
-  const format = (date: Date) =>
-    page.evaluate(
-      (ms) =>
-        new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(ms),
-      date.getTime(),
-    );
   await expect(titles(page)).toHaveText(["Second", "First", "Never opened"]);
   await expect(rows(page).nth(0)).toContainText("Unknown author");
-  await expect(rows(page).nth(0)).toContainText(
-    `Opened ${await format(tuesday)}`,
-  );
-  await expect(rows(page).nth(1)).toContainText(
-    `Opened ${await format(monday)}`,
-  );
-  await expect(rows(page).nth(2)).toContainText("Not opened yet");
+  await expect(group(page, "Reading").locator(".book-title")).toHaveText([
+    "Second",
+    "First",
+  ]);
+  await expect(
+    group(page, "Not opened").getByRole("button", {
+      name: "Never opened",
+      exact: true,
+    }),
+  ).toBeVisible();
+  // No finished book, so no group for them.
+  await expect(group(page, "Finished")).toHaveCount(0);
   // Nothing read yet: 0% and the whole text's time.
   await expect(rows(page).nth(0).getByTestId("book-progress")).toHaveText("0%");
   await expect(rows(page).nth(0).getByTestId("book-left")).toHaveText(
@@ -119,7 +123,7 @@ test("lists title, author, progress, time left and last opened, by last opened, 
   await expect(rows(page).nth(1).getByTestId("book-left")).toHaveText(
     wholeTime(first),
   );
-  // Only an opened book has a progress bar.
+  // Only a book in progress has a progress bar.
   await expect(rows(page).nth(0).getByTestId("book-bar")).toHaveCount(1);
   await expect(rows(page).nth(2).getByTestId("book-bar")).toHaveCount(0);
   // A book stored before #13 shows no progress until it's read.
@@ -131,9 +135,6 @@ test("lists title, author, progress, time left and last opened, by last opened, 
   await expect(page.getByTestId("word")).toHaveText("Marley");
   await backToLibrary(page);
   await expect(titles(page)).toHaveText(["First", "Second", "Never opened"]);
-  await expect(rows(page).nth(0)).toContainText(
-    `Opened ${await format(wednesday)}`,
-  );
 });
 
 test("an opened book's bar is filled as far as its progress", async ({
@@ -155,9 +156,10 @@ test("an opened book's bar is filled as far as its progress", async ({
 
 test("Add text sits between the app name and the settings icon, in one row that fits the screen", async ({
   page,
+  hasTouch,
 }) => {
   await page.goto("/");
-  await expect(page.getByRole("list", { name: "Library" })).toBeVisible();
+  await expect(libraryRows(page).first()).toBeVisible();
   const box = async (name: string, role: "heading" | "button") =>
     (await page.getByRole(role, { name, exact: true }).boundingBox())!;
   const name = await box("Readalez", "heading");
@@ -168,7 +170,8 @@ test("Add text sits between the app name and the settings icon, in one row that 
   expect(Math.abs(middle(add) - middle(settings))).toBeLessThan(2);
   expect(add.x).toBeGreaterThanOrEqual(name.x + name.width);
   expect(settings.x).toBeGreaterThanOrEqual(add.x + add.width);
-  expect(add.height).toBeGreaterThanOrEqual(44);
+  // Finger-sized where fingers tap, smaller for a mouse.
+  expect(add.height).toBeGreaterThanOrEqual(hasTouch ? 44 : 32);
   expect(
     await page.evaluate(
       () =>
@@ -251,9 +254,11 @@ test("a second text clicked while the first opens doesn't take its place", async
 
   // Both in one task, before either has opened.
   await page.evaluate(() => {
-    const books = document.querySelectorAll<HTMLElement>(".book");
-    for (const book of books) {
-      if (/Long|Short/.test(book.textContent)) book.click();
+    for (const card of document.querySelectorAll("li.card")) {
+      const title = card.querySelector(".book-title")!.textContent;
+      if (title === "Long" || title === "Short") {
+        card.querySelector<HTMLElement>(".continue")!.click();
+      }
     }
   });
   await expect(page.getByTestId("word")).toHaveText("Three");
@@ -264,6 +269,75 @@ test("a second text clicked while the first opens doesn't take its place", async
   await expect(
     rows(page).filter({ hasText: "Short" }).getByTestId("book-progress"),
   ).toHaveText("0%");
+});
+
+test("a book's popup shows its details, opens it, and closes with ×, Escape and a click beside it", async ({
+  page,
+}) => {
+  const now = new Date("2026-11-05T10:00:00Z");
+  await page.clock.install({ time: new Date("2026-11-02T09:00:00Z") });
+  await page.goto("/");
+  await page.clock.pauseAt(new Date("2026-11-02T10:00:00Z"));
+  await save(page, "One two three. Four five six.", "First");
+  await page.getByRole("button", { name: "Next sentence" }).click();
+  await backToLibrary(page);
+  await page.clock.pauseAt(now);
+  await page.reload();
+
+  const title = page.getByRole("button", { name: "First", exact: true });
+  const popup = page.getByRole("dialog", { name: "First" });
+  await title.click();
+  await expect(popup).toContainText("Unknown author");
+  await expect(popup).toContainText("50%");
+  await expect(popup).toContainText("3 days ago");
+  await popup.getByRole("button", { name: "Close" }).click();
+  await expect(popup).toBeHidden();
+
+  await title.click();
+  await page.keyboard.press("Escape");
+  await expect(popup).toBeHidden();
+  await expect(title).toBeFocused();
+
+  await title.click();
+  await page.mouse.click(2, 2);
+  await expect(popup).toBeHidden();
+
+  // Your own books are renamed and deleted from here too.
+  await title.click();
+  await popup.getByRole("button", { name: "Rename or delete" }).click();
+  await expect(page.getByLabel("Title")).toHaveValue("First");
+  await page.getByRole("button", { name: "Cancel" }).click();
+
+  await title.click();
+  await popup.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByTestId("word")).toHaveText("Four");
+});
+
+test("every card has the same height, and its buttons are finger-sized on a touch screen", async ({
+  page,
+  hasTouch,
+}) => {
+  await page.goto("/");
+  await save(page, first, "First");
+  await backToLibrary(page);
+  await save(
+    page,
+    second,
+    "A title much too long for one line of a card, even on a wide screen, so it folds",
+  );
+  await backToLibrary(page);
+  const heights = await libraryRows(page).evaluateAll((cards) => [
+    ...new Set(
+      cards.map((el) => Math.round(el.getBoundingClientRect().height)),
+    ),
+  ]);
+  expect(heights).toHaveLength(1);
+  if (!hasTouch) return;
+  const buttons = page.locator(".continue, .options");
+  const sizes = await buttons.evaluateAll((all) =>
+    all.map((el) => el.getBoundingClientRect()).map((r) => [r.width, r.height]),
+  );
+  expect(Math.min(...sizes.flat())).toBeGreaterThanOrEqual(43.9);
 });
 
 /**

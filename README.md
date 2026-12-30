@@ -19,7 +19,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/library-dark.png">
-    <img src="docs/images/library-light.png" width="200" alt="The library: Add text and the settings icon beside the app name, the three filters with all books shown, an imported book with its progress bar at 50%, its time left and when it was opened, then built-in books not opened yet, each with its author, time left and one-line summary">
+    <img src="docs/images/library-light.png" width="200" alt="The library: Add text and the settings icon beside the app name, the three filters with all books shown, an imported book under Reading with its cover, progress bar at 50%, time left and Continue button, then built-in books under Not opened, each with its cover, author, reading time and Start button">
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/reader-dark.png">
@@ -39,7 +39,7 @@
 
 ## What works today
 
-- **24 free books to start with**, under the library's Public chip: Standard Ebooks' editions of classics from _Jekyll and Hyde_ and _Alice in Wonderland_ to _Pride and Prejudice_ and _Dracula_, each with a one-line summary. They come with the app and work offline.
+- **24 free books to start with**, under the library's Public chip: Standard Ebooks' editions of classics from _Jekyll and Hyde_ and _Alice in Wonderland_ to _Pride and Prejudice_ and _Dracula_, each with a one-line summary in its details. They come with the app and work offline.
 - **Paste a text** and start reading. Paragraphs are kept, hard-wrapped text such as Project Gutenberg's plain-text files is joined back into paragraphs, and Gutenberg's header and license are left out. The title comes from the first line, and you can change it.
 - **Import EPUB books** (EPUB 2 and 3), with their title and author. Reading starts where the author's text starts, past Gutenberg's header, the title page and the contents, and the book is finished before Gutenberg's closing license. The skipped pages stay in the chapter list. Notes marked up as notes are gathered into one Notes section, and their markers are left out of the words.
 - **One word at a time.** The focus letter is highlighted, red by default, and always lands on the same spot, so your eyes don't have to move. Very long words are split into parts ([details](SPEC.md#5-single-word-display)).
@@ -47,7 +47,7 @@
 - **Controls.** Tap the word to play or pause. Buttons change the speed and move back or forward a sentence; on a keyboard, Space, ← → and ↑ ↓ do the same. Drag the progress bar, or jump to a chapter from the chapter list.
 - **Paused view.** When you pause, the chapter's text shows below the word with the current word marked, with time left for the chapter and the book. Tap any word to start from there.
 - **Finished card.** After the last word, it shows the book's word count, your total reading time and your average speed.
-- **Library.** Your books with their author, progress, time left and when you last opened them, most recent first. Chips show only these Public books or only your own. Rename or delete a book of your own. Your place is saved as you read, so a book opens where you left off. Adding a book that's already there says so instead of making a copy.
+- **Library.** Your books in three groups, Reading, Finished and Not opened, each with a cover the app draws, its author, its time, and a button to start or continue. Tap a book for its details. Chips show only these Public books or only your own. Rename or delete a book of your own. Your place is saved as you read, so a book opens where you left off. Adding a book that's already there says so instead of making a copy.
 - **On your device.** Books are read and kept in your browser's storage on this device, never uploaded. There are no accounts.
 - **Settings.** The default speed every book opens at, the highlight colour or none, a light or dark theme or your system's, and the text size, with a sample word that shows each change. Pause tuning sets the extra time for long words, words before a pause, and the first word after play. Delete all data clears your own books, progress, settings and reading sessions from this device.
 

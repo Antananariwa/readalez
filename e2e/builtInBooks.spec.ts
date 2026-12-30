@@ -1,17 +1,22 @@
 import { expect, test, type Page } from "@playwright/test";
 import { BUILT_IN_BOOKS } from "../src/core/builtInBooks.ts";
 import { bookTimeLeft } from "../src/core/position.ts";
-import { formatDuration } from "../src/core/timeLeft.ts";
+import { formatHours } from "../src/core/readableTime.ts";
 import { DEFAULT_WPM } from "../src/core/timingValues.ts";
-import { ownRows, setVisibility } from "./helpers.ts";
+import {
+  group,
+  libraryRows,
+  openCard,
+  ownRows,
+  setVisibility,
+} from "./helpers.ts";
 
 // The built-in books (issue #17, SPEC.md features 3 and 4): listed in the
 // library from the first visit under the Public chip, permanent, imported on
 // their first open from the EPUB the service worker keeps, and readable
 // offline after the first visit.
 
-const rows = (page: Page) =>
-  page.getByRole("list", { name: "Library" }).getByRole("listitem");
+const rows = libraryRows;
 
 const titles = (page: Page) => rows(page).locator(".book-title");
 
@@ -35,13 +40,13 @@ async function waitForServiceWorker(page: Page): Promise<void> {
 
 /** Opens a built-in book and waits for the reader. */
 async function openBook(page: Page, title: string): Promise<void> {
-  await row(page, title).locator(".book").click();
+  await openCard(row(page, title));
   await expect(page.getByRole("button", { name: "Play" })).toBeVisible({
     timeout: 30_000,
   });
 }
 
-test("a fresh visit lists every built-in book as not opened, with its time left and summary, and no options", async ({
+test("a fresh visit lists every built-in book as not opened, with its reading time, its summary in the popup, and no options", async ({
   page,
 }) => {
   await page.goto("/");
@@ -53,16 +58,19 @@ test("a fresh visit lists every built-in book as not opened, with its time left 
   );
   const first = row(page, jekyll.title);
   await expect(first).toContainText(jekyll.author);
-  await expect(first).toContainText(jekyll.summary);
-  const left = formatDuration(bookTimeLeft(jekyll.reading.left, DEFAULT_WPM));
-  await expect(first.locator(".book-opened")).toHaveText(
-    `Not opened yet · ${left} left`,
+  const time = formatHours(bookTimeLeft(jekyll.reading.left, DEFAULT_WPM));
+  await expect(first.getByTestId("book-left")).toHaveText(time);
+  await expect(group(page, "Not opened").getByRole("listitem")).toHaveCount(
+    BUILT_IN_BOOKS.length,
   );
   // Progress starts with the first open.
   await expect(first.getByTestId("book-progress")).toHaveCount(0);
   await expect(first.getByTestId("book-bar")).toHaveCount(0);
-  // The summary comes after the details.
-  await expect(first.locator(".book > span").last()).toHaveText(jekyll.summary);
+  await first.locator(".book").click();
+  const popup = page.getByRole("dialog", { name: jekyll.title });
+  await expect(popup).toContainText(jekyll.summary);
+  await expect(popup).toContainText(time);
+  await expect(popup.getByRole("listitem")).toHaveText([...jekyll.genres]);
   // Built-in books can't be renamed or deleted (SPEC.md feature 3).
   await expect(page.getByRole("button", { name: /^Options for / })).toHaveCount(
     0,
@@ -126,21 +134,24 @@ test("a built-in book opens where the author's text starts, plays, and keeps its
   await page.getByRole("button", { name: "Play" }).click();
   await expect(page.getByTestId("word")).not.toHaveText("Story");
   await page.getByRole("button", { name: "Pause" }).click();
-  // Two sentences on, so the time left surely drops by whole seconds.
-  await page.getByRole("button", { name: "Next sentence" }).click();
-  await page.getByRole("button", { name: "Next sentence" }).click();
+  // Far enough on for the time left, in whole minutes, to drop.
+  await page.getByLabel("Progress").fill("5000");
   await page.getByRole("button", { name: "Back", exact: true }).click();
 
   const read = row(page, jekyll.title);
   await expect(read).toHaveCount(1);
-  await expect(read).not.toContainText("Not opened yet");
+  await expect(group(page, "Reading").getByRole("listitem")).toHaveCount(1);
+  const progress = await read.getByTestId("book-progress").textContent();
+  expect(progress).toMatch(/^[1-9]\d%$/);
   await expect(read.getByTestId("book-left")).not.toHaveText(
-    formatDuration(bookTimeLeft(jekyll.reading.left, DEFAULT_WPM)),
+    formatHours(bookTimeLeft(jekyll.reading.left, DEFAULT_WPM)),
   );
   await expect(ownRows(page)).toHaveCount(0);
 
   await page.reload();
-  await expect(row(page, jekyll.title)).not.toContainText("Not opened yet");
+  await expect(row(page, jekyll.title).getByTestId("book-progress")).toHaveText(
+    progress!,
+  );
   const origin = new URL(page.url()).origin;
   expect(urls.filter((url) => new URL(url).origin !== origin)).toEqual([]);
 });
