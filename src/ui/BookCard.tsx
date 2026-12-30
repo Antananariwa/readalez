@@ -38,6 +38,11 @@ export default function BookCard({
 }: Props) {
   const status = bookStatus(book);
   const { reading } = book;
+  const time = reading ? formatHours(bookTimeLeft(reading.left, wpm)) : null;
+  const opened =
+    book.openedAt === undefined
+      ? null
+      : `Opened ${formatAgo(book.openedAt, now)}`;
 
   return (
     <li className={isNew ? "card new" : "card"} data-status={status}>
@@ -61,29 +66,26 @@ export default function BookCard({
         {opening ? (
           <Opening title={book.title} progress={opening} />
         ) : (
-          <>
-            {status === "reading" && reading && (
-              <div className="card-progress">
-                <span className="percent" data-testid="book-progress">
-                  {progressPercent(reading.progress)}%
-                </span>
-                <ProgressMarks progress={reading.progress} />
-              </div>
-            )}
-            <p className="card-facts">
-              {status !== "finished" && reading && (
-                <span>
-                  <strong data-testid="book-left">
-                    {formatHours(bookTimeLeft(reading.left, wpm))}
-                  </strong>{" "}
-                  {status === "unopened" ? "to read" : "left"}
-                </span>
+          status === "reading" && (
+            <>
+              {reading && (
+                <div className="card-progress">
+                  <span className="percent" data-testid="book-progress">
+                    {progressPercent(reading.progress)}%
+                  </span>
+                  <ProgressMarks progress={reading.progress} />
+                </div>
               )}
-              {book.openedAt !== undefined && (
-                <span>Opened {formatAgo(book.openedAt, now)}</span>
-              )}
-            </p>
-          </>
+              <p className="card-facts">
+                {time !== null && (
+                  <span>
+                    <strong data-testid="book-left">{time}</strong> left
+                  </span>
+                )}
+                {opened !== null && <span>{opened}</span>}
+              </p>
+            </>
+          )
         )}
       </div>
       <div className="card-side">
@@ -92,33 +94,39 @@ export default function BookCard({
         ) : (
           <StatusLabel status={status} />
         )}
-        {(status === "reading" || onOptions) && (
-          <div className="card-buttons">
-            {onOptions && (
-              <button
-                type="button"
-                className="options"
-                disabled={busy}
-                aria-label={`Options for ${book.title}`}
-                onClick={onOptions}
-              >
-                ⋯
-              </button>
-            )}
-            {status === "reading" && (
-              <button
-                type="button"
-                className="continue"
-                aria-label={`Continue ${book.title}`}
-                disabled={busy}
-                onClick={onRead}
-              >
-                <PlayIcon />
-                <span>Continue</span>
-              </button>
-            )}
-          </div>
-        )}
+        <div className="card-end">
+          {onOptions && (
+            <button
+              type="button"
+              className="options"
+              disabled={busy}
+              aria-label={`Options for ${book.title}`}
+              onClick={onOptions}
+            >
+              ⋯
+            </button>
+          )}
+          {status === "reading" && (
+            <button
+              type="button"
+              className="continue"
+              aria-label={`Continue ${book.title}`}
+              disabled={busy}
+              onClick={onRead}
+            >
+              <PlayIcon />
+              <span>Continue</span>
+            </button>
+          )}
+          {status === "unopened" && time !== null && (
+            <span className="card-fact" title="Reading time">
+              <span data-testid="book-left">{time}</span>
+            </span>
+          )}
+          {status === "finished" && opened !== null && (
+            <span className="card-fact">{opened}</span>
+          )}
+        </div>
       </div>
     </li>
   );
