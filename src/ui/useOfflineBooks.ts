@@ -3,7 +3,7 @@
 // the first page load; the library shows its progress, so a reader knows
 // when the app works without a network (#17).
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { BUILT_IN_BOOKS } from "../core/builtInBooks.ts";
 import { serviceWorkerRegistration } from "./registerServiceWorker.ts";
 
@@ -19,7 +19,8 @@ export type OfflineBooks =
 /** How often to count the saved books while they download. */
 const POLL_MS = 1000;
 
-export function useOfflineBooks(): OfflineBooks {
+/** The state, and a function that hides it once "ready" has been seen. */
+export function useOfflineBooks(): [OfflineBooks, () => void] {
   const [books, setBooks] = useState<OfflineBooks>({ state: "hidden" });
 
   useEffect(() => {
@@ -86,7 +87,8 @@ export function useOfflineBooks(): OfflineBooks {
     };
   }, []);
 
-  return books;
+  const hide = useCallback(() => setBooks({ state: "hidden" }), []);
+  return [books, hide];
 }
 
 /**

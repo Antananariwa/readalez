@@ -10,9 +10,10 @@ import {
 } from "../src/core/position.ts";
 import { SAVE_EVERY_MS } from "../src/ui/useSavePosition.ts";
 import { splitText, wordText } from "../src/core/text.ts";
-import { formatDuration, timeLeft } from "../src/core/timeLeft.ts";
+import { formatHours } from "../src/core/readableTime.ts";
+import { timeLeft } from "../src/core/timeLeft.ts";
 import { DEFAULT_WPM } from "../src/core/timingValues.ts";
-import { openReader, ownRows } from "./helpers.ts";
+import { group, openCard, openReader, ownRows } from "./helpers.ts";
 
 // Saved reading positions and progress in the library (issue #13, SPEC.md
 // features 4 and 7). Playwright's clock drives the reader, so where reading
@@ -23,7 +24,6 @@ const chapter = storyOfTheDoor.paragraphs
   .map((p) => (p.kind === "verse" ? p.lines.join("\n") : p.text))
   .join("\n\n");
 const timing = timeWords(splitText(parsePaste(chapter).sections));
-const title = parsePaste(chapter).title;
 
 const frameWord = (page: Page) => page.getByTestId("word");
 const marked = (page: Page) => page.getByTestId("current-word");
@@ -47,12 +47,12 @@ async function expectProgress(page: Page, index: number): Promise<void> {
     `${progressPercent(index / timing.words.length)}%`,
   );
   await expect(row(page).getByTestId("book-left")).toHaveText(
-    formatDuration(timeLeft(timing, index, DEFAULT_WPM).book),
+    formatHours(timeLeft(timing, index, DEFAULT_WPM).book),
   );
 }
 
 async function openBook(page: Page): Promise<void> {
-  await row(page).getByText(title, { exact: true }).click();
+  await openCard(row(page));
   await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
 }
 
@@ -160,18 +160,20 @@ test("the last word marks the book finished; Start over clears it", async ({
   await page.getByRole("button", { name: "Play" }).click();
   await page.clock.runFor(10_000);
   await page.getByRole("button", { name: "Back to library" }).click();
-  await expect(row(page).getByTestId("book-progress")).toHaveText("Finished");
+  await expect(group(page, "Finished").getByRole("listitem")).toHaveCount(1);
   await expect(row(page).getByTestId("book-left")).toHaveCount(0);
+  await expect(row(page).getByTestId("book-bar")).toHaveCount(0);
 
   await page.reload();
-  await expect(row(page).getByTestId("book-progress")).toHaveText("Finished");
+  await expect(group(page, "Finished").getByRole("listitem")).toHaveCount(1);
   // A finished book opens on its Finished card.
-  await row(page).getByText("One two three. Four five six.").click();
+  await openCard(row(page));
   await expect(page.getByRole("heading", { name: "Finished" })).toBeVisible();
   await page.getByRole("button", { name: "Start over" }).click();
   await expect(frameWord(page)).toHaveText("One");
   await backToLibrary(page);
   await expect(row(page).getByTestId("book-progress")).toHaveText("0%");
+  await expect(row(page).getByTestId("book-bar")).toHaveCount(1);
 });
 
 /** The position stored for the only book, read straight from IndexedDB. */

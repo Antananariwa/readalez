@@ -40,7 +40,7 @@ export interface BuiltInBook {
   author: string;
   /** Standard Ebooks' one-line summary (`schema:abstract`). */
   summary: string;
-  /** Standard Ebooks' genres (`schema:genre`), for filters after v1. */
+  /** Standard Ebooks' genres (`schema:genre`), for its cover and its details. */
   genres: string[];
   /** Where reading starts, with its progress and time left. */
   reading: Reading;
@@ -51,6 +51,14 @@ export type BookSource = "public" | "mine";
 
 export function bookSource(book: BookInfo): BookSource {
   return book.builtIn === undefined ? "mine" : "public";
+}
+
+/** How far the reader is with a book, as its status label shows it (#101). */
+export type BookStatus = "unopened" | "reading" | "finished";
+
+export function bookStatus(book: BookInfo): BookStatus {
+  if (book.openedAt === undefined) return "unopened";
+  return book.reading?.finished ? "finished" : "reading";
 }
 
 /**
@@ -101,4 +109,34 @@ export function libraryOrder(books: readonly BookInfo[]): BookInfo[] {
     if (b.openedAt !== undefined) return 1;
     return a.title.localeCompare(b.title);
   });
+}
+
+/** The library's groups, in the order they show. */
+const GROUPS: readonly BookStatus[] = ["reading", "finished", "unopened"];
+
+export interface BookGroup {
+  status: BookStatus;
+  books: BookInfo[];
+}
+
+/**
+ * The books in groups by status (#101), each in the library's order, without
+ * the empty groups. A book just imported comes first in its group, so it
+ * shows.
+ */
+export function libraryGroups(
+  books: readonly BookInfo[],
+  newId: string | null,
+): BookGroup[] {
+  const sorted = libraryOrder(books);
+  return GROUPS.map((status) => {
+    const group = sorted.filter((book) => bookStatus(book) === status);
+    return {
+      status,
+      books: [
+        ...group.filter((book) => book.id === newId),
+        ...group.filter((book) => book.id !== newId),
+      ],
+    };
+  }).filter((group) => group.books.length > 0);
 }

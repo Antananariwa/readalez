@@ -42,16 +42,33 @@ export async function openReader(
   await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
 }
 
+/** One of the library's groups, by its heading (SPEC.md feature 4). */
+export function group(
+  page: Page,
+  name: "Reading" | "Finished" | "Not opened",
+): Locator {
+  return page.getByRole("list", { name: new RegExp(`^${name} \\d+$`) });
+}
+
+/** Every book's card in the library, whatever its group. */
+export function libraryRows(page: Page): Locator {
+  return page.locator("li.card");
+}
+
 /**
- * The library's rows for your own books, leaving out the built-in books
+ * The library's cards for your own books, leaving out the built-in books
  * listed from the first visit (SPEC.md feature 3): those have no options
  * button, since they can't be renamed or deleted.
  */
 export function ownRows(page: Page): Locator {
-  return page
-    .getByRole("list", { name: "Library" })
-    .getByRole("listitem")
-    .filter({ has: page.getByRole("button", { name: /^Options for / }) });
+  return libraryRows(page).filter({
+    has: page.getByRole("button", { name: /^Options for / }),
+  });
+}
+
+/** Opens a card's book in the reader with its Start or Continue button. */
+export function openCard(card: Locator): Promise<void> {
+  return card.getByRole("button", { name: /^(Start|Continue) / }).click();
 }
 
 /** Stands in for the page being hidden or shown, by faking its state. */

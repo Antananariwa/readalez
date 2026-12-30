@@ -10,7 +10,13 @@ import {
 import { splitText } from "../src/core/text.ts";
 import { formatDuration } from "../src/core/timeLeft.ts";
 import { DEFAULT_WPM } from "../src/core/timingValues.ts";
-import { openReader, ownRows, setVisibility } from "./helpers.ts";
+import {
+  group,
+  openCard,
+  openReader,
+  ownRows,
+  setVisibility,
+} from "./helpers.ts";
 
 // Reading sessions (issue #20, SPEC.md features 7, 8 and 10): stored on the
 // device as words play, and totalled on the Finished card. The recording
@@ -114,9 +120,7 @@ test("the issue's run: one pause and one jump back, read to the Finished card", 
   await expectTotals(page, sessions);
 
   await button(page, "Back to library").click();
-  await expect(ownRows(page).getByTestId("book-progress")).toHaveText(
-    "Finished",
-  );
+  await expect(group(page, "Finished").getByRole("listitem")).toHaveCount(1);
 });
 
 test("the Finished card adds up every read of the book, also when reopened", async ({
@@ -132,7 +136,7 @@ test("the Finished card adds up every read of the book, also when reopened", asy
   await expectTotals(page, sessions);
 
   await button(page, "Back to library").click();
-  await ownRows(page).locator(".book").click();
+  await openCard(ownRows(page));
   await expect(page.getByRole("heading", { name: "Finished" })).toBeVisible();
   await expectTotals(page, sessions);
 });

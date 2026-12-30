@@ -88,7 +88,7 @@ export default function App() {
    */
   const [source, setSource] = useState<LibraryFilter>("all");
   /** Kept here, so it goes on counting while a book is open. */
-  const offline = useOfflineBooks();
+  const [offline, hideOffline] = useOfflineBooks();
 
   const reload = useCallback(() => {
     listBooks().then(
@@ -164,7 +164,7 @@ export default function App() {
       title,
       author,
       addedAt: Date.now(),
-      // So the library shows 0% and the whole time left at once.
+      // So the library shows the whole time left at once.
       reading: readingState(
         timing,
         progressTable(timing),
@@ -299,6 +299,7 @@ export default function App() {
       source={source}
       onSource={setSource}
       offline={offline}
+      onHideOffline={hideOffline}
       wpm={settings.wpm}
       onAdd={() => {
         setNewId(null);

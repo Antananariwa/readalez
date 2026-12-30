@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { testEpub } from "../src/core/epub/testZip.ts";
-import { goToAddText, ownRows } from "./helpers.ts";
+import { goToAddText, libraryRows, openCard, ownRows } from "./helpers.ts";
 
 // EPUB import (issue #14, SPEC.md feature 2): Import EPUB opens the file
 // picker, and the book picked is added with its metadata and shown in the
@@ -29,6 +29,13 @@ test("imports an EPUB into the library with its title and author, marked New unt
   await expect(row.locator(".book-title")).toHaveText(["A Christmas Carol"]);
   await expect(row.locator(".book-author")).toHaveText(["Charles Dickens"]);
   await expect(row.getByText("New", { exact: true })).toBeVisible();
+  // The same words as the built-in edition, so the same book: it keeps that
+  // one's genres, which its cover comes from.
+  await row.locator(".book").click();
+  await expect(page.getByRole("dialog").getByRole("listitem")).not.toHaveCount(
+    0,
+  );
+  await page.keyboard.press("Escape");
 
   await page.reload();
   await expect(row.locator(".book-title")).toHaveText(["A Christmas Carol"]);
@@ -37,7 +44,7 @@ test("imports an EPUB into the library with its title and author, marked New unt
 
 test("the New mark goes once the book is opened", async ({ page }) => {
   await importCarol(page);
-  await rows(page).locator(".book").click();
+  await openCard(rows(page));
 
   // Where the author's text starts: the preface, after the title page and
   // imprint (#15).
@@ -110,7 +117,7 @@ test("a file that isn't an EPUB shows a message and adds nothing", async ({
   await expect(page.getByRole("status")).toHaveText("Couldn't read this EPUB.");
 
   await page.getByRole("button", { name: "Back" }).click();
-  await expect(page.getByRole("list", { name: "Library" })).toBeVisible();
+  await expect(libraryRows(page).first()).toBeVisible();
   await expect(rows(page)).toHaveCount(0);
 });
 
@@ -152,7 +159,7 @@ test("a copy-protected EPUB shows the DRM message and adds nothing", async ({
   );
 
   await page.getByRole("button", { name: "Back" }).click();
-  await expect(page.getByRole("list", { name: "Library" })).toBeVisible();
+  await expect(libraryRows(page).first()).toBeVisible();
   await expect(rows(page)).toHaveCount(0);
 });
 
@@ -169,7 +176,7 @@ test("an EPUB with a damaged file inside shows a message and adds nothing", asyn
   await expect(page.getByRole("status")).toHaveText("Couldn't read this EPUB.");
 
   await page.getByRole("button", { name: "Back" }).click();
-  await expect(page.getByRole("list", { name: "Library" })).toBeVisible();
+  await expect(libraryRows(page).first()).toBeVisible();
   await expect(rows(page)).toHaveCount(0);
 });
 
