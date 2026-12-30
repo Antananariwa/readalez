@@ -344,9 +344,14 @@ button {
   list-style: none;
 }
 
-/* A small cover, the text, and the label and the buttons at the right. */
+/* Every card has the same parts in the same places, whatever its status: a
+   small cover; the title and author; the time and the label at the top right,
+   the buttons at the bottom right; and the bar of a book in progress along the
+   bottom. A card adapts to its own width, not the screen's: with two columns, a
+   tablet's cards are as narrow as a phone's. */
 .card {
   --cover: 2.75rem;
+  container: card / inline-size;
   position: relative;
   display: flex;
   gap: 0.75rem;
@@ -355,10 +360,6 @@ button {
   padding: 0.5rem 0.625rem 0.5rem 0.5rem;
   background: var(--surface);
   border-radius: 0.625rem;
-}
-
-.card[data-status="reading"] {
-  --cover: 4rem;
 }
 
 .card.new {
@@ -374,11 +375,62 @@ button {
   width: var(--cover);
 }
 
-.card-text {
-  display: flex;
+.card-body {
+  display: grid;
   flex: 1;
-  flex-direction: column;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  column-gap: 0.75rem;
   min-width: 0;
+}
+
+/* A fixed right side, so the bars are equally long and can be compared. */
+.with-bar .card-body {
+  grid-template-columns: minmax(0, 1fr) 11rem;
+}
+
+.card-text {
+  grid-row: 1 / 3;
+  min-width: 0;
+}
+
+.with-bar .card-text {
+  grid-row: 1;
+}
+
+.card-status {
+  display: flex;
+  grid-row: 1;
+  grid-column: 2;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  height: 1.375rem;
+}
+
+.card-fact {
+  color: var(--soft);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Spans both rows, so its height adds nothing to a card with a bar. */
+.card-end {
+  display: flex;
+  grid-row: 1 / 3;
+  grid-column: 2;
+  align-items: flex-end;
+  align-self: end;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  /* The buttons' undrawn edge reaches into the card's. */
+  margin: 0 calc(-1 * var(--edge)) calc(-1 * var(--edge)) 0;
+}
+
+/* Above the title's ::after. */
+.card-end button {
+  position: relative;
 }
 
 .book-title {
@@ -402,7 +454,7 @@ button {
   cursor: pointer;
 }
 
-.card[data-status="reading"] .book {
+.with-bar .book {
   -webkit-line-clamp: 1;
 }
 
@@ -436,7 +488,12 @@ button {
   display: flex;
   align-items: center;
   gap: 0.625rem;
-  margin-top: auto;
+}
+
+.card .card-progress {
+  grid-row: 2;
+  grid-column: 1;
+  align-self: end;
 }
 
 .percent {
@@ -446,6 +503,14 @@ button {
   line-height: 1.3;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
+}
+
+.card .percent {
+  min-width: 2.375rem;
+  color: var(--accent);
+  font-size: 0.875rem;
+  line-height: 1;
+  letter-spacing: 0;
 }
 
 /* Twenty-five blocks, 4% each, so it can't pass for a card's edge. The length
@@ -466,31 +531,6 @@ button {
   display: block;
   height: 100%;
   background: #ff2d43;
-}
-
-.card-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 0.875rem;
-  margin-top: auto;
-  color: var(--soft);
-  font-size: 0.8125rem;
-  line-height: 1.5;
-}
-
-.card-progress + .card-facts {
-  margin-top: 0;
-}
-
-.card-facts strong {
-  color: var(--text);
-}
-
-.card-side {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  align-items: flex-end;
 }
 
 .status-label {
@@ -517,33 +557,6 @@ button {
   background: var(--new);
 }
 
-.card-end {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  margin-top: auto;
-}
-
-/* Above the title's ::after. */
-.card-end button {
-  position: relative;
-}
-
-/* At the bottom right: a book's reading time, or when a finished one was
-   opened. In the status's colour, so it doesn't compete with the title. */
-.card-fact {
-  color: var(--accent);
-  font-size: 0.875rem;
-  font-weight: 600;
-  line-height: 1.375rem;
-  white-space: nowrap;
-}
-
-/* Taller than the text beside it, which stays where it is without it. */
-.card:not([data-status="reading"]) .options {
-  margin: calc((1.375rem - var(--target)) / 2) 0;
-}
-
 .library .continue {
   display: inline-flex;
   align-items: center;
@@ -557,6 +570,19 @@ button {
   font-size: 0.875rem;
   font-weight: 700;
   cursor: pointer;
+}
+
+/* Continue and Start on a card: equally wide, and only Continue is red. */
+.card .continue {
+  width: 6.25rem;
+  min-height: calc(var(--target) - 4px);
+  padding: 0;
+  font-size: 0.8125rem;
+}
+
+.card .start {
+  color: var(--text);
+  background-color: light-dark(#d5dbe5, rgb(255 255 255 / 11%));
 }
 
 .options {
@@ -576,46 +602,59 @@ button {
   cursor: default;
 }
 
-/* On a phone, Continue is its icon, and a book in progress has no label: its
-   title needs the room. */
-@media (max-width: 30rem) {
-  .card .continue {
-    /* Its empty edge reaches into the card's. */
-    margin: 0 calc(-1 * var(--edge)) calc(-1 * var(--edge)) 0;
+/* On a narrow card the label and the button are their icons, which leaves the
+   title its width. The group's heading has the status in words. */
+@container card (max-width: 28rem) {
+  .with-bar .card-body {
+    grid-template-columns: minmax(0, 1fr) 6.25rem;
+  }
+
+  .card-status {
+    gap: 0.375rem;
+  }
+
+  .card-fact {
+    font-size: 0.75rem;
+  }
+
+  .card .status-label:not(.new-label) {
+    justify-content: center;
+    width: 1.375rem;
+    height: 1.25rem;
     padding: 0;
+  }
+
+  /* Still read out. */
+  .card .status-label > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .card .continue {
+    width: var(--target);
+    min-height: var(--target);
     border-radius: 50%;
   }
 
-  .card .continue span,
-  .card[data-status="reading"] .status-label {
+  .card .continue span {
     display: none;
-  }
-
-  /* Leaves the title its width. */
-  .card .status-label,
-  .card-fact {
-    font-size: 0.6875rem;
-  }
-
-  .card .status-label {
-    padding: 0 0.375rem;
-    line-height: 1.25rem;
-  }
-
-  .card[data-status="unopened"] .card-fact {
-    font-size: 0.8125rem;
   }
 }
 
 /* The bar on a built-in book while its first open imports it (feature 3). */
 .book-opening {
   display: flex;
-  flex: 1;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 0.25rem;
+  grid-row: 2;
+  grid-column: 1;
+  align-items: center;
+  align-self: end;
+  gap: 0.625rem;
   font-size: 0.8125rem;
   font-weight: 600;
+  line-height: 1;
 }
 
 .library progress {
@@ -1077,6 +1116,10 @@ button {
 
   .library .continue:hover:enabled {
     background-color: #e8203a;
+  }
+
+  .library .start:hover:enabled {
+    background-color: light-dark(#c3cbd8, rgb(255 255 255 / 20%));
   }
 
   .options:hover,

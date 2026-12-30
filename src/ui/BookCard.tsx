@@ -44,55 +44,69 @@ export default function BookCard({
       ? null
       : `Opened ${formatAgo(book.openedAt, now)}`;
 
+  const action = status === "reading" ? "Continue" : "Start";
+  const inProgress = status === "reading" && reading !== undefined;
+
   return (
-    <li className={isNew ? "card new" : "card"} data-status={status}>
+    <li
+      className={[
+        "card",
+        isNew && "new",
+        // Its bottom line holds a bar, so the title gets one line.
+        (inProgress || opening) && "with-bar",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+      data-status={status}
+    >
       <div className="card-cover">
         <BookCover book={book} />
       </div>
-      <div className="card-text">
-        <h3 className="book-title">
-          {/* Its ::after covers the card, so a click anywhere opens it. */}
-          <button
-            type="button"
-            className="book"
-            aria-haspopup="dialog"
-            disabled={busy}
-            onClick={onDetails}
-          >
-            {book.title}
-          </button>
-        </h3>
-        <p className="book-author">{book.author}</p>
+      <div className="card-body">
+        <div className="card-text">
+          <h3 className="book-title">
+            {/* Its ::after covers the card, so a click anywhere opens it. */}
+            <button
+              type="button"
+              className="book"
+              aria-haspopup="dialog"
+              disabled={busy}
+              onClick={onDetails}
+            >
+              {book.title}
+            </button>
+          </h3>
+          <p className="book-author">{book.author}</p>
+        </div>
+        <div className="card-status">
+          {status === "finished"
+            ? opened !== null && <span className="card-fact">{opened}</span>
+            : time !== null && (
+                <span
+                  className="card-fact"
+                  title={status === "reading" ? "Time left" : "Reading time"}
+                  data-testid="book-left"
+                >
+                  {time}
+                </span>
+              )}
+          {isNew ? (
+            <span className="status-label new-label">New</span>
+          ) : (
+            <StatusLabel status={status} />
+          )}
+        </div>
         {opening ? (
           <Opening title={book.title} progress={opening} />
         ) : (
-          status === "reading" && (
-            <>
-              {reading && (
-                <div className="card-progress">
-                  <span className="percent" data-testid="book-progress">
-                    {progressPercent(reading.progress)}%
-                  </span>
-                  <ProgressMarks progress={reading.progress} />
-                </div>
-              )}
-              <p className="card-facts">
-                {time !== null && (
-                  <span>
-                    <strong data-testid="book-left">{time}</strong> left
-                  </span>
-                )}
-                {opened !== null && <span>{opened}</span>}
-              </p>
-            </>
+          inProgress && (
+            <div className="card-progress">
+              <span className="percent" data-testid="book-progress">
+                {progressPercent(reading.progress)}%
+              </span>
+              <ProgressMarks progress={reading.progress} />
+            </div>
           )
-        )}
-      </div>
-      <div className="card-side">
-        {isNew ? (
-          <span className="status-label new-label">New</span>
-        ) : (
-          <StatusLabel status={status} />
         )}
         <div className="card-end">
           {onOptions && (
@@ -106,26 +120,16 @@ export default function BookCard({
               ⋯
             </button>
           )}
-          {status === "reading" && (
-            <button
-              type="button"
-              className="continue"
-              aria-label={`Continue ${book.title}`}
-              disabled={busy}
-              onClick={onRead}
-            >
-              <PlayIcon />
-              <span>Continue</span>
-            </button>
-          )}
-          {status === "unopened" && time !== null && (
-            <span className="card-fact" title="Reading time">
-              <span data-testid="book-left">{time}</span>
-            </span>
-          )}
-          {status === "finished" && opened !== null && (
-            <span className="card-fact">{opened}</span>
-          )}
+          <button
+            type="button"
+            className={status === "reading" ? "continue" : "continue start"}
+            aria-label={`${action} ${book.title}`}
+            disabled={busy}
+            onClick={onRead}
+          >
+            <PlayIcon />
+            <span>{action}</span>
+          </button>
         </div>
       </div>
     </li>

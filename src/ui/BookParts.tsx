@@ -35,7 +35,7 @@ export function StatusLabel({ status }: { status: BookStatus }) {
   return (
     <span className="status-label">
       <StatusIcon status={status} />
-      {STATUS_NAMES[status]}
+      <span>{STATUS_NAMES[status]}</span>
     </span>
   );
 }
