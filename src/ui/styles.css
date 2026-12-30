@@ -173,8 +173,10 @@ button {
   --control-hover: light-dark(#dfe3ea, #343842);
   --popup: light-dark(#ffffff, #1b1c20);
   --new: #ffc933;
-  /* The least height of what a finger taps; smaller for a mouse, below. */
+  /* The least height of what a finger taps, with an edge that isn't drawn, so
+     it looks smaller. For a mouse, below, neither is needed. */
   --target: 44px;
+  --edge: 5px;
   max-width: 72rem;
   padding: 0.75rem 1rem 3rem;
 }
@@ -182,12 +184,21 @@ button {
 @media (hover: hover) and (pointer: fine) {
   .library {
     --target: 34px;
+    --edge: 0px;
   }
 }
 
 .library :focus-visible {
   outline: 2px solid light-dark(#1d4ed8, #ffffff);
   outline-offset: 2px;
+}
+
+.library .add,
+.sources button,
+.card .continue {
+  border: var(--edge) solid transparent;
+  border-radius: calc(0.5rem + var(--edge));
+  background-clip: padding-box;
 }
 
 /* One row on a PC; on a phone the filters take a row of their own. */
@@ -219,9 +230,7 @@ button {
   min-height: var(--target);
   padding: 0 0.875rem;
   color: var(--background);
-  background: var(--text);
-  border: none;
-  border-radius: 0.5rem;
+  background-color: var(--text);
   font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
@@ -239,9 +248,7 @@ button {
   min-height: var(--target);
   padding: 0 0.75rem;
   color: var(--soft);
-  background: none;
-  border: none;
-  border-radius: 0.5rem;
+  background-color: transparent;
   font-size: 0.875rem;
   font-weight: 600;
   white-space: nowrap;
@@ -250,7 +257,7 @@ button {
 
 .sources button[aria-pressed="true"] {
   color: var(--text);
-  background: var(--control-hover);
+  background-color: var(--control-hover);
 }
 
 @media (min-width: 40rem) {
@@ -484,7 +491,6 @@ button {
   flex: none;
   flex-direction: column;
   align-items: flex-end;
-  justify-content: space-between;
 }
 
 .status-label {
@@ -517,6 +523,7 @@ button {
   display: flex;
   align-items: center;
   gap: 0.25rem;
+  margin-top: auto;
 }
 
 .library .continue {
@@ -528,9 +535,7 @@ button {
   min-height: var(--target);
   padding: 0 0.875rem;
   color: #ffffff;
-  background: #d3152c;
-  border: none;
-  border-radius: 0.5rem;
+  background-color: #d3152c;
   font-size: 0.875rem;
   font-weight: 700;
   cursor: pointer;
@@ -557,6 +562,8 @@ button {
    status. */
 @media (max-width: 30rem) {
   .card .continue {
+    /* Its empty edge reaches into the card's. */
+    margin: 0 calc(-1 * var(--edge)) calc(-1 * var(--edge)) 0;
     padding: 0;
     border-radius: 50%;
   }
@@ -564,14 +571,6 @@ button {
   .card .continue span,
   .card .status-label:not(.new-label) {
     display: none;
-  }
-
-  .card-side {
-    justify-content: flex-end;
-  }
-
-  .card.new .card-side {
-    justify-content: space-between;
   }
 }
 
@@ -908,6 +907,8 @@ button {
 .details .continue {
   min-height: 2.75rem;
   padding: 0 1.5rem;
+  border: none;
+  border-radius: 0.5rem;
   font-size: 1rem;
 }
 
@@ -1042,7 +1043,7 @@ button {
   }
 
   .library .continue:hover:enabled {
-    background: #e8203a;
+    background-color: #e8203a;
   }
 
   .options:hover,
