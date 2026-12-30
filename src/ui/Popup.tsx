@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import type { BookStatus } from "../core/library.ts";
 
 /**
  * A dialog over the library that closes with its ×, Escape or a click
@@ -7,12 +8,15 @@ import { useEffect, useRef, type ReactNode } from "react";
 export default function Popup({
   className,
   labelledBy,
+  status,
   onClose,
   children,
 }: {
   className: string;
   /** The ID of its heading. */
   labelledBy: string;
+  /** The status of the book it shows, which colours it. */
+  status?: BookStatus;
   onClose: () => void;
   children: ReactNode;
 }) {
@@ -35,6 +39,7 @@ export default function Popup({
       ref={ref}
       className={`popup ${className}`}
       aria-labelledby={labelledBy}
+      data-status={status}
       onClose={onClose}
       onPointerDown={(event) => {
         pressedOutside.current = event.target === event.currentTarget;

@@ -52,11 +52,16 @@ export default function BookDetails({
   const { reading, openedAt } = book;
 
   return (
-    <Popup className="details" labelledBy="details-title" onClose={onClose}>
+    <Popup
+      className="details"
+      labelledBy="details-title"
+      status={status}
+      onClose={onClose}
+    >
       <div className="details-cover">
         <BookCover book={book} />
       </div>
-      <div className="details-text" data-status={status}>
+      <div className="details-text">
         <StatusLabel status={status} />
         <h2 id="details-title">{book.title}</h2>
         <p className="details-author">{book.author}</p>
