@@ -31,7 +31,7 @@ React components, and the code that uses the page, the browser's storage and the
 - **Reader:** `Reader.tsx` holds the reader and its controls. `WordFrame.tsx` draws the word frame, and `PausedText.tsx` the paused view. `usePlayback.ts` holds the playback state and controls (`PlaybackControls`) and runs the `requestAnimationFrame` loop that drives `schedule.ts`.
 - **Storage and import:** `storage.ts` keeps the library in IndexedDB (ADR 0007), positions (ADR 0008) and reading sessions (ADR 0016) included, and the settings in localStorage (ADR 0015). `importEpub.ts` reads an EPUB file with import progress (`readEpub`), for an import and for a built-in book's first open (ADR 0011).
 - **Offline:** `registerServiceWorker.ts` registers the service worker that `vite-plugin-pwa` builds from `vite.config.ts`. The same config writes the web app manifest and precaches the built-in books (ADR 0014, ADR 0011).
-- `styles.css` holds the layout, including where the focus point sits, the light and dark themes, the highlight colours and the text sizes. An inline script in `index.html` sets a theme chosen in Settings before the first paint (ADR 0015).
+- `styles.css` holds the layout, including where the focus point sits, the colours, the highlight colours and the text sizes. `index.html` tells the browser the page is dark, so what the browser draws itself is dark too.
 
 ### Other folders
 

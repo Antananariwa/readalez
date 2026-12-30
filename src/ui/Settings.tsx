@@ -5,11 +5,9 @@ import {
   HIGHLIGHTS,
   SAMPLE,
   TEXT_SIZES,
-  THEMES,
   type Highlight,
   type Settings as SettingsValues,
   type TextSize,
-  type Theme,
 } from "../core/settings.ts";
 import { splitText } from "../core/text.ts";
 import { stepSpeed, type TimingValues } from "../core/timingValues.ts";
@@ -40,16 +38,9 @@ const HIGHLIGHT_NAMES: Record<Highlight, string> = {
   off: "Off",
 };
 
-const THEME_NAMES: Record<Theme, string> = {
-  system: "System",
-  light: "Light",
-  dark: "Dark",
-};
-
 /**
  * Settings (SPEC.md feature 8): a sample word at the top, then the default
- * speed, the highlight colour, the theme, the text size, pause tuning and
- * Delete all data.
+ * speed, the highlight colour, the text size, pause tuning and Delete all data.
  * Each change applies and is stored at once. A ? beside a setting opens a
  * popup that explains it.
  */
@@ -136,20 +127,6 @@ export default function Settings({
           }))}
           value={settings.highlight}
           onPick={(highlight) => change({ highlight })}
-        />
-      </section>
-      <section className="setting">
-        <div className="setting-head">
-          <h2>Theme</h2>
-        </div>
-        <Choices
-          label="Theme"
-          options={THEMES.map((value) => ({
-            value,
-            name: THEME_NAMES[value],
-          }))}
-          value={settings.theme}
-          onPick={(theme) => change({ theme })}
         />
       </section>
       <section className="setting">

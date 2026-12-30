@@ -62,70 +62,55 @@ test("tapping the frame plays and pauses at #7's durations", async ({
   await expect(word).toHaveText("Go");
 });
 
-for (const colorScheme of ["light", "dark"] as const) {
-  test.describe(`in the ${colorScheme} theme`, () => {
-    test.use({ colorScheme });
+test("plays three paragraphs in order with the focus letter on a fixed spot", async ({
+  page,
+}) => {
+  const timing = timeWords(splitText(parsePaste(threeParagraphs).sections));
+  expect(timing.words.length).toBeGreaterThanOrEqual(50);
+  await openReader(page, threeParagraphs);
 
-    test("plays three paragraphs in order with the focus letter on a fixed spot", async ({
-      page,
-    }) => {
-      const timing = timeWords(splitText(parsePaste(threeParagraphs).sections));
-      expect(timing.words.length).toBeGreaterThanOrEqual(50);
-      await openReader(page, threeParagraphs);
+  const word = page.getByTestId("word");
+  await page.getByRole("button", { name: "Play" }).click();
+  const advanceTo = stopwatch(page);
+  const durations: number[] = [];
+  const centres: number[] = [];
+  let frame = { left: 0, right: 0 };
+  let start = 0;
+  for (let i = 0; i < timing.words.length; i++) {
+    const duration = wordDuration(timing, i, DEFAULT_WPM, i === 0);
+    // Shown from just after its start to just before its end.
+    for (const at of [start + 30, start + duration - 30]) {
+      await advanceTo(at);
+      await expect(word).toHaveText(wordText(timing.words[i]!));
+    }
+    const measures = await measure(page);
+    centres.push(measures.focus, ...measures.ticks);
+    frame = measures.frame;
+    durations.push(duration);
+    start += duration;
+  }
 
-      const background = await page.evaluate(
-        () => getComputedStyle(document.documentElement).backgroundColor,
-      );
-      expect(background).toBe(
-        colorScheme === "light" ? "rgb(255, 255, 255)" : "rgb(18, 18, 18)",
-      );
+  // Every centre sits on the focus point.
+  const point = frame.left + FOCUS_POINT * (frame.right - frame.left);
+  for (const centre of centres) {
+    expect(Math.abs(centre - point)).toBeLessThanOrEqual(1);
+  }
 
-      const word = page.getByTestId("word");
-      await page.getByRole("button", { name: "Play" }).click();
-      const advanceTo = stopwatch(page);
-      const durations: number[] = [];
-      const centres: number[] = [];
-      let frame = { left: 0, right: 0 };
-      let start = 0;
-      for (let i = 0; i < timing.words.length; i++) {
-        const duration = wordDuration(timing, i, DEFAULT_WPM, i === 0);
-        // Shown from just after its start to just before its end.
-        for (const at of [start + 30, start + duration - 30]) {
-          await advanceTo(at);
-          await expect(word).toHaveText(wordText(timing.words[i]!));
-        }
-        const measures = await measure(page);
-        centres.push(measures.focus, ...measures.ticks);
-        frame = measures.frame;
-        durations.push(duration);
-        start += duration;
-      }
+  // Paragraph ends pause longer than sentence ends.
+  const ends = timing.words.flatMap((w, i) => (w.end ? [i] : []));
+  expect(ends).toHaveLength(3);
+  const paragraphEnd = durations[ends[0]!]!;
+  const sentenceEnd =
+    durations[timing.words.findIndex((w) => wordText(w) === "door?”")];
+  expect(sentenceEnd).toBeGreaterThan(durations[1]!);
+  expect(paragraphEnd).toBeGreaterThan(sentenceEnd!);
 
-      // Every centre sits on the focus point.
-      const point = frame.left + FOCUS_POINT * (frame.right - frame.left);
-      for (const centre of centres) {
-        expect(Math.abs(centre - point)).toBeLessThanOrEqual(1);
-      }
-
-      // Paragraph ends pause longer than sentence ends.
-      const ends = timing.words.flatMap((w, i) => (w.end ? [i] : []));
-      expect(ends).toHaveLength(3);
-      const paragraphEnd = durations[ends[0]!]!;
-      const sentenceEnd =
-        durations[timing.words.findIndex((w) => wordText(w) === "door?”")];
-      expect(sentenceEnd).toBeGreaterThan(durations[1]!);
-      expect(paragraphEnd).toBeGreaterThan(sentenceEnd!);
-
-      // Reading stops after the last word, on the Finished card (#11).
-      await advanceTo(start - 30);
-      await expect(word).toHaveText(wordText(timing.words.at(-1)!));
-      await advanceTo(start + 100);
-      await expect(
-        page.getByRole("heading", { name: "Finished" }),
-      ).toBeVisible();
-    });
-  });
-}
+  // Reading stops after the last word, on the Finished card (#11).
+  await advanceTo(start - 30);
+  await expect(word).toHaveText(wordText(timing.words.at(-1)!));
+  await advanceTo(start + 100);
+  await expect(page.getByRole("heading", { name: "Finished" })).toBeVisible();
+});
 
 test.describe("in a narrow viewport", () => {
   test.use({ viewport: { width: 375, height: 667 } });

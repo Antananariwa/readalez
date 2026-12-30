@@ -10,29 +10,14 @@
 </p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/playing-dark.gif">
-    <img src="docs/images/playing-light.gif" width="375" alt="Words from Alice's Adventures in Wonderland playing one at a time at 300 words per minute, each with its focus letter in red on the same spot, below the speed and sentence buttons">
-  </picture>
+  <img src="docs/images/playing.gif" width="375" alt="Words from Alice's Adventures in Wonderland playing one at a time at 300 words per minute, each with its focus letter in red on the same spot, below the speed and sentence buttons">
 </p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/library-dark.png">
-    <img src="docs/images/library-light.png" width="200" alt="The library: Add text and the settings icon beside the app name, the three filters with all books shown, an imported book under Reading with its cover, progress bar at 50%, time left and Continue button, then built-in books under Not opened, each with its cover, author, reading time and Start button">
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/reader-dark.png">
-    <img src="docs/images/reader-light.png" width="200" alt="The reader while playing: the speed and sentence buttons, one word in its frame below them, and the progress bar at the bottom">
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/paused-dark.png">
-    <img src="docs/images/paused-light.png" width="200" alt="The reader paused: the word in its frame, the chapter's text below with the current word marked, and time left for the chapter and the book at the bottom">
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/chapters-dark.png">
-    <img src="docs/images/chapters-light.png" width="200" alt="The chapter list: the skipped front matter, marked skipped, then the chapters, with the current one highlighted">
-  </picture>
+  <img src="docs/images/library.png" width="200" alt="The library: Add text and the settings icon beside the app name, the three filters with all books shown, an imported book under Reading with its cover, progress bar at 50%, time left and Continue button, then built-in books under Not opened, each with its cover, author, reading time and Start button">
+  <img src="docs/images/reader.png" width="200" alt="The reader while playing: the speed and sentence buttons, one word in its frame below them, and the progress bar at the bottom">
+  <img src="docs/images/paused.png" width="200" alt="The reader paused: the word in its frame, the chapter's text below with the current word marked, and time left for the chapter and the book at the bottom">
+  <img src="docs/images/chapters.png" width="200" alt="The chapter list: the skipped front matter, marked skipped, then the chapters, with the current one highlighted">
 </p>
 
 <p align="center"><sub>Library, playing, paused and the chapter list, at phone size. The book is Project Gutenberg's <i>Alice's Adventures in Wonderland</i>, one of the <a href="tests/fixtures/epub/README.md">test books</a>.</sub></p>
@@ -49,7 +34,7 @@
 - **Finished card.** After the last word, it shows the book's word count, your total reading time and your average speed.
 - **Library.** Your books in three groups, Reading, Finished and Not opened, each with a cover the app draws, its author, its time, and a button to start or continue. Tap a book for its details. Chips show only these Public books or only your own. Rename or delete a book of your own. Your place is saved as you read, so a book opens where you left off. Adding a book that's already there says so instead of making a copy.
 - **On your device.** Books are read and kept in your browser's storage on this device, never uploaded. There are no accounts.
-- **Settings.** The default speed every book opens at, the highlight colour or none, a light or dark theme or your system's, and the text size, with a sample word that shows each change. Pause tuning sets the extra time for long words, words before a pause, and the first word after play. Delete all data clears your own books, progress, settings and reading sessions from this device.
+- **Settings.** The default speed every book opens at, the highlight colour or none, and the text size, with a sample word that shows each change. Pause tuning sets the extra time for long words, words before a pause, and the first word after play. Delete all data clears your own books, progress, settings and reading sessions from this device.
 
 ## Status
 

@@ -26,11 +26,25 @@ test("links a manifest that makes the app installable", async ({
     name: string;
     short_name: string;
     display: string;
+    theme_color: string;
+    background_color: string;
     icons: { src: string; sizes: string; purpose?: string }[];
   };
   expect(manifest.name).toBe("Readalez");
   expect(manifest.short_name).toBe("Readalez");
   expect(manifest.display).toBe("standalone");
+  // The colours the system shows around the app match the page's background.
+  const background = await page.evaluate(() => {
+    const { backgroundColor } = getComputedStyle(document.documentElement);
+    const channels = backgroundColor.match(/\d+/g)!.map(Number);
+    return `#${channels.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
+  });
+  expect(manifest.theme_color).toBe(background);
+  expect(manifest.background_color).toBe(background);
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
+    "content",
+    background,
+  );
   expect(manifest.icons.map((icon) => icon.sizes)).toEqual(
     expect.arrayContaining(["192x192", "512x512"]),
   );

@@ -52,22 +52,22 @@ test("the issue's run: raise the sentence end, see it in the sample word and a b
   await sentence.fill("3");
   await expect(page.locator("output[for=tuning-sentence]")).toHaveText("3×");
 
-  // At 300 wpm, pauses. ends a sentence and shows for 600 ms, not 400.
+  // At 300 wpm, desert. ends a sentence and shows for 600 ms, not 400.
   const tuned = { ...DEFAULT_TIMING, sentence: 3 };
   const timing = timeLoop(splitText([SAMPLE]), tuned);
-  const pauses = timing.words.findIndex((w) => wordText(w) === "pauses.");
-  expect(wordDuration(timing, pauses, DEFAULT_WPM)).toBe(600);
+  const desert = timing.words.findIndex((w) => wordText(w) === "desert.");
+  expect(wordDuration(timing, desert, DEFAULT_WPM)).toBe(600);
   const sample = page.getByRole("region", { name: "Sample" });
   const word = sample.getByTestId("word");
   await sample.getByRole("button", { name: "Play" }).click();
   let advanceTo = stopwatch(page);
-  const start = startOf(timing, pauses);
+  const start = startOf(timing, desert);
   await advanceTo(start + 20);
-  await expect(word).toHaveText("pauses.");
+  await expect(word).toHaveText("desert.");
   await advanceTo(start + 580);
-  await expect(word).toHaveText("pauses.");
+  await expect(word).toHaveText("desert.");
   await advanceTo(start + 620);
-  await expect(word).toHaveText(wordText(timing.words[pauses + 1]!));
+  await expect(word).toHaveText(wordText(timing.words[desert + 1]!));
   await sample.getByRole("button", { name: "Pause" }).click();
 
   // The values survive a reload, and a book opened after it uses them.
