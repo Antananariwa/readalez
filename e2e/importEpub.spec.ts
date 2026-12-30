@@ -29,6 +29,13 @@ test("imports an EPUB into the library with its title and author, marked New unt
   await expect(row.locator(".book-title")).toHaveText(["A Christmas Carol"]);
   await expect(row.locator(".book-author")).toHaveText(["Charles Dickens"]);
   await expect(row.getByText("New", { exact: true })).toBeVisible();
+  // The same words as the built-in edition, so the same book: it keeps that
+  // one's genres, which its cover comes from.
+  await row.locator(".book").click();
+  await expect(page.getByRole("dialog").getByRole("listitem")).not.toHaveCount(
+    0,
+  );
+  await page.keyboard.press("Escape");
 
   await page.reload();
   await expect(row.locator(".book-title")).toHaveText(["A Christmas Carol"]);

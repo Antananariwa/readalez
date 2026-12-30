@@ -481,10 +481,7 @@ button {
 }
 
 .book {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
+  display: block;
   padding: 0;
   color: inherit;
   background: none;
@@ -493,6 +490,14 @@ button {
   text-align: left;
   overflow-wrap: anywhere;
   cursor: pointer;
+}
+
+/* On the text, not the button: WebKit doesn't limit a button's lines. */
+.book > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 
 /* Makes the whole card open the popup; the controls lie above it. */
@@ -1130,8 +1135,9 @@ button {
     background-color: var(--text);
   }
 
+  /* The popup's × is also an .icon-button, whose hover comes later. */
   .options:hover,
-  .popup-close:hover {
+  .popup .popup-close:hover {
     color: var(--ink);
     background: var(--text);
   }

@@ -213,17 +213,17 @@ The home screen. Lists every book, built-in or own, in three groups: Reading, Fi
 - A book in progress: also its progress, as a bar and a percentage, and its time left ([feature 6](#6-timing)). A book not opened: its reading time. A finished book: when it was last opened, such as "9 days ago". Times are in whole minutes, rounded up.
 - Own books: rename, and delete with a confirmation.
 
-Rationale: Groups, colours and the bar tell books in progress from the rest at a glance. Same-sized cards with little text are quicker to scan than rows of details (#101). Seconds don't help in choosing a book.
+Rationale: The button's word says whether you're in the middle of the book. A finished book says Start because its Finished card is where you start over. Groups, colours and the bar tell books in progress from the rest at a glance. Same-sized cards with little text are quicker to scan than rows of details (#101). Seconds don't help in choosing a book.
 
 #### Book details
 
-Tapping a card anywhere but its buttons opens a popup: a large cover, title, author, a built-in book's one-line summary and genres, progress, time left, when last opened, and the button that opens the book. An own book can be renamed or deleted from here too.
+Tapping a card anywhere but its buttons opens a popup: a large cover, status, title, author, a built-in book's one-line summary and genres, and the button that opens the book. In between: progress and time left for a book in progress, the reading time for one not opened, and when it was last opened. An own book can be renamed or deleted from here too.
 
 Rationale: The summaries made the list hard to scan (#101).
 
 #### Covers
 
-Drawn by the app, not taken from the EPUB: a pattern, colours and lettering, picked by the book's ID ([ADR 0012](docs/adr/0012-know-each-book-by-the-sha-256-of-its-words.md)) from those for its genre, or from a general set when it has none. So a book always has the same cover.
+Drawn by the app, not taken from the EPUB: a pattern, colours and lettering, picked by the book's ID ([ADR 0012](docs/adr/0012-know-each-book-by-the-sha-256-of-its-words.md)) from those for its genre, or from a general set when it has none. A book keeps its pattern and colours. A title too long for its lettering gets narrow letters, so a rename can change those.
 
 Rationale: They tell books apart by sight (#101). Pasted texts have no cover, and the built-in books come without their pictures ([Editions](#editions)).
 

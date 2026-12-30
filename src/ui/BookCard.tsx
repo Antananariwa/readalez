@@ -71,7 +71,7 @@ export default function BookCard({
               disabled={busy}
               onClick={onDetails}
             >
-              {book.title}
+              <span>{book.title}</span>
             </button>
           </h3>
           <p className="book-author">{book.author}</p>

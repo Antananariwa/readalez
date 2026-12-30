@@ -1,6 +1,7 @@
 // The generated cover of each book in the library (#101): which pattern,
-// colours and typeface it gets, and how large its title is set. The same book
-// always gets the same cover. `src/ui/BookCover.tsx` draws it.
+// colours and typeface it gets, and how large its title is set. A book keeps
+// its pattern and colours; its typeface can change with its title.
+// `src/ui/BookCover.tsx` draws it.
 
 /** Lengths on a cover are in units of 1/200 of its width; it's 300 high. */
 export const COVER_WIDTH = 200;
@@ -99,8 +100,9 @@ interface Style {
 }
 
 /**
- * The look of each genre in `builtInBooks.ts`. A book takes the first of its
- * genres in this order, so the ones that say most come first.
+ * The look of the genres in `builtInBooks.ts` that have one. A book takes the
+ * first of its genres in this order, so the ones that say most come first. With
+ * none of them, it takes `ANY`.
  */
 const GENRES: readonly (readonly [string, Style])[] = [
   [

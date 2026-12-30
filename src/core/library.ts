@@ -40,7 +40,7 @@ export interface BuiltInBook {
   author: string;
   /** Standard Ebooks' one-line summary (`schema:abstract`). */
   summary: string;
-  /** Standard Ebooks' genres (`schema:genre`), for filters after v1. */
+  /** Standard Ebooks' genres (`schema:genre`), for its cover and its details. */
   genres: string[];
   /** Where reading starts, with its progress and time left. */
   reading: Reading;

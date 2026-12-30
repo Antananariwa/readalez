@@ -5,7 +5,7 @@ import { splitText } from "../src/core/text.ts";
 import { formatHours } from "../src/core/readableTime.ts";
 import { timeLeft } from "../src/core/timeLeft.ts";
 import { DEFAULT_WPM } from "../src/core/timingValues.ts";
-import { group, libraryRows, openCard, ownRows } from "./helpers.ts";
+import { contrast, group, libraryRows, openCard, ownRows } from "./helpers.ts";
 
 // The library (issues #12 and #13, SPEC.md feature 4): texts stay on the
 // device, the library lists them by status, most recently opened first, with
@@ -311,6 +311,22 @@ test("a book's popup shows its details, opens it, and closes with ×, Escape and
   await title.click();
   await popup.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByTestId("word")).toHaveText("Four");
+});
+
+test("the popup's × stays visible under the mouse", async ({
+  page,
+  hasTouch,
+}) => {
+  test.skip(hasTouch, "A touch screen has no pointer to hover with");
+  await page.goto("/");
+  await libraryRows(page).first().locator(".book").click();
+  const close = page.getByRole("button", { name: "Close" });
+  await close.hover();
+  const { color, background } = await close.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return { color: style.color, background: style.backgroundColor };
+  });
+  expect(contrast(color, background)).toBeGreaterThanOrEqual(4.5);
 });
 
 test("every card has the same height, and its buttons are finger-sized on a touch screen", async ({
