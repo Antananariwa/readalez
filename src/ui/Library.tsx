@@ -7,13 +7,9 @@ import {
   type BookInfo,
   type BookSource,
 } from "../core/library.ts";
-import {
-  bookTimeLeft,
-  progressPercent,
-  type Reading,
-} from "../core/position.ts";
 import type { SplitProgress } from "../core/text.ts";
-import { formatDuration } from "../core/timeLeft.ts";
+import BookCard from "./BookCard.tsx";
+import BookDetails from "./BookDetails.tsx";
 import type { OfflineBooks } from "./useOfflineBooks.ts";
 
 interface Props {
@@ -46,10 +42,8 @@ interface Props {
 /** How long "Ready to use offline." shows (SPEC.md feature 12). */
 const READY_MS = 5000;
 
-const date = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
-
-/** Standard Ebooks' one-line summary of each built-in book, by slug. */
-const summaries = new Map(BUILT_IN_BOOKS.map((b) => [b.slug, b.summary]));
+/** The catalog's entry of each built-in book, by slug. */
+const catalog = new Map(BUILT_IN_BOOKS.map((b) => [b.slug, b]));
 
 /** What the library shows: every book, or only one source's. */
 export type LibraryFilter = "all" | BookSource;
@@ -62,14 +56,14 @@ const SOURCES: [LibraryFilter, string][] = [
 ];
 
 /**
- * The library (SPEC.md features 3 and 4), the home screen: every text with
- * its title, author, progress, time left and when it was last opened, most
- * recently opened first. A built-in book's summary comes after these. A book
- * just imported is marked New. Three chips, one always on, show every book,
- * only the built-in ones (Public) or only your own. Each of your own texts
- * has an options button that opens a dialog to rename or delete it; built-in
- * books have none. Beside the app name are Add text and the icon that opens
- * Settings.
+ * The library (SPEC.md features 3 and 4), the home screen: a card per text,
+ * most recently opened first. A card's colours and figures follow its status:
+ * not opened, reading or finished. A click on it opens a popup with the
+ * details and the button that opens the book; a card in progress also has
+ * Continue, which opens it at once. A book just imported is marked New. Three
+ * chips, one always on, show every book, only the built-in ones (Public) or
+ * only your own. Each of your own texts has an options button that opens a
+ * dialog to rename or delete it; built-in books have none.
  */
 export default function Library({
   books,
@@ -89,6 +83,11 @@ export default function Library({
   onDelete,
 }: Props) {
   const [editing, setEditing] = useState<BookInfo | null>(null);
+  /** The book whose details popup is open. */
+  const [detailed, setDetailed] = useState<BookInfo | null>(null);
+  /** The book last opened from here, which `openFailed` is about. */
+  const [triedId, setTriedId] = useState<string | null>(null);
+  const now = useNow();
   const shown =
     books &&
     libraryOrder(
@@ -97,6 +96,27 @@ export default function Library({
         : books.filter((book) => bookSource(book) === source),
     );
   const busy = opening !== null;
+
+  const read = (book: BookInfo) => {
+    setTriedId(book.id);
+    onOpen(book);
+  };
+  /** What a book's card and its popup both take. */
+  const shared = (book: BookInfo) => ({
+    book,
+    genres: catalog.get(book.builtIn ?? "")?.genres ?? [],
+    opening: opening?.id === book.id ? opening.progress : null,
+    busy,
+    wpm,
+    now,
+    onRead: () => read(book),
+    ...(book.builtIn === undefined && {
+      onOptions: () => {
+        setDetailed(null);
+        setEditing(book);
+      },
+    }),
+  });
 
   return (
     <main className="library">
@@ -115,91 +135,53 @@ export default function Library({
         >
           <Gear />
         </button>
+        <div className="sources" role="group" aria-label="Show">
+          {SOURCES.map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={source === value}
+              onClick={() => onSource(value)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
-      <div className="sources" role="group" aria-label="Show">
-        {SOURCES.map(([value, label]) => (
-          <button
-            key={value}
-            type="button"
-            className="chip"
-            aria-pressed={source === value}
-            onClick={() => onSource(value)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      {failed && <p role="status">Couldn't read the library on this device.</p>}
-      {openFailed && <p role="status">Couldn't open this book.</p>}
+      {failed && (
+        <p className="library-error" role="status">
+          Couldn't read the library on this device.
+        </p>
+      )}
+      {openFailed && (
+        <p className="library-error" role="status">
+          Couldn't open this book.
+        </p>
+      )}
       {shown && shown.length === 0 && (
-        <p>
+        <p className="library-empty">
           {source === "mine" ? "No texts of your own yet." : "No texts yet."}
         </p>
       )}
       {shown && shown.length > 0 && (
         <ul className="books" aria-label="Library">
           {shown.map((book) => (
-            <li key={book.id} className={book.id === newId ? "new" : undefined}>
-              <button
-                type="button"
-                className="book"
-                disabled={busy}
-                onClick={() => onOpen(book)}
-              >
-                <span className="book-title">{book.title}</span>
-                <span className="book-author">{book.author}</span>
-                {book.openedAt === undefined ? (
-                  <span className="book-opened">
-                    Not opened yet
-                    {book.reading && (
-                      <>
-                        {" · "}
-                        <TimeLeft reading={book.reading} wpm={wpm} />
-                      </>
-                    )}
-                  </span>
-                ) : (
-                  <>
-                    {book.reading && (
-                      <Progress reading={book.reading} wpm={wpm} />
-                    )}
-                    <span className="book-opened">
-                      Opened {date.format(book.openedAt)}
-                    </span>
-                  </>
-                )}
-                {book.builtIn !== undefined && (
-                  <span className="book-summary">
-                    {summaries.get(book.builtIn)}
-                  </span>
-                )}
-                {opening?.id === book.id && (
-                  // A span, since a label can't sit inside a button.
-                  <span className="book-opening">
-                    Opening…
-                    <progress
-                      aria-label={`Opening ${book.title}`}
-                      value={opening.progress.done}
-                      max={opening.progress.total}
-                    />
-                  </span>
-                )}
-              </button>
-              {book.id === newId && <span className="new-label">New</span>}
-              {book.builtIn === undefined && (
-                <button
-                  type="button"
-                  className="options"
-                  disabled={busy}
-                  aria-label={`Options for ${book.title}`}
-                  onClick={() => setEditing(book)}
-                >
-                  ⋯
-                </button>
-              )}
-            </li>
+            <BookCard
+              key={book.id}
+              {...shared(book)}
+              isNew={book.id === newId}
+              onDetails={() => setDetailed(book)}
+            />
           ))}
         </ul>
+      )}
+      {detailed && (
+        <BookDetails
+          {...shared(detailed)}
+          summary={catalog.get(detailed.builtIn ?? "")?.summary}
+          openFailed={openFailed && triedId === detailed.id}
+          onClose={() => setDetailed(null)}
+        />
       )}
       {editing && (
         <BookDialog
@@ -274,39 +256,20 @@ function OfflineBanner({
   );
 }
 
-/** "Finished", or a bar, the progress and the time left at `wpm`. */
-function Progress({ reading, wpm }: { reading: Reading; wpm: number }) {
-  if (reading.finished) {
-    return (
-      <span className="book-progress" data-testid="book-progress">
-        Finished
-      </span>
-    );
-  }
-  const percent = `${progressPercent(reading.progress)}%`;
-  return (
-    <>
-      {/* Hidden from screen readers: the line below says the same. */}
-      <span className="book-bar" data-testid="book-bar" aria-hidden="true">
-        <span style={{ width: percent }} />
-      </span>
-      <span className="book-progress">
-        <span data-testid="book-progress">{percent}</span> ·{" "}
-        <TimeLeft reading={reading} wpm={wpm} />
-      </span>
-    </>
-  );
-}
-
-function TimeLeft({ reading, wpm }: { reading: Reading; wpm: number }) {
-  return (
-    <>
-      <span data-testid="book-left">
-        {formatDuration(bookTimeLeft(reading.left, wpm))}
-      </span>{" "}
-      left
-    </>
-  );
+/**
+ * The time when the library was shown, or last came back into view, so
+ * "2 hours ago" is right again in an app left open overnight.
+ */
+function useNow(): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const update = () => {
+      if (document.visibilityState === "visible") setNow(Date.now());
+    };
+    document.addEventListener("visibilitychange", update);
+    return () => document.removeEventListener("visibilitychange", update);
+  }, []);
+  return now;
 }
 
 /** A gear: a toothed ring around a hole. */

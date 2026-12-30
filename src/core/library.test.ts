@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   bookSource,
+  bookStatus,
   libraryBooks,
   libraryOrder,
   type BookInfo,
@@ -17,6 +18,34 @@ function book(title: string, openedAt?: number): BookInfo {
     ...(openedAt === undefined ? {} : { openedAt }),
   };
 }
+
+describe("bookStatus", () => {
+  const reading = (finished: boolean): Reading => ({
+    position: { section: 0, paragraph: 0, word: 0 },
+    finished,
+    progress: finished ? 1 : 0,
+    left: [],
+  });
+
+  it("is unopened until the book is opened", () => {
+    expect(bookStatus({ ...book("A"), reading: reading(false) })).toBe(
+      "unopened",
+    );
+  });
+
+  it("is reading once opened, even at 0% or with no saved progress", () => {
+    expect(bookStatus({ ...book("A", 1), reading: reading(false) })).toBe(
+      "reading",
+    );
+    expect(bookStatus(book("A", 1))).toBe("reading");
+  });
+
+  it("is finished once the last word was reached", () => {
+    expect(bookStatus({ ...book("A", 1), reading: reading(true) })).toBe(
+      "finished",
+    );
+  });
+});
 
 describe("libraryOrder", () => {
   it("lists the most recently opened first and unopened books last", () => {

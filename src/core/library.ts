@@ -53,6 +53,14 @@ export function bookSource(book: BookInfo): BookSource {
   return book.builtIn === undefined ? "mine" : "public";
 }
 
+/** How far the reader is with a book, as its status label shows it (#101). */
+export type BookStatus = "unopened" | "reading" | "finished";
+
+export function bookStatus(book: BookInfo): BookStatus {
+  if (book.openedAt === undefined) return "unopened";
+  return book.reading?.finished ? "finished" : "reading";
+}
+
 /**
  * The books the library lists: every stored book, then each built-in book
  * that isn't stored yet, so it shows from the first visit. A built-in book
