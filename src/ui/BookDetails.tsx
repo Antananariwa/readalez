@@ -1,47 +1,28 @@
-// The popup a click on a book's card opens (issue #101): its description,
-// its figures and the button that opens it in the reader.
-
-import { useEffect, useRef } from "react";
 import { bookStatus, type BookInfo } from "../core/library.ts";
-import { bookTimeLeft } from "../core/position.ts";
+import { bookTimeLeft, progressPercent } from "../core/position.ts";
 import { formatAgo, formatHours } from "../core/readableTime.ts";
 import type { SplitProgress } from "../core/text.ts";
-import { Opening } from "./BookCard.tsx";
-import {
-  BigPercent,
-  PlayIcon,
-  ProgressMarks,
-  StatusLabel,
-} from "./BookParts.tsx";
-
-interface Props {
-  book: BookInfo;
-  /** Absent for the reader's own books, as are `genres`. */
-  summary: string | undefined;
-  genres: readonly string[];
-  opening: SplitProgress | null;
-  busy: boolean;
-  /** Set when this book couldn't be opened. */
-  openFailed: boolean;
-  wpm: number;
-  now: number;
-  onRead: () => void;
-  onOptions?: () => void;
-  onClose: () => void;
-}
+import BookCover from "./BookCover.tsx";
+import { Opening, PlayIcon, ProgressMarks, StatusLabel } from "./BookParts.tsx";
+import { catalogEntry } from "./catalog.ts";
+import Popup from "./Popup.tsx";
 
 const date = new Intl.DateTimeFormat(undefined, { dateStyle: "long" });
 
-const READ_LABELS = {
-  unopened: "Read",
+/** The big button's words. */
+const OPEN = {
+  unopened: "Start reading",
   reading: "Continue",
   finished: "Open again",
-};
+} as const;
 
+/**
+ * A book's details, opened from its card (issue #101): its cover, large, the
+ * description and genres of a built-in book, the numbers, and the button that
+ * opens it in the reader.
+ */
 export default function BookDetails({
   book,
-  summary,
-  genres,
   opening,
   busy,
   openFailed,
@@ -50,138 +31,104 @@ export default function BookDetails({
   onRead,
   onOptions,
   onClose,
-}: Props) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const readRef = useRef<HTMLButtonElement>(null);
-  /** Whether the press began outside, so selecting text never closes it. */
-  const pressedOutside = useRef(false);
+}: {
+  book: BookInfo;
+  /** Its import, on a built-in book's first open. */
+  opening: SplitProgress | null;
+  /** True while any book is being opened. */
+  busy: boolean;
+  /** Set when this book couldn't be opened. */
+  openFailed: boolean;
+  /** The default speed, for time left (SPEC.md feature 6). */
+  wpm: number;
+  now: number;
+  onRead: () => void;
+  /** Opens the rename and delete popup; your own books only. */
+  onOptions?: () => void;
+  onClose: () => void;
+}) {
   const status = bookStatus(book);
-  const { reading } = book;
-
-  useEffect(() => {
-    // No cleanup, as in Library.tsx's dialog.
-    const dialog = ref.current;
-    if (dialog && !dialog.open) dialog.showModal();
-    // So Enter reads the book; the × would have the focus otherwise.
-    readRef.current?.focus();
-  }, []);
-
-  // Closing the dialog itself, not only React's state, gives the focus back
-  // to the card.
-  const close = () => ref.current?.close();
+  const entry = catalogEntry(book);
+  const { reading, openedAt } = book;
 
   return (
-    <dialog
-      ref={ref}
-      className="details"
-      data-status={status}
-      aria-labelledby="details-title"
-      onClose={onClose}
-      // The content fills the dialog, so only its backdrop is the target.
-      onPointerDown={(event) => {
-        pressedOutside.current = event.target === ref.current;
-      }}
-      onClick={(event) => {
-        if (pressedOutside.current && event.target === ref.current) close();
-      }}
-    >
-      <div className="details-inner">
-        <div className="details-top">
-          <StatusLabel status={status} />
-          <button
-            type="button"
-            className="close"
-            aria-label="Close"
-            onClick={close}
-          >
-            <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
-              <path
-                d="M2 2 14 14M14 2 2 14"
-                stroke="currentColor"
-                strokeWidth="2.2"
-              />
-            </svg>
-          </button>
-        </div>
-        <div className="details-body">
-          <h2 id="details-title">{book.title}</h2>
-          <p className="details-author">{book.author}</p>
-          {summary !== undefined && (
-            <p className="details-summary">{summary}</p>
-          )}
-          {genres.length > 0 && (
+    <Popup className="details" labelledBy="details-title" onClose={onClose}>
+      <div className="details-cover">
+        <BookCover book={book} />
+      </div>
+      <div className="details-text" data-status={status}>
+        <StatusLabel status={status} />
+        <h2 id="details-title">{book.title}</h2>
+        <p className="details-author">{book.author}</p>
+        {entry && (
+          <>
+            <p className="details-summary">{entry.summary}</p>
             <ul className="genres" aria-label="Genres">
-              {genres.map((genre) => (
+              {entry.genres.map((genre) => (
                 <li key={genre}>{genre}</li>
               ))}
             </ul>
-          )}
+          </>
+        )}
+        <div className="details-numbers">
           {status === "reading" && reading && (
-            <div className="card-figures">
-              <BigPercent progress={reading.progress} />
+            <div className="card-progress">
+              <span className="percent">
+                {progressPercent(reading.progress)}%
+              </span>
               <ProgressMarks progress={reading.progress} />
             </div>
           )}
-          <dl className="details-facts">
-            {reading && !reading.finished && (
+          <dl>
+            {status !== "finished" && reading && (
               <div>
-                <dt>{status === "unopened" ? "To read" : "Left"}</dt>
+                <dt>{status === "reading" ? "Time left" : "Reading time"}</dt>
                 <dd>{formatHours(bookTimeLeft(reading.left, wpm))}</dd>
-                <dd className="fact-note">at {wpm} wpm</dd>
               </div>
             )}
-            {book.openedAt !== undefined && (
+            {openedAt !== undefined && (
               <div>
                 <dt>Last opened</dt>
-                <dd>{capital(formatAgo(book.openedAt, now))}</dd>
-                <dd className="fact-note">{date.format(book.openedAt)}</dd>
-              </div>
-            )}
-            {onOptions && status === "unopened" && (
-              <div>
-                <dt>Added</dt>
-                <dd>{capital(formatAgo(book.addedAt, now))}</dd>
-                <dd className="fact-note">{date.format(book.addedAt)}</dd>
+                <dd title={date.format(openedAt)}>
+                  {formatAgo(openedAt, now)}
+                </dd>
               </div>
             )}
           </dl>
-          {openFailed && (
-            <p className="details-error" role="alert">
-              Couldn't open this book.
-            </p>
-          )}
         </div>
-        {opening ? (
-          <Opening title={book.title} progress={opening} />
-        ) : (
-          <div className="details-actions">
+        {openFailed && (
+          <p className="details-error" role="alert">
+            Couldn't open this book.
+          </p>
+        )}
+        <div className="details-actions">
+          {opening ? (
+            <Opening title={book.title} progress={opening} />
+          ) : (
             <button
-              ref={readRef}
               type="button"
               className="continue"
+              // Where a popup's first focus goes.
+              autoFocus
               disabled={busy}
               onClick={onRead}
             >
               <PlayIcon />
-              {READ_LABELS[status]}
+              {OPEN[status]}
             </button>
-            {onOptions && (
-              <button
-                type="button"
-                className="secondary"
-                disabled={busy}
-                onClick={onOptions}
-              >
-                Rename or delete
-              </button>
-            )}
-          </div>
-        )}
+          )}
+          {onOptions && (
+            <button
+              type="button"
+              className="plain-button"
+              disabled={busy}
+              onClick={onOptions}
+            >
+              Rename or delete
+            </button>
+          )}
+        </div>
       </div>
-    </dialog>
+    </Popup>
   );
-}
-
-function capital(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1);
 }

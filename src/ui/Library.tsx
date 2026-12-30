@@ -1,15 +1,17 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import { APP_NAME } from "../core/appName.ts";
-import { BUILT_IN_BOOKS } from "../core/builtInBooks.ts";
 import {
   bookSource,
-  libraryOrder,
+  libraryGroups,
   type BookInfo,
   type BookSource,
 } from "../core/library.ts";
 import type { SplitProgress } from "../core/text.ts";
 import BookCard from "./BookCard.tsx";
 import BookDetails from "./BookDetails.tsx";
+import BookDialog from "./BookDialog.tsx";
+import { StatusIcon } from "./BookParts.tsx";
+import { STATUS_NAMES } from "./catalog.ts";
 import type { OfflineBooks } from "./useOfflineBooks.ts";
 
 interface Props {
@@ -42,9 +44,6 @@ interface Props {
 /** How long "Ready to use offline." shows (SPEC.md feature 12). */
 const READY_MS = 5000;
 
-/** The catalog's entry of each built-in book, by slug. */
-const catalog = new Map(BUILT_IN_BOOKS.map((b) => [b.slug, b]));
-
 /** What the library shows: every book, or only one source's. */
 export type LibraryFilter = "all" | BookSource;
 
@@ -56,12 +55,11 @@ const SOURCES: [LibraryFilter, string][] = [
 ];
 
 /**
- * The library (SPEC.md features 3 and 4), the home screen: a card per text,
- * most recently opened first. A card's colours and figures follow its status:
- * not opened, reading or finished. A click on it opens a popup with the
+ * The library (SPEC.md features 3 and 4), the home screen: the texts in groups
+ * by status, a small card each. A click on a card opens a popup with the
  * details and the button that opens the book; a card in progress also has
  * Continue, which opens it at once. A book just imported is marked New. Three
- * chips, one always on, show every book, only the built-in ones (Public) or
+ * filters, one always on, show every book, only the built-in ones (Public) or
  * only your own. Each of your own texts has an options button that opens a
  * dialog to rename or delete it; built-in books have none.
  */
@@ -88,12 +86,13 @@ export default function Library({
   /** The book last opened from here, which `openFailed` is about. */
   const [triedId, setTriedId] = useState<string | null>(null);
   const now = useNow();
-  const shown =
+  const groups =
     books &&
-    libraryOrder(
+    libraryGroups(
       source === "all"
         ? books
         : books.filter((book) => bookSource(book) === source),
+      newId,
     );
   const busy = opening !== null;
 
@@ -104,7 +103,6 @@ export default function Library({
   /** What a book's card and its popup both take. */
   const shared = (book: BookInfo) => ({
     book,
-    genres: catalog.get(book.builtIn ?? "")?.genres ?? [],
     opening: opening?.id === book.id ? opening.progress : null,
     busy,
     wpm,
@@ -158,27 +156,32 @@ export default function Library({
           Couldn't open this book.
         </p>
       )}
-      {shown && shown.length === 0 && (
+      {groups && groups.length === 0 && (
         <p className="library-empty">
           {source === "mine" ? "No texts of your own yet." : "No texts yet."}
         </p>
       )}
-      {shown && shown.length > 0 && (
-        <ul className="books" aria-label="Library">
-          {shown.map((book) => (
-            <BookCard
-              key={book.id}
-              {...shared(book)}
-              isNew={book.id === newId}
-              onDetails={() => setDetailed(book)}
-            />
-          ))}
-        </ul>
-      )}
+      {groups?.map(({ status, books }) => (
+        <section key={status} className="group" data-status={status}>
+          <h2 id={`group-${status}`}>
+            <StatusIcon status={status} />
+            {STATUS_NAMES[status]} <span>{books.length}</span>
+          </h2>
+          <ul className="books" aria-labelledby={`group-${status}`}>
+            {books.map((book) => (
+              <BookCard
+                key={book.id}
+                {...shared(book)}
+                isNew={book.id === newId}
+                onDetails={() => setDetailed(book)}
+              />
+            ))}
+          </ul>
+        </section>
+      ))}
       {detailed && (
         <BookDetails
           {...shared(detailed)}
-          summary={catalog.get(detailed.builtIn ?? "")?.summary}
           openFailed={openFailed && triedId === detailed.id}
           onClose={() => setDetailed(null)}
         />
@@ -289,88 +292,5 @@ function Gear() {
         <circle cx="12" cy="12" r="2.6" strokeWidth="2" />
       </g>
     </svg>
-  );
-}
-
-/**
- * Renames a text, or deletes it after a confirmation. A title left blank
- * keeps the old one.
- */
-function BookDialog({
-  book,
-  onClose,
-  onRename,
-  onDelete,
-}: {
-  book: BookInfo;
-  onClose: () => void;
-  onRename: (title: string) => void;
-  onDelete: () => void;
-}) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const [title, setTitle] = useState(book.title);
-  const [confirming, setConfirming] = useState(false);
-
-  useEffect(() => {
-    // No cleanup: an open dialog leaves the top layer when it's removed, and
-    // closing it here would fire `close` after StrictMode's second run.
-    const dialog = ref.current;
-    if (dialog && !dialog.open) dialog.showModal();
-  }, []);
-
-  const save = (event: FormEvent) => {
-    event.preventDefault();
-    const trimmed = title.trim();
-    if (trimmed === "" || trimmed === book.title) onClose();
-    else onRename(trimmed);
-  };
-
-  return (
-    // Escape closes the dialog; `onClose` keeps React's state in step.
-    <dialog
-      ref={ref}
-      className="book-dialog"
-      aria-labelledby="book-dialog-title"
-      onClose={onClose}
-    >
-      {confirming ? (
-        <>
-          <h2 id="book-dialog-title">Delete “{book.title}”?</h2>
-          <p>Its text is removed from this device.</p>
-          <div className="dialog-actions">
-            <button type="button" onClick={() => setConfirming(false)}>
-              Cancel
-            </button>
-            <button type="button" className="danger" onClick={onDelete}>
-              Delete
-            </button>
-          </div>
-        </>
-      ) : (
-        <form onSubmit={save}>
-          <h2 id="book-dialog-title">{book.title}</h2>
-          <label htmlFor="rename">Title</label>
-          <input
-            id="rename"
-            type="text"
-            value={title}
-            onChange={(event) => setTitle(event.target.value)}
-          />
-          <div className="dialog-actions">
-            <button type="button" onClick={onClose}>
-              Cancel
-            </button>
-            <button type="submit">Save</button>
-          </div>
-          <button
-            type="button"
-            className="danger"
-            onClick={() => setConfirming(true)}
-          >
-            Delete…
-          </button>
-        </form>
-      )}
-    </dialog>
   );
 }

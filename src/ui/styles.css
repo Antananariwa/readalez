@@ -141,47 +141,52 @@ button {
   cursor: pointer;
 }
 
-/* The library (issue #101). A card's colours come from its status: each
-   status sets the --status variables, which its label, surface and controls
-   use, on the card and in its popup. */
-[data-status="unopened"] {
-  --surface: light-dark(#eef1f6, #1d2027);
-  --surface-hover: light-dark(#e4e9f2, #262a34);
-  --status: light-dark(#cfe0f7, #223a58);
-  --status-text: light-dark(#173a66, #a9d1ff);
-}
-
+/* The library (issue #101). A book's colours come from its status: each
+   status sets the variables that its group, its card and its popup use. */
 [data-status="reading"] {
-  --surface: light-dark(#fdeced, #34151b);
-  --surface-hover: light-dark(#fbdfe1, #421b23);
+  --surface: light-dark(#fdeced, #2c161a);
+  --surface-hover: light-dark(#fbdfe1, #3a1c22);
   --status: #d3152c;
   --status-text: #ffffff;
+  --accent: light-dark(#b01226, #ff5a66);
 }
 
 [data-status="finished"] {
-  --surface: light-dark(#d9f5e4, #0f4a2d);
-  --surface-hover: light-dark(#c8efd7, #135a37);
-  --status: light-dark(#12693b, #45e08b);
+  --surface: light-dark(#d9f5e4, #11301f);
+  --surface-hover: light-dark(#c8efd7, #174029);
+  --status: light-dark(#12693b, #3bd482);
   --status-text: light-dark(#ffffff, #04210f);
-  --soft: light-dark(#33513f, #cbdfd4);
-  --action: var(--status);
-  --action-hover: light-dark(#0f5a32, #6bf0a8);
-  --action-text: var(--status-text);
+  --accent: light-dark(#12693b, #45e08b);
+}
+
+[data-status="unopened"] {
+  --surface: light-dark(#eef1f6, #1b1e25);
+  --surface-hover: light-dark(#e4e9f2, #252a34);
+  --status: light-dark(#cfe0f7, #223a58);
+  --status-text: light-dark(#173a66, #a9d1ff);
+  --accent: light-dark(#1f4f8f, #8fc0ff);
 }
 
 .library {
-  --action: #d3152c;
-  --action-hover: #e01c35;
-  --action-text: #ffffff;
-  --soft: light-dark(#4b5563, #b9bfca);
-  --control: light-dark(#eceef2, #25282f);
+  --soft: light-dark(#4b5563, #b4bac5);
+  --control: light-dark(#eceef2, #212329);
   --control-hover: light-dark(#dfe3ea, #343842);
-  max-width: 96rem;
-  padding: 1.5rem clamp(1rem, 3vw, 3rem) 4rem;
+  --popup: light-dark(#ffffff, #1b1c20);
+  --new: #ffc933;
+  /* The least height of what a finger taps; smaller for a mouse, below. */
+  --target: 44px;
+  max-width: 72rem;
+  padding: 0.75rem 1rem 3rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .library {
+    --target: 34px;
+  }
 }
 
 .library :focus-visible {
-  outline: 3px solid light-dark(#1d4ed8, #ffffff);
+  outline: 2px solid light-dark(#1d4ed8, #ffffff);
   outline-offset: 2px;
 }
 
@@ -190,47 +195,54 @@ button {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem 0.5rem;
-  margin-bottom: 1.5rem;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
 }
 
 .library-head h1 {
   margin: 0 auto 0 0;
-  font-size: 1.75rem;
+  font-size: 1.375rem;
   letter-spacing: -0.02em;
 }
 
+.library-head .icon-button {
+  min-width: var(--target);
+  min-height: var(--target);
+}
+
+.library-head .icon-button svg {
+  width: 22px;
+  height: 22px;
+}
+
 .library .add {
-  /* The same 44px minimum as the reader's buttons. */
-  min-height: 44px;
-  padding: 0 1.125rem;
+  min-height: var(--target);
+  padding: 0 0.875rem;
   color: var(--background);
   background: var(--text);
   border: none;
-  border-radius: 0.625rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
 }
 
-/* The All, Public and My books filters (SPEC.md feature 4), as one control. */
+/* The All, Public and My books filters (SPEC.md feature 4). */
 .sources {
   display: flex;
   order: 1;
+  gap: 0.25rem;
   width: 100%;
-  padding: 0.25rem;
-  box-sizing: border-box;
-  background: var(--control);
-  border-radius: 0.875rem;
 }
 
 .sources button {
-  flex: 1;
-  min-height: 44px;
-  padding: 0 1.25rem;
+  min-height: var(--target);
+  padding: 0 0.75rem;
   color: var(--soft);
   background: none;
   border: none;
-  border-radius: 0.625rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -238,12 +250,16 @@ button {
 
 .sources button[aria-pressed="true"] {
   color: var(--text);
-  background: light-dark(#ffffff, #434854);
+  background: var(--control-hover);
 }
 
-@media (min-width: 48rem) {
+@media (min-width: 40rem) {
+  .library {
+    padding: 1rem 1.5rem 3rem;
+  }
+
   .library-head h1 {
-    margin-right: 1.5rem;
+    margin-right: 1rem;
   }
 
   .sources {
@@ -265,15 +281,16 @@ button {
   padding: 4rem 1rem;
   text-align: center;
   color: var(--soft);
-  font-size: 1.125rem;
 }
 
 .library-error,
 .details-error {
-  padding: 0.75rem 1rem;
+  margin: 0 0 1rem;
+  padding: 0.625rem 0.875rem;
   color: light-dark(#8f0d1f, #ffc2c8);
   background: light-dark(#fdeced, #4a141c);
-  border-radius: 0.625rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 
@@ -281,116 +298,86 @@ button {
 .offline-banner {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  margin-bottom: 1.25rem;
-  padding: 0.75rem 1rem;
+  gap: 0.375rem;
+  margin-bottom: 0.75rem;
+  padding: 0.5rem 0.75rem;
   background: var(--control);
-  border-radius: 0.625rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.group + .group {
+  margin-top: 1.5rem;
+}
+
+.group h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+  color: var(--accent);
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
+}
+
+.group h2 span {
+  color: var(--soft);
+  font-weight: 400;
+}
+
+.status-icon {
+  flex: none;
 }
 
 .books {
   display: grid;
-  gap: 1rem;
-  list-style: none;
+  gap: 0.5rem;
   margin: 0;
   padding: 0;
+  list-style: none;
 }
 
-/* Side by side, a card in progress is three rows high and the others two, so
-   each status has its own shape and none is stretched to a neighbour's. */
-@media (min-width: 44rem) {
-  .books {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: 5.5rem;
-    gap: 1.25rem;
-  }
-
-  .card {
-    grid-row: span 2;
-  }
-
-  .card[data-status="reading"] {
-    grid-row: span 3;
-  }
-}
-
-@media (min-width: 64rem) {
-  .books {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
+/* A small cover, the text, and the label and the buttons at the right. */
 .card {
+  --cover: 2.75rem;
   position: relative;
   display: flex;
-  flex-direction: column;
+  gap: 0.75rem;
   box-sizing: border-box;
   min-width: 0;
-  padding: 0 1.25rem 1rem;
+  padding: 0.5rem 0.625rem 0.5rem 0.5rem;
   background: var(--surface);
-  border-radius: 1rem;
-  overflow: hidden;
+  border-radius: 0.625rem;
+}
+
+.card[data-status="reading"] {
+  --cover: 4rem;
+}
+
+.card.new {
+  outline: 2px solid var(--new);
 }
 
 .card p {
   margin: 0;
 }
 
-/* The note at the left, and the status as a tab set into the corner. */
-.card-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-right: -1.25rem;
-  margin-bottom: 0.75rem;
-}
-
-.card .card-note {
-  padding-top: 0.875rem;
-  color: var(--soft);
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-}
-
-.status-label {
-  display: inline-flex;
+.card-cover {
   flex: none;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.5rem 1rem 0.5rem 0.875rem;
-  color: var(--status-text);
-  background: var(--status);
-  border-bottom-left-radius: 0.875rem;
-  font-size: 0.875rem;
-  font-weight: 700;
-  line-height: 1.25rem;
+  width: var(--cover);
 }
 
-.card-note strong {
-  color: var(--text);
-  font-weight: 600;
-}
-
-.new-label {
-  display: inline-block;
-  margin-right: 0.5rem;
-  padding: 0 0.5rem;
-  color: #231a00;
-  background: #ffc933;
-  border-radius: 0.25rem;
-  font-weight: 700;
-}
-
-.card.new {
-  outline: 3px solid #ffc933;
+.card-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .book-title {
   margin: 0;
-  font-size: 1.375rem;
+  font-size: 0.9375rem;
   line-height: 1.25;
-  letter-spacing: -0.01em;
 }
 
 .book {
@@ -398,17 +385,18 @@ button {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
-  /* As for the author below. */
-  margin-left: -0.25rem;
-  padding: 0 0 0 0.25rem;
+  padding: 0;
   color: inherit;
   background: none;
   border: none;
   font: inherit;
-  letter-spacing: inherit;
   text-align: left;
   overflow-wrap: anywhere;
   cursor: pointer;
+}
+
+.card[data-status="reading"] .book {
+  -webkit-line-clamp: 1;
 }
 
 /* Makes the whole card open the popup; the controls lie above it. */
@@ -416,7 +404,7 @@ button {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: 1rem;
+  border-radius: 0.625rem;
 }
 
 .library .book:focus-visible {
@@ -424,67 +412,46 @@ button {
 }
 
 .book:focus-visible::after {
-  outline: 3px solid light-dark(#1d4ed8, #ffffff);
-  outline-offset: -3px;
+  outline: 2px solid light-dark(#1d4ed8, #ffffff);
+  outline-offset: -2px;
 }
 
-.card .book-author {
-  /* Room for a J that reaches past its own left edge. */
-  margin: 0.25rem 0 0 -0.25rem;
-  padding-left: 0.25rem;
+.book-author {
   overflow: hidden;
   color: var(--soft);
+  font-size: 0.8125rem;
+  line-height: 1.4;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.card-figures {
-  display: grid;
-  grid-template-columns: auto 1fr;
+.card-progress {
+  display: flex;
   align-items: center;
-  gap: 0.75rem;
-}
-
-.card .card-figures {
+  gap: 0.625rem;
   margin-top: auto;
-  padding-top: 1rem;
 }
 
-.big-percent {
-  font-size: 4rem;
+.percent {
+  min-width: 3.25rem;
+  font-size: 1.25rem;
   font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.04em;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 
-.big-percent span {
-  margin-left: 0.05em;
-  font-size: 0.5em;
-  letter-spacing: 0;
-}
-
-.card-time {
-  color: var(--soft);
-}
-
-.card-time strong {
-  color: var(--text);
-  font-size: 1.25rem;
-}
-
 /* Twenty-five blocks, 4% each, so it can't pass for a card's edge. The length
-   adds one gap to the width, so the last block ends flush with the card's
-   content. */
+   adds one gap to the width, so the last block ends flush. */
 .book-bar {
-  grid-column: 1 / -1;
-  height: 1.5rem;
-  background: light-dark(#e3b9bd, #743a43);
-  --block: calc((100% + 4px) / 25);
+  flex: 1;
+  height: 0.625rem;
+  background: light-dark(#e3b9bd, #63323a);
+  --block: calc((100% + 2px) / 25);
   mask: repeating-linear-gradient(
     90deg,
-    #000 0 calc(var(--block) - 4px),
-    #0000 calc(var(--block) - 4px) var(--block)
+    #000 0 calc(var(--block) - 2px),
+    #0000 calc(var(--block) - 2px) var(--block)
   );
 }
 
@@ -494,49 +461,90 @@ button {
   background: #ff2d43;
 }
 
-.card-foot {
+.card-facts {
   display: flex;
-  align-items: flex-end;
-  gap: 0.75rem;
-  min-height: 2rem;
+  flex-wrap: wrap;
+  gap: 0 0.875rem;
   margin-top: auto;
-  padding-top: 0.75rem;
+  color: var(--soft);
+  font-size: 0.8125rem;
+  line-height: 1.5;
 }
 
-.card-figures + .card-foot {
+.card-progress + .card-facts {
   margin-top: 0;
 }
 
-.continue {
+.card-facts strong {
+  color: var(--text);
+}
+
+.card-side {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.status-label {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.3125rem;
+  padding: 0 0.5rem;
+  color: var(--status-text);
+  background: var(--status);
+  border-radius: 0.3125rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.375rem;
+}
+
+.status-label .status-icon {
+  width: 10px;
+  height: 10px;
+}
+
+.status-label.new-label {
+  color: #231a00;
+  background: var(--new);
+}
+
+.card-buttons {
+  /* Above the title's ::after. */
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.library .continue {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.625rem;
-  min-height: 48px;
-  padding: 0 1.5rem;
-  color: var(--action-text);
-  background: var(--action);
+  gap: 0.4375rem;
+  min-width: var(--target);
+  min-height: var(--target);
+  padding: 0 0.875rem;
+  color: #ffffff;
+  background: #d3152c;
   border: none;
-  border-radius: 0.625rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
   font-weight: 700;
   cursor: pointer;
 }
 
-.card .continue {
-  position: relative;
-  justify-self: end;
-}
-
-.card .options {
-  position: relative;
-  min-width: 48px;
-  min-height: 44px;
-  margin: -0.5rem -0.75rem -0.5rem auto;
+.options {
+  min-width: var(--target);
+  min-height: var(--target);
+  padding: 0;
   color: inherit;
   background: none;
   border: none;
-  border-radius: 0.625rem;
-  font-size: 1.5rem;
+  border-radius: 0.5rem;
+  font-size: 1.125rem;
   cursor: pointer;
 }
 
@@ -545,14 +553,26 @@ button {
   cursor: default;
 }
 
-.big-check {
-  width: 4.5rem;
-  margin: -2rem 0 0 auto;
-  color: var(--status);
-}
+/* On a phone, Continue is its icon, and the group's heading alone names the
+   status. */
+@media (max-width: 30rem) {
+  .card .continue {
+    padding: 0;
+    border-radius: 50%;
+  }
 
-.big-check + .options {
-  margin-left: 0.25rem;
+  .card .continue span,
+  .card .status-label:not(.new-label) {
+    display: none;
+  }
+
+  .card-side {
+    justify-content: flex-end;
+  }
+
+  .card.new .card-side {
+    justify-content: space-between;
+  }
 }
 
 /* The bar on a built-in book while its first open imports it (feature 3). */
@@ -560,15 +580,16 @@ button {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 0.375rem;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  font-size: 0.8125rem;
   font-weight: 600;
 }
 
-.book-opening progress,
-.offline-banner progress {
+.library progress {
   appearance: none;
   width: 100%;
-  height: 0.75rem;
+  height: 0.5rem;
   overflow: hidden;
   background: light-dark(#cbd2dd, #434a58);
   border: none;
@@ -589,163 +610,430 @@ button {
   background: light-dark(#173a66, #a9d1ff);
 }
 
-/* A book's details, over the library. */
-.details {
-  box-sizing: border-box;
-  width: min(38rem, calc(100vw - 2rem));
-  max-height: calc(100dvh - 2rem);
-  padding: 0;
-  color: inherit;
-  background: var(--surface);
-  border: none;
-  border-radius: 1.25rem;
+/* A generated cover (src/core/cover.ts). `cqi` is 1% of its width, so the
+   same cover works at any size. */
+.cover {
+  position: relative;
+  display: block;
+  aspect-ratio: 2 / 3;
+  container-type: inline-size;
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--ground);
+  border-radius: 2px 4px 4px 2px;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 50%);
 }
 
-/* The top and the buttons stay in view; what's between them scrolls. */
-.details[open],
-.details-inner {
+/* The hinge beside the spine, and an edge that parts a dark cover from the
+   card. */
+.cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    rgb(255 255 255 / 16%) 0,
+    rgb(255 255 255 / 4%) 2.5%,
+    rgb(0 0 0 / 26%) 4.5%,
+    rgb(0 0 0 / 0%) 8%
+  );
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 13%);
+}
+
+.cover-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cover-type {
+  position: absolute;
   display: flex;
   flex-direction: column;
 }
 
-.details-inner {
-  min-height: 0;
-  padding: 1.75rem 0 2rem;
+.cover-top .cover-type {
+  top: 14cqi;
+  left: 10cqi;
+  right: 10cqi;
+  gap: 3cqi;
 }
 
-.details::backdrop {
-  background: rgb(0 0 0 / 72%);
-}
-
-.details-top,
-.details-body,
-.details-actions,
-.details .book-opening {
-  padding: 0 2rem;
-}
-
-.details-body {
-  overflow-y: auto;
-}
-
-.details-top {
-  display: flex;
-  flex: none;
-  align-items: center;
+.cover-bottom .cover-type {
+  top: 86cqi;
+  bottom: 8cqi;
+  left: 10cqi;
+  right: 10cqi;
   justify-content: space-between;
-  margin-bottom: 1.25rem;
 }
 
-.details .status-label {
-  border-radius: 0.5rem;
-}
-
-.details .close {
-  display: inline-flex;
+.cover-plate .cover-type {
+  top: 34cqi;
+  left: 13cqi;
+  right: 12cqi;
+  min-height: 78cqi;
+  box-sizing: border-box;
+  padding: 6cqi 4cqi 5cqi;
+  gap: 4cqi;
+  justify-content: space-between;
   align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  margin: -0.25rem -0.5rem -0.25rem 0;
-  padding: 0;
-  color: inherit;
-  background: rgb(255 255 255 / 8%);
-  border: none;
-  border-radius: 50%;
-  cursor: pointer;
+  text-align: center;
+  background: var(--ground);
+  outline: 0.75cqi solid var(--ink);
+  outline-offset: -2.25cqi;
 }
 
-.details h2 {
+.cover-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--title-lines);
+  font-size: calc(var(--title-size) * 100cqi);
+  font-weight: var(--title-weight);
+  /* TITLE_LINE_HEIGHT in src/core/cover.ts. */
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.cover-author {
+  overflow: hidden;
+  font-size: 6.2cqi;
+  font-weight: 500;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cover-plate .cover-author {
+  max-width: 100%;
+  white-space: normal;
+}
+
+/* Too small to read on a card. */
+.card .cover-author {
+  display: none;
+}
+
+/* The faces, from fonts that come with the systems. The widths in
+   src/core/cover.ts are estimates for these. */
+.face-serif {
+  font-family: Georgia, "Bitstream Charter", "Liberation Serif", serif;
+  --title-weight: 700;
+}
+
+.face-italic {
+  font-family:
+    "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia,
+    "Bitstream Charter", serif;
+  --title-weight: 400;
+}
+
+.face-grotesque {
+  font-family: "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
+  --title-weight: 800;
+}
+
+.face-narrow {
+  font-family:
+    "Avenir Next Condensed", Bahnschrift, "Roboto Condensed", "Arial Narrow",
+    "Liberation Sans Narrow", sans-serif-condensed, sans-serif;
+  font-stretch: condensed;
+  --title-weight: 700;
+}
+
+.face-serif .cover-title {
+  letter-spacing: -0.015em;
+}
+
+.face-italic .cover-title {
+  font-style: italic;
+}
+
+.face-grotesque .cover-title {
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+.face-narrow .cover-title {
+  text-transform: uppercase;
+}
+
+/* The library's popups: a book's details, and its options. */
+.popup {
+  box-sizing: border-box;
+  max-width: calc(100vw - 2rem);
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  color: var(--text);
+  background: var(--popup);
+  border: 1px solid light-dark(#cdd2da, #383a41);
+  border-radius: 0.875rem;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 60%);
+}
+
+.popup::backdrop {
+  background: rgb(5 5 7 / 75%);
+}
+
+.popup-close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+}
+
+.popup h2 {
   margin: 0;
-  font-size: 2rem;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
 
+.details {
+  width: 56rem;
+}
+
+/* The cover is as large as the popup's height allows. */
+.details .popup-body {
+  --cover: min(22rem, (100dvh - 6rem) * 2 / 3);
+  display: grid;
+  grid-template-columns: var(--cover) minmax(0, 1fr);
+  gap: 2rem;
+  padding: 1.5rem;
+}
+
+.details .cover {
+  border-radius: 4px 8px 8px 4px;
+}
+
+.details-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0.5rem 0.5rem 0 0;
+}
+
+.details h2 {
+  margin-top: 0.875rem;
+  font-size: 1.75rem;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
 .details-author {
-  margin: 0.375rem 0 0;
+  margin: 0.25rem 0 0;
   color: var(--soft);
-  font-size: 1.125rem;
 }
 
 .details-summary {
-  margin: 1.5rem 0 0;
-  font-size: 1.1875rem;
+  margin: 1.25rem 0 0;
+  font-size: 1.0625rem;
   line-height: 1.5;
 }
 
 .genres {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 1rem 0 0;
+  gap: 0.375rem;
+  margin: 0.875rem 0 0;
   padding: 0;
   list-style: none;
 }
 
 .genres li {
-  padding: 0.25rem 0.75rem;
+  padding: 0.1875rem 0.625rem;
   color: var(--soft);
-  background: rgb(255 255 255 / 8%);
+  background: var(--control-hover);
   border-radius: 999px;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
 }
 
-.details .card-figures {
-  margin-top: 2rem;
+.details-numbers {
+  align-self: stretch;
+  margin-top: auto;
+  padding-top: 1.5rem;
 }
 
-.details-facts {
+.details .percent {
+  color: var(--accent);
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.details .book-bar {
+  height: 0.875rem;
+}
+
+.details-numbers dl {
   display: flex;
   flex-wrap: wrap;
-  gap: 1.25rem 2.5rem;
-  margin: 1.75rem 0 0;
+  gap: 0.75rem 2.25rem;
+  margin: 0;
 }
 
-.details-facts dt,
-.details-facts .fact-note {
+.card-progress + dl {
+  margin-top: 1rem;
+}
+
+.details-numbers dt {
   color: var(--soft);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
 }
 
-.details-facts dd {
-  margin: 0.125rem 0 0;
-  font-size: 1.25rem;
+.details-numbers dd {
+  margin: 0;
+  font-size: 1.0625rem;
   font-weight: 700;
 }
 
-.details-facts .fact-note {
-  font-weight: 400;
+.details-numbers dd::first-letter {
+  text-transform: uppercase;
 }
 
-.details-actions,
-.details .book-opening {
-  flex: none;
-  margin-top: 1.75rem;
+.details-error {
+  margin: 1rem 0 0;
 }
 
 .details-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  align-self: stretch;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  margin-top: 1.25rem;
 }
 
 .details .continue {
-  flex: 1;
-  min-height: 56px;
-  font-size: 1.125rem;
+  min-height: 2.75rem;
+  padding: 0 1.5rem;
+  font-size: 1rem;
 }
 
-.details .secondary {
-  min-height: 56px;
-  padding: 0 1.25rem;
-  color: inherit;
-  background: rgb(255 255 255 / 8%);
+.plain-button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  color: var(--text);
+  background: var(--control-hover);
   border: none;
-  border-radius: 0.625rem;
+  border-radius: 0.5rem;
+  font-size: 0.9375rem;
   font-weight: 600;
   cursor: pointer;
+}
+
+.plain-button.strong {
+  color: var(--background);
+  background: var(--text);
+}
+
+.plain-button.danger {
+  color: light-dark(#c8102e, #ff8089);
+}
+
+/* On a phone: the cover beside the title, and the rest under both. */
+@media (max-width: 44rem) {
+  .details .popup-body {
+    --cover: 42vw;
+    grid-template-rows: auto auto 1fr;
+    gap: 0 1rem;
+    padding: 1rem;
+  }
+
+  .details-cover {
+    grid-row: 1 / 4;
+  }
+
+  .details-text {
+    display: contents;
+  }
+
+  .details-text > * {
+    grid-column: 1 / -1;
+  }
+
+  .details-text > .status-label,
+  .details-text > h2,
+  .details-text > .details-author {
+    grid-column: 2;
+  }
+
+  .details-text > .status-label {
+    justify-self: start;
+    /* Under the ×. */
+    margin-top: 2.75rem;
+  }
+
+  .details h2 {
+    margin-top: 0.625rem;
+    font-size: 1.25rem;
+  }
+
+  .details-author {
+    font-size: 0.875rem;
+  }
+
+  .details-summary {
+    margin-top: 1rem;
+    font-size: 1rem;
+  }
+
+  .details-numbers {
+    padding-top: 1.25rem;
+  }
+
+  .details .continue,
+  .details .plain-button {
+    flex: 1 0 auto;
+  }
+}
+
+.options-popup {
+  width: 28rem;
+}
+
+.options-popup .popup-body {
+  padding: 1.25rem;
+}
+
+.options-popup h2 {
+  margin-bottom: 1rem;
+  padding-right: 2.5rem;
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+
+.options-popup label {
+  display: block;
+  margin-bottom: 0.375rem;
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+
+.options-popup input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  /* At least 16px, so iPhone Safari doesn't zoom in on focus. */
+  font: inherit;
+  font-size: 1rem;
+  color: inherit;
+  background: var(--background);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+
+.popup-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+.popup-actions .first {
+  margin-right: auto;
 }
 
 @media (hover: hover) {
@@ -753,43 +1041,25 @@ button {
     background: var(--surface-hover);
   }
 
-  .continue:hover:enabled {
-    background: var(--action-hover);
+  .library .continue:hover:enabled {
+    background: #e8203a;
   }
 
   .options:hover,
-  .details .close:hover,
-  .details .secondary:hover {
-    background: rgb(255 255 255 / 18%);
+  .popup-close:hover {
+    background: rgb(255 255 255 / 14%);
   }
 
   .sources button[aria-pressed="false"]:hover {
-    background: var(--control-hover);
+    color: var(--text);
   }
 }
 
-@media (max-width: 30rem) {
-  .library {
-    padding-top: 1rem;
-  }
-
-  .details-inner {
-    padding: 1.25rem 0;
-  }
-
-  .details-top,
-  .details-body,
-  .details-actions,
-  .details .book-opening {
-    padding: 0 1.25rem;
-  }
-
-  .details h2 {
-    font-size: 1.5rem;
-  }
-
-  .details .secondary {
-    flex: 1;
+/* Two columns at most. */
+@media (min-width: 48rem) {
+  .books {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
   }
 }
 

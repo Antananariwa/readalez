@@ -3,6 +3,7 @@ import {
   bookSource,
   bookStatus,
   libraryBooks,
+  libraryGroups,
   libraryOrder,
   type BookInfo,
   type BuiltInBook,
@@ -130,5 +131,49 @@ describe("bookSource", () => {
   it("tells built-in books from your own", () => {
     expect(bookSource({ ...book("A"), builtIn: "a" })).toBe("public");
     expect(bookSource(book("B"))).toBe("mine");
+  });
+});
+
+describe("libraryGroups", () => {
+  const finished = (title: string, openedAt: number): BookInfo => ({
+    ...book(title, openedAt),
+    reading: {
+      position: { section: 0, paragraph: 0, word: 0 },
+      finished: true,
+      progress: 1,
+      left: [],
+    },
+  });
+  const titles = (books: BookInfo[], newId: string | null = null) =>
+    libraryGroups(books, newId).map((group) => [
+      group.status,
+      group.books.map((b) => b.title),
+    ]);
+
+  it("puts reading first, then finished, then not opened, each in the library's order", () => {
+    expect(
+      titles([
+        book("B"),
+        book("Old", 1),
+        finished("Done", 3),
+        book("A"),
+        book("Recent", 2),
+      ]),
+    ).toEqual([
+      ["reading", ["Recent", "Old"]],
+      ["finished", ["Done"]],
+      ["unopened", ["A", "B"]],
+    ]);
+  });
+
+  it("leaves out a group with no books", () => {
+    expect(titles([book("A")])).toEqual([["unopened", ["A"]]]);
+    expect(titles([])).toEqual([]);
+  });
+
+  it("puts a book just imported first in its group", () => {
+    expect(titles([book("A"), book("Z")], book("Z").id)).toEqual([
+      ["unopened", ["Z", "A"]],
+    ]);
   });
 });

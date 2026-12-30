@@ -110,3 +110,33 @@ export function libraryOrder(books: readonly BookInfo[]): BookInfo[] {
     return a.title.localeCompare(b.title);
   });
 }
+
+/** The library's groups, in the order they show. */
+const GROUPS: readonly BookStatus[] = ["reading", "finished", "unopened"];
+
+export interface BookGroup {
+  status: BookStatus;
+  books: BookInfo[];
+}
+
+/**
+ * The books in groups by status (#101), each in the library's order, without
+ * the empty groups. A book just imported comes first in its group, so it
+ * shows.
+ */
+export function libraryGroups(
+  books: readonly BookInfo[],
+  newId: string | null,
+): BookGroup[] {
+  const sorted = libraryOrder(books);
+  return GROUPS.map((status) => {
+    const group = sorted.filter((book) => bookStatus(book) === status);
+    return {
+      status,
+      books: [
+        ...group.filter((book) => book.id === newId),
+        ...group.filter((book) => book.id !== newId),
+      ],
+    };
+  }).filter((group) => group.books.length > 0);
+}
