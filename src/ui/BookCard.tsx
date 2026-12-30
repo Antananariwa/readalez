@@ -6,7 +6,7 @@ import { bookTimeLeft, progressPercent } from "../core/position.ts";
 import { formatAgo, formatHours } from "../core/readableTime.ts";
 import type { SplitProgress } from "../core/text.ts";
 import BookCover from "./BookCover.tsx";
-import { Opening, PlayIcon, ProgressMarks, StatusLabel } from "./BookParts.tsx";
+import { Opening, PlayIcon, ProgressMarks } from "./BookParts.tsx";
 
 interface Props {
   book: BookInfo;
@@ -40,10 +40,7 @@ export default function BookCard({
   const { reading } = book;
   const time = reading ? formatHours(bookTimeLeft(reading.left, wpm)) : null;
   const opened =
-    book.openedAt === undefined
-      ? null
-      : `Opened ${formatAgo(book.openedAt, now)}`;
-
+    book.openedAt === undefined ? null : formatAgo(book.openedAt, now);
   const action = status === "reading" ? "Continue" : "Start";
   const inProgress = status === "reading" && reading !== undefined;
 
@@ -52,6 +49,7 @@ export default function BookCard({
       className={[
         "card",
         isNew && "new",
+        onOptions && "own",
         // Its bottom line holds a bar, so the title gets one line.
         (inProgress || opening) && "with-bar",
       ]
@@ -78,9 +76,24 @@ export default function BookCard({
           </h3>
           <p className="book-author">{book.author}</p>
         </div>
+        {onOptions && (
+          <button
+            type="button"
+            className="options"
+            disabled={busy}
+            aria-label={`Options for ${book.title}`}
+            onClick={onOptions}
+          >
+            ⋯
+          </button>
+        )}
         <div className="card-status">
           {status === "finished"
-            ? opened !== null && <span className="card-fact">{opened}</span>
+            ? opened !== null && (
+                <span className="card-fact" title="Last opened">
+                  {opened}
+                </span>
+              )
             : time !== null && (
                 <span
                   className="card-fact"
@@ -90,11 +103,7 @@ export default function BookCard({
                   {time}
                 </span>
               )}
-          {isNew ? (
-            <span className="status-label new-label">New</span>
-          ) : (
-            <StatusLabel status={status} />
-          )}
+          {isNew && <span className="status-label new-label">New</span>}
         </div>
         {opening ? (
           <Opening title={book.title} progress={opening} />
@@ -109,17 +118,6 @@ export default function BookCard({
           )
         )}
         <div className="card-end">
-          {onOptions && (
-            <button
-              type="button"
-              className="options"
-              disabled={busy}
-              aria-label={`Options for ${book.title}`}
-              onClick={onOptions}
-            >
-              ⋯
-            </button>
-          )}
           <button
             type="button"
             className={status === "reading" ? "continue" : "continue start"}
