@@ -350,7 +350,8 @@ button {
    bottom. A card adapts to its own width, not the screen's: with two columns, a
    tablet's cards are as narrow as a phone's. */
 .card {
-  --cover: 2.75rem;
+  /* Tall enough beside it for two lines of title, the author and the bar. */
+  --cover: 3rem;
   /* The button is large enough to need less of an edge. */
   --edge: 2px;
   container: card / inline-size;
@@ -359,7 +360,7 @@ button {
   gap: 0.75rem;
   box-sizing: border-box;
   min-width: 0;
-  padding: 0.5rem 0.625rem 0.5rem 0.5rem;
+  padding: 0.4375rem 0.625rem 0.4375rem 0.4375rem;
   background: var(--surface);
   border-radius: 0.625rem;
 }
@@ -475,10 +476,6 @@ button {
   text-align: left;
   overflow-wrap: anywhere;
   cursor: pointer;
-}
-
-.with-bar .book {
-  -webkit-line-clamp: 1;
 }
 
 /* Makes the whole card open the popup; the controls lie above it. */

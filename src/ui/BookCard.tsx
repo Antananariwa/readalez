@@ -50,7 +50,7 @@ export default function BookCard({
         "card",
         isNew && "new",
         onOptions && "own",
-        // Its bottom line holds a bar, so the title gets one line.
+        // Its bottom line holds a bar.
         (inProgress || opening) && "with-bar",
       ]
         .filter(Boolean)
