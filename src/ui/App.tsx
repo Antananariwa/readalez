@@ -318,14 +318,11 @@ export default function App() {
 }
 
 /**
- * Applies the theme, the highlight colour and the text size to the page,
- * through attributes and a variable that styles.css reads. index.html sets
- * the theme once before the first paint.
+ * Applies the highlight colour and the text size to the page, through an
+ * attribute and a variable that styles.css reads.
  */
-function applySettings({ theme, highlight, textSize }: Settings): void {
+function applySettings({ highlight, textSize }: Settings): void {
   const root = document.documentElement;
-  if (theme === "system") delete root.dataset.theme;
-  else root.dataset.theme = theme;
   root.dataset.highlight = highlight;
   root.style.setProperty("--word-size", `${textSize / 16}rem`);
 }

@@ -3,9 +3,9 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
-// Placeholder colours until the visual style is decided (SPEC.md, Open questions).
-const themeColor = "#1f2937";
-const backgroundColor = "#ffffff";
+// The page's background (--background in src/ui/styles.css), for what the
+// system draws around the app. index.html repeats it.
+const background = "#121212";
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -36,8 +36,8 @@ export default defineConfig({
         start_url: "/",
         scope: "/",
         display: "standalone",
-        theme_color: themeColor,
-        background_color: backgroundColor,
+        theme_color: background,
+        background_color: background,
         icons: [
           { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
           { src: "/icon-512.png", sizes: "512x512", type: "image/png" },

@@ -5,11 +5,13 @@
 // types), so they live here.
 
 import { readdirSync, readFileSync } from "node:fs";
+import { isDeepStrictEqual } from "node:util";
 import { describe, expect, it } from "vitest";
 import { describeBook, imagePaths } from "../scripts/builtInBook.ts";
 import { BUILT_IN_BOOKS } from "../src/core/builtInBooks.ts";
 import { parseEpub } from "../src/core/epub.ts";
 import { openZip } from "../src/core/epub/zip.ts";
+import { SAMPLE } from "../src/core/settings.ts";
 
 const BOOKS = new URL("../public/books/", import.meta.url);
 
@@ -88,6 +90,17 @@ describe("built-in books", () => {
     const text =
       paragraph.kind === "verse" ? paragraph.lines[0] : paragraph.text;
     expect(text?.split("\n")[0]).toBe(first);
+  });
+
+  it("holds the sample word's text, word for word", async () => {
+    const slug = "baroness-orczy_the-scarlet-pimpernel";
+    const book = await parseEpub(bytes(slug), `${slug}.epub`);
+    const all = book.sections.flatMap((section) => section.paragraphs);
+    const [first] = SAMPLE.paragraphs;
+    const start = all.findIndex((p) => isDeepStrictEqual(p, first));
+    expect(all.slice(start, start + SAMPLE.paragraphs.length)).toEqual(
+      SAMPLE.paragraphs,
+    );
   });
 
   it("describes a book as the files say, so the catalog is up to date", async () => {

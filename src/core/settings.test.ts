@@ -4,20 +4,17 @@ import {
   DEFAULT_SETTINGS,
   HIGHLIGHTS,
   TEXT_SIZES,
-  THEMES,
   readSettings,
 } from "./settings.ts";
 
 describe("settings", () => {
   // Pinned to SPEC.md features 5, 6 and 8.
   it("offers SPEC.md's choices and defaults", () => {
-    expect(THEMES).toEqual(["system", "light", "dark"]);
     expect(HIGHLIGHTS).toEqual(["red", "orange", "green", "blue", "off"]);
     expect(TEXT_SIZES).toEqual([24, 28, 32, 36, 40]);
     expect(DEFAULT_SETTINGS).toEqual({
       wpm: 300,
       highlight: "red",
-      theme: "system",
       textSize: 36,
       timing: DEFAULT_TIMING,
     });
@@ -29,7 +26,6 @@ describe("readSettings", () => {
     const stored = {
       wpm: 450,
       highlight: "blue",
-      theme: "dark",
       textSize: 40,
       timing: { ...DEFAULT_TIMING, sentence: 3 },
     };
@@ -47,10 +43,9 @@ describe("readSettings", () => {
       readSettings({
         wpm: "fast",
         highlight: "purple",
-        theme: "dark",
-        textSize: 37,
+        textSize: 28,
       }),
-    ).toEqual({ ...DEFAULT_SETTINGS, theme: "dark" });
+    ).toEqual({ ...DEFAULT_SETTINGS, textSize: 28 });
   });
 
   it("moves a speed to the nearest allowed one", () => {
@@ -62,6 +57,12 @@ describe("readSettings", () => {
   // Settings stored before pause tuning (#19) have no timing values.
   it("gives the default timing values when none are stored", () => {
     expect(readSettings({ wpm: 450 }).timing).toEqual(DEFAULT_TIMING);
+  });
+
+  // Settings stored before the light theme was removed (#173) have a theme.
+  it("reads settings stored with a theme, without the theme", () => {
+    const kept = { ...DEFAULT_SETTINGS, wpm: 450, highlight: "blue" };
+    expect(readSettings({ ...kept, theme: "light" })).toEqual(kept);
   });
 
   it("leaves out fields it doesn't know", () => {

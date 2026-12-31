@@ -21,7 +21,7 @@ import {
 } from "./helpers.ts";
 
 // Settings (issue #18, SPEC.md feature 8): the default speed, the highlight
-// colour, the theme and the text size, kept across reloads, and Delete all
+// colour and the text size, kept across reloads, and Delete all
 // data. Also feature 5's checks that need the text size and highlight.
 
 const rows = libraryRows;
@@ -92,7 +92,6 @@ function wordColours(page: Page): Promise<{ focus: string; text: string }> {
   }));
 }
 
-const WHITE = "rgb(255, 255, 255)";
 const DARK = "rgb(18, 18, 18)";
 
 test("every setting survives a reload, and the reader opens with them", async ({
@@ -101,17 +100,14 @@ test("every setting survives a reload, and the reader opens with them", async ({
   await page.goto("/");
   await openSettings(page);
   await setSpeed(page, 450);
-  await choose(page, "Theme", "Dark");
   await choose(page, "Highlight colour", "Blue");
   await choose(page, "Text size", "40 px");
 
   await page.reload();
   await expect(page.getByRole("heading", { name: "Readalez" })).toBeVisible();
-  expect(await background(page)).toBe(DARK);
   await openSettings(page);
   await expect(page.getByTestId("default-speed")).toHaveText("450 wpm");
   for (const [group, name] of [
-    ["Theme", "Dark"],
     ["Highlight colour", "Blue"],
     ["Text size", "40 px"],
   ] as const) {
@@ -126,8 +122,7 @@ test("every setting survives a reload, and the reader opens with them", async ({
   await page.getByLabel("Paste text").fill("One two three.");
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByTestId("speed")).toHaveText("450 wpm");
-  expect(await background(page)).toBe(DARK);
-  // Blue's dark-theme shade, #56b4e9.
+  // Blue, #56b4e9.
   expect((await wordColours(page)).focus).toBe("rgb(86, 180, 233)");
   expect((await measure(page)).fontSize).toBe(40);
 });
@@ -159,43 +154,40 @@ test("every book opens at the default speed, and the reader's buttons change it 
   await expect(page.getByTestId("default-speed")).toHaveText("600 wpm");
 });
 
-test("the theme follows the system until it's set to light or dark", async ({
+test("the page is dark on a device in light mode, also with a light theme stored before #173", async ({
   page,
 }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
-  expect(await background(page)).toBe(WHITE);
-  await page.emulateMedia({ colorScheme: "dark" });
   expect(await background(page)).toBe(DARK);
 
-  await openSettings(page);
-  await choose(page, "Theme", "Light");
-  expect(await background(page)).toBe(WHITE);
-  await page.reload();
-  expect(await background(page)).toBe(WHITE);
-
-  await page.emulateMedia({ colorScheme: "light" });
-  await openSettings(page);
-  await choose(page, "Theme", "Dark");
-  expect(await background(page)).toBe(DARK);
+  await page.evaluate(() =>
+    localStorage.setItem(
+      "readalez-settings",
+      JSON.stringify({ wpm: 450, theme: "light" }),
+    ),
+  );
   await page.reload();
   expect(await background(page)).toBe(DARK);
-
   await openSettings(page);
-  await choose(page, "Theme", "System");
-  expect(await background(page)).toBe(WHITE);
-  await page.emulateMedia({ colorScheme: "dark" });
-  expect(await background(page)).toBe(DARK);
+  await expect(page.getByTestId("default-speed")).toHaveText("450 wpm");
+  await expect(page.getByRole("group", { name: "Theme" })).toHaveCount(0);
+
+  // A button the browser draws has light letters, so it's dark too.
+  await backToLibrary(page);
+  await page.getByRole("button", { name: "Add text" }).click();
+  const letters = await page
+    .getByRole("button", { name: "Import EPUB" })
+    .evaluate((el) => getComputedStyle(el).color);
+  expect(contrast(letters, DARK)).toBeGreaterThan(4.5);
 });
 
 test("Delete all data leaves only the built-in books, not opened, and the default settings", async ({
   page,
 }) => {
-  await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
   await openSettings(page);
   await setSpeed(page, 500);
-  await choose(page, "Theme", "Dark");
   await choose(page, "Highlight colour", "Off");
   await choose(page, "Text size", "24 px");
   await backToLibrary(page);
@@ -237,11 +229,9 @@ test("Delete all data leaves only the built-in books, not opened, and the defaul
     await expect(group(page, "Not opened").getByRole("listitem")).toHaveCount(
       BUILT_IN_BOOKS.length,
     );
-    expect(await background(page)).toBe(WHITE);
     await openSettings(page);
     await expect(page.getByTestId("default-speed")).toHaveText("300 wpm");
     for (const [group, name] of [
-      ["Theme", "System"],
       ["Highlight colour", "Red"],
       ["Text size", "36 px"],
     ] as const) {
@@ -266,7 +256,7 @@ test("Delete all data still finishes when the browser blocks localStorage", asyn
   });
   await page.goto("/");
   await openSettings(page);
-  await choose(page, "Theme", "Dark");
+  await choose(page, "Highlight colour", "Blue");
   await page.getByRole("button", { name: "Delete all data…" }).click();
   await page
     .getByRole("dialog", { name: "Delete all data?" })
@@ -274,7 +264,7 @@ test("Delete all data still finishes when the browser blocks localStorage", asyn
     .click();
   await expect(page.getByRole("heading", { name: "Readalez" })).toBeVisible();
   await openSettings(page);
-  await expect(choice(page, "Theme", "System")).toHaveAttribute(
+  await expect(choice(page, "Highlight colour", "Red")).toHaveAttribute(
     "aria-pressed",
     "true",
   );
@@ -286,45 +276,42 @@ const threeParagraphs = storyOfTheDoor.paragraphs
   .map((p) => (p.kind === "verse" ? p.lines.join("\n") : p.text))
   .join("\n\n");
 
-for (const theme of ["Light", "Dark"] as const) {
-  for (const size of ["24 px", "40 px"] as const) {
-    test(`the focus letter and the ticks stay on the focus point over 50 words at ${size}, ${theme.toLowerCase()} theme`, async ({
+for (const size of ["24 px", "40 px"] as const) {
+  test(`the focus letter and the ticks stay on the focus point over 50 words at ${size}`, async ({
+    page,
+  }) => {
+    const timing = timeWords(splitText(parsePaste(threeParagraphs).sections));
+    await openReader(
       page,
-    }) => {
-      const timing = timeWords(splitText(parsePaste(threeParagraphs).sections));
-      await openReader(
-        page,
-        threeParagraphs,
-        inSettings(async (page) => {
-          await choose(page, "Theme", theme);
-          await choose(page, "Text size", size);
-        }),
-      );
-      await page.getByRole("button", { name: "Play" }).click();
-      const advanceTo = stopwatch(page);
-      const word = page.getByTestId("word");
-      const centres: number[] = [];
-      const sizes: number[] = [];
-      let frame = { left: 0, right: 0 };
-      let start = 0;
-      for (let i = 0; i < 50; i++) {
-        const duration = wordDuration(timing, i, DEFAULT_WPM, i === 0);
-        await advanceTo(start + duration / 2);
-        await expect(word).toHaveText(wordText(timing.words[i]!));
-        const measures = await measure(page);
-        centres.push(measures.focus, ...measures.ticks);
-        sizes.push(measures.fontSize);
-        frame = measures.frame;
-        start += duration;
-      }
-      // Words shown whole at the chosen size; a word too wide shrinks.
-      expect(Math.max(...sizes)).toBe(parseInt(size));
-      const point = frame.left + FOCUS_POINT * (frame.right - frame.left);
-      for (const centre of centres) {
-        expect(Math.abs(centre - point)).toBeLessThanOrEqual(1);
-      }
-    });
-  }
+      threeParagraphs,
+      inSettings(async (page) => {
+        await choose(page, "Text size", size);
+      }),
+    );
+    await page.getByRole("button", { name: "Play" }).click();
+    const advanceTo = stopwatch(page);
+    const word = page.getByTestId("word");
+    const centres: number[] = [];
+    const sizes: number[] = [];
+    let frame = { left: 0, right: 0 };
+    let start = 0;
+    for (let i = 0; i < 50; i++) {
+      const duration = wordDuration(timing, i, DEFAULT_WPM, i === 0);
+      await advanceTo(start + duration / 2);
+      await expect(word).toHaveText(wordText(timing.words[i]!));
+      const measures = await measure(page);
+      centres.push(measures.focus, ...measures.ticks);
+      sizes.push(measures.fontSize);
+      frame = measures.frame;
+      start += duration;
+    }
+    // Words shown whole at the chosen size; a word too wide shrinks.
+    expect(Math.max(...sizes)).toBe(parseInt(size));
+    const point = frame.left + FOCUS_POINT * (frame.right - frame.left);
+    for (const centre of centres) {
+      expect(Math.abs(centre - point)).toBeLessThanOrEqual(1);
+    }
+  });
 }
 
 test("with the highlight off, the focus letter has the text colour and stays in place", async ({
@@ -342,26 +329,21 @@ test("with the highlight off, the focus letter has the text colour and stays in 
   expect(Math.abs(focus - point)).toBeLessThanOrEqual(1);
 });
 
-test("each highlight colour has at least 3:1 contrast against the background in both themes", async ({
+test("each highlight colour has at least 3:1 contrast against the background", async ({
   page,
 }) => {
   // WCAG's extremes, as a check of the helper.
-  expect(contrast("rgb(0, 0, 0)", WHITE)).toBeCloseTo(21);
+  expect(contrast("rgb(0, 0, 0)", "rgb(255, 255, 255)")).toBeCloseTo(21);
   await page.goto("/");
   await openSettings(page);
   const sample = page.getByRole("region", { name: "Sample" });
-  for (const theme of ["Light", "Dark"]) {
-    await choose(page, "Theme", theme);
-    for (const colour of ["Red", "Orange", "Green", "Blue"]) {
-      await choose(page, "Highlight colour", colour);
-      const focus = await sample
-        .getByTestId("focus")
-        .evaluate((el) => getComputedStyle(el).color);
-      const ratio = contrast(focus, await background(page));
-      expect(ratio, `${colour} in the ${theme} theme`).toBeGreaterThanOrEqual(
-        3,
-      );
-    }
+  for (const colour of ["Red", "Orange", "Green", "Blue"]) {
+    await choose(page, "Highlight colour", colour);
+    const focus = await sample
+      .getByTestId("focus")
+      .evaluate((el) => getComputedStyle(el).color);
+    const ratio = contrast(focus, await background(page));
+    expect(ratio, colour).toBeGreaterThanOrEqual(3);
   }
 });
 
@@ -402,26 +384,26 @@ test("the sample word plays round and round at the default speed", async ({
   await setSpeed(page, 600);
   const sample = page.getByRole("region", { name: "Sample" });
   const word = sample.getByTestId("word");
-  await expect(word).toHaveText("reading");
+  await expect(word).toHaveText("Everywhere");
 
   await sample.getByRole("button", { name: "Play" }).click();
   const advanceTo = stopwatch(page);
   // At 600 wpm, the first word after play shows for 1.5 × 100 ms.
   await advanceTo(120);
-  await expect(word).toHaveText("reading");
+  await expect(word).toHaveText("Everywhere");
   await advanceTo(180);
-  await expect(word).toHaveText("these");
+  await expect(word).toHaveText("the");
 
   // Every word in turn, then the first again, still playing. Each word
   // shows for at least 100 ms, so a look every 50 ms sees them all.
   const words = splitText([SAMPLE]).map(wordText);
-  const seen = ["reading", "these"];
-  for (let at = 230; seen.length <= words.length && at < 10_000; at += 50) {
+  const seen = ["Everywhere", "the"];
+  for (let at = 230; seen.length <= words.length && at < 20_000; at += 50) {
     await advanceTo(at);
     const text = (await word.textContent()) ?? "";
     if (text !== seen.at(-1)) seen.push(text);
   }
-  expect(seen).toEqual([...words, "reading"]);
+  expect(seen).toEqual([...words, "Everywhere"]);
   await expect(sample.getByRole("button", { name: "Pause" })).toBeVisible();
 });
 

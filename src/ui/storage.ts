@@ -212,10 +212,7 @@ export function deleteBook(id: string): Promise<void> {
   });
 }
 
-/**
- * The settings' key in localStorage, holding them as JSON. index.html reads
- * the theme from it before the first paint.
- */
+/** The settings' key in localStorage, holding them as JSON. */
 const SETTINGS = "readalez-settings";
 
 /**

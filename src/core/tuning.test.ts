@@ -78,9 +78,9 @@ describe("SAMPLE", () => {
 
   // The issue's check: raising the sentence end by 1× at 300 wpm shows a
   // short word ending a sentence 200 ms longer (#19).
-  it("shows pauses. 200 ms longer at 300 wpm with the sentence end at 3×", () => {
+  it("shows desert. 200 ms longer at 300 wpm with the sentence end at 3×", () => {
     const words = splitText([SAMPLE]);
-    const i = words.findIndex((w) => wordText(w) === "pauses.");
+    const i = words.findIndex((w) => wordText(w) === "desert.");
     const before = wordDuration(timeWords(words), i, 300);
     const after = wordDuration(
       timeWords(words, { ...DEFAULT_TIMING, sentence: 3 }),

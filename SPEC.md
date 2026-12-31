@@ -288,7 +288,7 @@ Rationale: The eyes never move. Left of centre: most of a word sits right of its
 The focus letter in the highlight colour, red by default; the rest of the word in the text colour. Settings:
 
 - Highlight off: the focus letter takes the text colour and stays in place.
-- Highlight colours: red, orange, green and blue. Each has a shade per theme, with at least 3:1 contrast against the background.
+- Highlight colours: red, orange, green and blue. Each has at least 3:1 contrast against the background.
 
 Rationale: Some readers find the colour distracting; colour-blind readers need a choice. 3:1: WCAG's minimum contrast for large text ([WCAG 2.2, 1.4.3](https://www.w3.org/TR/WCAG22/#contrast-minimum)). Orange, green and blue come from Okabe and Ito's palette, as R's `palette.colors()` gives it ([`colorstuff.R`](https://github.com/wch/r-source/blob/9d4d050fd05937ab12058d9d4f66b9ed1b28a595/src/library/grDevices/R/colorstuff.R#L277-L281)).
 
@@ -459,7 +459,6 @@ Reached from the settings icon beside the app name in the library. Each change a
 
 - default speed ([feature 6](#6-timing))
 - highlight colour, or off ([feature 5](#5-single-word-display))
-- theme: follows the system, or light or dark
 - text size ([feature 5](#5-single-word-display))
 - pause tuning ([feature 11](#11-pause-tuning))
 - backup file export and import ([feature 9](#9-backup-file))
@@ -470,9 +469,9 @@ Rationale: Settings also holds actions for the whole app, such as delete all dat
 
 #### Sample word
 
-At the top of Settings, and on screen while the settings below it scroll: the word frame with the first word of a short text. It shows each change to the highlight colour, theme and text size at once, and a change to pause tuning from its next word. Tapping it plays the text round and round at the default speed, until tapped again or the default speed changes. The text has every pause in [feature 6](#6-timing)'s table, and long words. Its last words lead back into its first, and no pause comes between them beyond what the punctuation calls for.
+At the top of Settings, and on screen while the settings below it scroll: the word frame with the first word of a short text. It shows each change to the highlight colour and text size at once, and a change to pause tuning from its next word. Tapping it plays the text round and round at the default speed, until tapped again or the default speed changes. The text is a passage from a built-in book, _The Scarlet Pimpernel_. It has every pause in [feature 6](#6-timing)'s table, and long words. Its last word gets a sentence end's pause before the first comes round again, not a paragraph end's.
 
-Rationale: A change shows without opening a book.
+Rationale: A change shows without opening a book, on the kind of text the app is for. The passage starts with a long word, "Everywhere", so the word at rest shows the colour and size well.
 
 #### Explanations
 

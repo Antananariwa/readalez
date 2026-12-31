@@ -1,6 +1,6 @@
 // Settings (SPEC.md feature 8): the values a reader can choose, their
 // defaults, and reading them back from storage. src/ui/storage.ts keeps them
-// on the device (ADR 0015), and src/ui/styles.css draws the themes, highlight
+// on the device (ADR 0015), and src/ui/styles.css draws the highlight
 // colours and text sizes.
 
 import type { Section } from "./text.ts";
@@ -11,10 +11,6 @@ import {
   DEFAULT_WPM,
   type TimingValues,
 } from "./timingValues.ts";
-
-/** System follows the device's light or dark mode. */
-export const THEMES = ["system", "light", "dark"] as const;
-export type Theme = (typeof THEMES)[number];
 
 /** The focus letter's colours, then off (SPEC.md feature 5, Highlight). */
 export const HIGHLIGHTS = ["red", "orange", "green", "blue", "off"] as const;
@@ -31,7 +27,6 @@ export interface Settings {
   /** The speed every book opens at, in words per minute (SPEC.md feature 6). */
   wpm: number;
   highlight: Highlight;
-  theme: Theme;
   textSize: TextSize;
   /** The timing values, as set in pause tuning (SPEC.md feature 11). */
   timing: TimingValues;
@@ -40,7 +35,6 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({
   wpm: DEFAULT_WPM,
   highlight: "red",
-  theme: "system",
   textSize: 36,
   timing: DEFAULT_TIMING,
 });
@@ -61,7 +55,6 @@ export function readSettings(stored: unknown): Settings {
         ? clampSpeed(data.wpm)
         : DEFAULT_SETTINGS.wpm,
     highlight: oneOf(HIGHLIGHTS, data.highlight, DEFAULT_SETTINGS.highlight),
-    theme: oneOf(THEMES, data.theme, DEFAULT_SETTINGS.theme),
     textSize: oneOf(TEXT_SIZES, data.textSize, DEFAULT_SETTINGS.textSize),
     timing: readTimingValues(data.timing),
   };
@@ -74,22 +67,34 @@ function oneOf<T>(allowed: readonly T[], value: unknown, fallback: T): T {
 /**
  * The sample word's text in Settings, which plays round and round (SPEC.md
  * feature 8). It has every pause that pause tuning sets (feature 11): clause,
- * sentence, verse line and paragraph ends, and long words. Its last words lead
- * back into its first, so it starts in lower case.
+ * sentence, verse line and paragraph ends, and long words.
+ *
+ * Baroness Orczy (died 1947), The Scarlet Pimpernel, chapter XII: public
+ * domain (SPEC.md, Legal and licensing). Text from the built-in book, the
+ * Standard Ebooks edition (CC0). tests/builtInBooks.test.ts compares the two.
  */
 export const SAMPLE: Section = {
   paragraphs: [
     {
       kind: "prose",
-      text: "reading these words once more, you change the colour, flip the theme, nudge the size, tune the pauses. Each sentence ends; the next begins.",
-    },
-    {
-      kind: "verse",
-      lines: ["A poem rests", "at every line,", "then moves along."],
+      text: "Everywhere the absurd, silly words met her: people seemed to have little else to speak about, even the Prince had asked her, with a little laugh, whether she appreciated her husband’s latest poetic efforts.",
     },
     {
       kind: "prose",
-      text: "Paragraphs (like this one) take longer: everything settles. You promise this is the last round, yet here you are, still",
+      text: "“All done in the tying of a cravat,” Sir Percy had declared to his clique of admirers.",
+    },
+    {
+      kind: "verse",
+      lines: [
+        "“We seek him here, we seek him there,",
+        "Those Frenchies seek him everywhere.",
+        "Is he in heaven?—Is he in hell,",
+        "That demmed, elusive Pimpernel?”",
+      ],
+    },
+    {
+      kind: "prose",
+      text: "Sir Percy’s bon mot had gone the round of the brilliant reception-rooms. The Prince was enchanted. He vowed that life without Blakeney would be but a dreary desert. Then, taking him by the arm, had led him to the cardroom, and engaged him in a long game of hazard.",
     },
   ],
 };

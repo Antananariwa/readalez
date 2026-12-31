@@ -88,7 +88,7 @@ Ideas for after v1. None is committed, and a built idea moves into [SPEC.md](../
 ### Advanced settings
 
 - **Summary:** a group at the end of Settings ([SPEC.md feature 8](../SPEC.md#8-settings)) for settings most readers leave alone, open to every reader. Pause tuning ([SPEC.md feature 11](../SPEC.md#11-pause-tuning)) moves into it.
-- **Motivation:** each new setting makes Settings longer for a reader who only changes the speed, theme or text size. Pause tuning alone sets seven values. [Long-word settings](#long-word-settings), [Word groups](#word-groups), [Keep the last speed](#keep-the-last-speed) and [Reader layout options](#reader-layout-options) would add more.
+- **Motivation:** each new setting makes Settings longer for a reader who only changes the speed, highlight colour or text size. Pause tuning alone sets seven values. [Long-word settings](#long-word-settings), [Word groups](#word-groups), [Keep the last speed](#keep-the-last-speed) and [Reader layout options](#reader-layout-options) would add more.
 - **Prior art:**
   - Speeedy's settings panel puts its sentence and paragraph pause sliders under an "Advanced timing" heading, with nothing to open first ([`settings-panel.ts`](https://github.com/sami-29/speeedy/blob/028caa2d41eebb8c54309e4eebfb06f253ccc9f9/src/components/settings-panel.ts#L168-L194)).
   - Android's settings guidance: "If there are many settings, prioritize the settings that users find the most important. Group any remaining settings and place them on a separate screen." ([Android Developers, Settings](https://developer.android.com/design/ui/mobile/guides/patterns/settings)).
@@ -97,6 +97,12 @@ Ideas for after v1. None is committed, and a built idea moves into [SPEC.md](../
   - A heading, a fold-out or a screen of its own.
   - Which other settings go in it.
   - Whether Readalez needs a developer section, and what it would hold.
+
+### Light theme
+
+- **Summary:** a light theme beside the dark one, and a choice between them in Settings.
+- **Motivation:** some readers may prefer a light screen. Readalez had a light theme until #173. It was removed because the only reader for now, the owner, uses the dark one and doesn't expect to need another, and a second theme adds design and test work to every screen. It can come back for other readers, once the app is far enough along to have them.
+- **Unresolved questions:** whether readers ask for it, and whether it follows the system or is chosen in Settings.
 
 ## Reading sessions
 
