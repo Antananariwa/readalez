@@ -1,0 +1,21 @@
+// Turns index.html into screen.png, and reports colour, size and outside loads.
+import { createRequire } from "node:module";
+import { pathToFileURL } from "node:url";
+import path from "node:path";
+const { chromium } = createRequire("/workspace/package.json")("@playwright/test");
+const dir = path.resolve(process.argv[2]);
+const file = process.argv[3] ?? "index.html";
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1000, height: 1000 }, deviceScaleFactor: 2 });
+const outside = [];
+page.on("request", (r) => { if (!/^(file|data|blob):/.test(r.url())) outside.push(r.url()); });
+await page.goto(pathToFileURL(path.join(dir, file)).href);
+await page.evaluate(() => document.fonts.ready);
+const el = page.locator("#screen");
+const box = await el.boundingBox();
+console.log("screen", box.width + " x " + box.height, "(must be 393 x 852)");
+const out = path.join(dir, file === "index.html" ? "screen.png" : file.replace(/\.html$/, ".png"));
+await el.screenshot({ path: out });
+console.log("saved", out);
+if (outside.length) console.log("Not self-contained, it loads:", outside);
+await browser.close();

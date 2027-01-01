@@ -1,0 +1,2 @@
+import fs from "node:fs";import {branch,C} from "./branch.mjs";
+fs.writeFileSync("sk2.html",`<!DOCTYPE html><meta charset=utf-8><style>*{margin:0}body{background:#000}#s{width:980px;background:${C.ground}}svg{display:block}</style><div id=s>${[4,62].map(p=>`<svg width="980" height="185" viewBox="0 586 393 74">${branch(p)}</svg>`).join("")}<svg width="980" height="370" viewBox="92 588 160 60">${branch(62)}</svg></div>`);

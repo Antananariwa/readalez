@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Readalez, the cross refined</title>
+<meta name="claude:search" content="Grey variants of one phone screen, the paused reading screen of the Readalez app with its cross of controls. Two combined versions first, then separate experiments with the position of the word, a background layer for the text, and the progress bar. A design comparison, black and white with a red accent.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--soft:light-dark(#5a5a5a,#a8a8a8);--line:light-dark(#d9d9d9,#333);--red:light-dark(#d00027,#ff5a6e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,Arial,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:28px max(16px,4vw) 64px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 12px;font-weight:800}
+h2{font-size:clamp(24px,3.4vw,34px);line-height:1.1;margin:0;font-weight:800}
+h3{font-size:16px;margin:18px 0 2px}
+p{margin:0 0 10px;max-width:68ch}ul{margin:0;padding-left:20px;max-width:68ch}
+img{display:block;width:100%;height:auto}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:zoom-in;text-align:left}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:24px 0}
+.row b{display:block;font-size:22px;font-weight:800;line-height:1.3}
+.row small{display:block;font-size:13px;min-height:2.6em;line-height:1.3;color:var(--soft);margin-bottom:8px}
+.row .top small{color:var(--red);font-weight:600}
+article{border-top:4px solid var(--ink);margin-top:48px;padding-top:16px;display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px}
+article>header{grid-column:1/-1}.shot{align-self:start}.brief{margin:8px 0 0;color:var(--soft)}.brief b{color:var(--ink)}
+.strip{display:block;max-width:560px}
+.hint{font-size:14px;color:var(--soft)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.pick{color:var(--red);font-weight:600}
+dialog{border:0;padding:0;margin:auto;width:min(96vw,1100px);max-width:none;height:96dvh;max-height:none;background:#1c1c1c;color:#fff}
+dialog::backdrop{background:#000c}
+dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.bar{display:flex;gap:6px;align-items:center;padding:6px 10px}.bar span{flex:1;font-weight:600}
+.bar button{min-width:44px;min-height:44px;padding:0 12px;text-align:center;cursor:pointer;background:#333}
+.bar button:hover{background:#4a4a4a}.view{overflow:auto;padding:0 10px 10px}
+.view img{margin:auto;max-width:786px}.view img.tall{max-width:430px}
+@media(max-width:760px){.row small{min-height:3.9em}.row{grid-template-columns:repeat(2,minmax(0,1fr))}article{grid-template-columns:minmax(0,1fr);gap:16px}article>.shot{max-width:230px}}
+.sk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:640px;margin:4px 0 12px}.sk small{display:block;font-size:13px;line-height:1.35;color:var(--soft);margin-top:6px}@media(max-width:760px){.sk{grid-template-columns:repeat(2,minmax(0,1fr))}.row small{min-height:2.6em}}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:20px;margin-top:20px}.g>*{align-self:start}.g b{display:block;font-size:20px;line-height:1.3;margin-top:8px}.g span{display:block;font-size:15px;line-height:1.45;color:var(--soft)}.g .top b{color:var(--red)}
+section{border-top:4px solid var(--ink);margin-top:44px;padding-top:16px}section>p{margin:10px 0 0}
+@media(min-width:761px){.g.three{grid-template-columns:repeat(3,minmax(0,250px))}}@media(max-width:760px){.g{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}}
+</style>
+</head>
+<body>
+<main>
+<h1>The cross, refined</h1>
+<p><span class="pick">Your sketch is at the top, and 21 is my pick.</span> The versions from before are below it. Red marks what I would choose in each group. Click a picture to see it large, and use the arrows to compare it with the next one.</p>
+<section><h2>Your sketch</h2><p>A smaller cross: minus on the left, plus on the right, 300 between them. The middle sticks out only a little above and below.</p><div class="g"><button data-p="0" class=top><img src="img/21.png" width="786" height="1704" alt="21. Straight bar above. Opens large"><b>21. Straight bar above</b><span>Your cross, with the progress bar on its own above it.</span></button><button data-p="1"><img src="img/20.png" width="786" height="1704" alt="20. Bar along the cross. Opens large"><b>20. Bar along the cross</b><span>The same, but the bar runs along the top edge, as in your picture.</span></button><button data-p="2"><img src="img/20-play.png" width="786" height="1704" alt="20 and 21, while words play. Opens large"><b>20 and 21, while words play</b><span>Only the word, minus, 300 and plus stay. The word has room around it.</span></button><button data-p="3"><img src="img/18-play.png" width="786" height="1704" alt="Before: 18, while words play. Opens large"><b>Before: 18, while words play</b><span>The word almost touches the buttons.</span></button><button data-p="4"><img src="img/21-long.png" width="786" height="1704" alt="21, long title and word. Opens large"><b>21, long title and word</b><span>Everything fits.</span></button></div></section>
+<section><h2>Before your sketch: the two mixes</h2><p>These two combined the parts that worked best.</p><div class="g three"><button data-p="5" class=top><img src="img/18.png" width="786" height="1704" alt="18. My mix from before. Opens large"><b>18. My mix from before</b><span>The word is lower and the chapter name is at the top. The text lies on a lighter sheet. The thick progress bar runs along the cross.</span></button><button data-p="6"><img src="img/18-play.png" width="786" height="1704" alt="18, while words play. Opens large"><b>18, while words play</b><span>The text and times go away. The word and the buttons stay exactly where they were.</span></button><button data-p="7"><img src="img/18-long.png" width="786" height="1704" alt="18, long title and word. Opens large"><b>18, long title and word</b><span>Title and author shrink together, and the long word fits.</span></button><button data-p="8"><img src="img/19.png" width="786" height="1704" alt="19. The other mix. Opens large"><b>19. The other mix</b><span>The same, but the progress bar is the straight lower edge of the sheet.</span></button><button data-p="9"><img src="img/19-play.png" width="786" height="1704" alt="19, while words play. Opens large"><b>19, while words play</b><span>The dimmed bar now sits right above the word.</span></button><button data-p="10"><img src="img/19-long.png" width="786" height="1704" alt="19, long title and word. Opens large"><b>19, long title and word</b><span>Everything fits here too.</span></button></div></section>
+<section><h2>The starting point</h2><p>Your fixed wishes: chapters at the top right, a highlight instead of the underline, and only one faded line. The times moved to the lower corners. Every experiment below changes one thing in 11.</p><div class="g"><button data-p="11"><img src="img/5.png" width="786" height="1704" alt="5. Before. Opens large"><b>5. Before</b><span>The cross from the last round.</span></button><button data-p="12"><img src="img/11.png" width="786" height="1704" alt="11. With your fixes. Opens large"><b>11. With your fixes</b><span>Of the lines you have already read, only the top one still fades.</span></button></div></section>
+<section><h2>Where the word stands</h2><p>Lower down, there is room for the chapter name and one more line of text.</p><div class="g"><button data-p="13"><img src="img/11.png" width="786" height="1704" alt="11. As before. Opens large"><b>11. As before</b><span>More space around the word.</span></button><button data-p="14" class=top><img src="img/12.png" width="786" height="1704" alt="12. Lower, with the chapter name. Opens large"><b>12. Lower, with the chapter name</b><span>“Chapter 2” stands before the name, so it can’t be taken for the title or the author.</span></button></div></section>
+<section><h2>A layer for the text</h2><p>A difference in the background separates the text from the word.</p><div class="g"><button data-p="15" class=top><img src="img/13.png" width="786" height="1704" alt="13. The text is raised. Opens large"><b>13. The text is raised</b><span>It looks like a sheet of paper that ends above the word. The title belongs to the sheet.</span></button><button data-p="16"><img src="img/14.png" width="786" height="1704" alt="14. The text is sunken. Opens large"><b>14. The text is sunken</b><span>A darker window. It is harder to notice, and the title is cut off from the text.</span></button></div></section>
+<section><h2>The progress bar</h2><p>Three ways to make it easier to see. 18 uses the first, 19 the second.</p><div class="g"><button data-p="17" class=top><img src="img/15.png" width="786" height="1704" alt="15. Thick, along the cross. Opens large"><b>15. Thick, along the cross</b><span>Four times as thick, with a larger handle. It keeps what makes the cross special, but a bent bar is harder to drag exactly.</span></button><button data-p="18"><img src="img/16.png" width="786" height="1704" alt="16. Straight, between text and word. Opens large"><b>16. Straight, between text and word</b><span>The easiest to understand and to drag, but it sits close to the word.</span></button><button data-p="19"><img src="img/17.png" width="786" height="1704" alt="17. At the bottom, cut into chapters. Opens large"><b>17. At the bottom, cut into chapters</b><span>Each piece is a chapter, in its real length. It shows the most, but the small pieces make the bottom busy.</span></button></div></section>
+</main>
+<dialog id="box" aria-label="Large picture"><div class="bar"><span id="cap"></span><button id="prev" aria-label="Previous picture">←</button><button id="next" aria-label="Next picture">→</button><button id="close">Close</button></div><div class="view" id="view"><img id="big" alt=""></div></dialog>
+<script>
+{
+const pics=[["21", "21. Straight bar above"], ["20", "20. Bar along the cross"], ["20-play", "20 and 21, while words play"], ["18-play", "Before: 18, while words play"], ["21-long", "21, long title and word"], ["18", "18. My mix from before"], ["18-play", "18, while words play"], ["18-long", "18, long title and word"], ["19", "19. The other mix"], ["19-play", "19, while words play"], ["19-long", "19, long title and word"], ["5", "5. Before"], ["11", "11. With your fixes"], ["11", "11. As before"], ["12", "12. Lower, with the chapter name"], ["13", "13. The text is raised"], ["14", "14. The text is sunken"], ["15", "15. Thick, along the cross"], ["16", "16. Straight, between text and word"], ["17", "17. At the bottom, cut into chapters"]];
+const $=i=>document.getElementById(i);let at=0;
+const show=i=>{at=(i+pics.length)%pics.length;const [f,c]=pics[at];$('big').src='img/'+f+'.png';$('big').alt=c;$('big').className='tall';$('cap').textContent=c;$('view').scrollTop=0;if(!$('box').open)$('box').showModal()};
+document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)show(+b.dataset.p)});
+$('prev').onclick=()=>show(at-1);$('next').onclick=()=>show(at+1);$('close').onclick=()=>$('box').close();
+$('box').addEventListener('click',e=>{if(e.target===$('box'))$('box').close()});
+$('box').addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(at-1);if(e.key==='ArrowRight')show(at+1)});
+}
+</script>
+</body>
+</html>

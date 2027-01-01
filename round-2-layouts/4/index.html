@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><title>Reading, paused</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000}
+#screen{position:relative;width:393px;height:852px;overflow:hidden;background:#141414;color:#e8e8e8;font:18px/28px "Liberation Sans",sans-serif}
+#screen>*{position:absolute}
+button{background:none;border:0;color:#e0e0e0;font:inherit;width:52px;height:52px;display:flex;align-items:center;justify-content:center}
+.text{left:20px;right:20px;padding:0 4px;overflow:hidden}
+.text div{position:absolute;left:4px;right:4px}
+.read{color:#808080;margin-bottom:12px}.next{color:#9a9a9a}
+mark{background:#3c3c3c;color:#fff;border-radius:4px;padding:2px 4px;margin:0 -4px}
+.word{left:0;width:393px;height:88px;font-size:62px;line-height:88px;color:#fff;white-space:nowrap}
+.head{top:59px;left:0;right:0;padding-top:8px;text-align:center}
+.small{font-size:13px;line-height:18px;color:#a0a0a0}
+.track{left:24px;right:24px;top:742px;height:44px;padding-top:20px}
+.track div{height:4px;border-radius:2px;background:#3a3a3a}
+.track span{display:block;position:relative;width:27%;height:4px;border-radius:2px;background:#c8c8c8}
+.track span:after{content:"";position:absolute;right:-8px;top:-6px;width:16px;height:16px;border-radius:8px;background:#e8e8e8}
+.foot{left:24px;right:24px;top:786px;display:flex;justify-content:space-between}
+.ring{width:64px;height:64px;border-radius:32px;border:1.5px solid #6a6a6a}
+mark{padding:2px;margin:0 -2px}
+</style>
+<div id="screen">
+<div class="head small"><span style="color:#d0d0d0">Walden</span>, by Henry David Thoreau<br>Where I Lived, and What I Lived For</div>
+<button class="" aria-label="Back to the library" style="left:4px;top:59px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button class="" aria-label="Chapters" style="right:10px;top:59px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+<div class="text" style="top:118px;height:292px;-webkit-mask-image:linear-gradient(#0002,#000 84px)"><div style="top:-84px"><p class="read">To affect the quality of the day, that is the highest of arts. Every man is tasked to make his life, even in its details, worthy of the contemplation of his most elevated and critical hour. If we refused, or rather used up, such paltry information as we get, the oracles would distinctly inform us how this might be done.</p><p>I went to the woods because I wished to live <mark>deliberately,</mark> to front only the essential facts of life, and see if I could not learn what it had to teach, and not, when I came to die, discover that I had not lived.<span class="next"> I did not wish to live what was not life, living is so dear; nor did I wish to practise resignation, unless it was quite necessary. I wanted to live deep and suck out all the marrow of life, to live so sturdily and Spartan-like as to put to rout all that was not life, to cut a broad swath and shave close, to drive life into a corner, and reduce it to its lowest terms, and, if it proved to be mean, why then to get the whole and genuine meanness of it, and publish its meanness to the world; or if it were sublime, to know it by experience, and be able to give a true account of it in my next excursion.</span></p></div></div>
+<button class="word" aria-label="Start reading" style="top:432px">deliberately,</button>
+<button class="ring" aria-label="Previous sentence" style="left:24px;top:546px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+<button class="ring" aria-label="Slower" style="left:100px;top:546px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button>
+<div style="left:164px;width:65px;top:556px;text-align:center;font-size:24px;line-height:26px">300<br><span class="small">wpm</span></div>
+<button class="ring" aria-label="Faster" style="right:100px;top:546px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg></button>
+<button class="ring" aria-label="Next sentence" style="right:24px;top:546px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+<div class="small" style="left:16px;width:80px;top:618px;text-align:center">previous<br>sentence</div>
+<div class="small" style="right:16px;width:80px;top:618px;text-align:center">next<br>sentence</div>
+<div class="track"><div><span></span></div></div>
+<div class="foot small"><span>10:43 left in chapter</span><span>27%</span><span>4:54:07 left in book</span></div>
+</div></html>

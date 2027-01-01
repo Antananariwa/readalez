@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Readalez design drafts</title>
+<meta name="claude:search" content="Six design drafts, A to F, for the reading screen of the Readalez app, shown side by side. Each has its title, the instructions its designer got, pictures that open large on a click, and comments with a ranking. A design review or comparison gallery, black and white with a red accent.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--soft:light-dark(#5a5a5a,#a8a8a8);--line:light-dark(#d9d9d9,#333);--red:light-dark(#d00027,#ff5a6e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,Arial,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:28px max(16px,4vw) 64px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 12px;font-weight:800}
+h2{font-size:clamp(24px,3.4vw,34px);line-height:1.1;margin:0;font-weight:800}
+h3{font-size:16px;margin:18px 0 2px}
+p{margin:0 0 10px;max-width:68ch}ul{margin:0;padding-left:20px;max-width:68ch}
+img{display:block;width:100%;height:auto}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:zoom-in;text-align:left}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin:24px 0}
+.row b{display:block;font-size:22px;font-weight:800;line-height:1.3}
+.row small{display:block;font-size:13px;min-height:2.6em;line-height:1.3;color:var(--soft);margin-bottom:8px}
+.row .top small{color:var(--red);font-weight:600}
+article{border-top:4px solid var(--ink);margin-top:48px;padding-top:16px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px}
+article>header{grid-column:1/-1}.shot{align-self:start}.brief{margin:8px 0 0;color:var(--soft)}.brief b{color:var(--ink)}
+.strip{display:block;max-width:560px}
+.hint{font-size:14px;color:var(--soft)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.pick{color:var(--red);font-weight:600}
+dialog{border:0;padding:0;margin:auto;width:min(96vw,1100px);max-width:none;height:96dvh;max-height:none;background:#1c1c1c;color:#fff}
+dialog::backdrop{background:#000c}
+dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.bar{display:flex;gap:6px;align-items:center;padding:6px 10px}.bar span{flex:1;font-weight:600}
+.bar button{min-width:44px;min-height:44px;padding:0 12px;text-align:center;cursor:pointer;background:#333}
+.bar button:hover{background:#4a4a4a}.view{overflow:auto;padding:0 10px 10px}
+.view img{margin:auto;max-width:786px}.view img.tall{max-width:430px}
+@media(max-width:760px){.row small{min-height:3.9em}.row{grid-template-columns:repeat(3,minmax(0,1fr))}article{grid-template-columns:minmax(0,1fr);gap:16px}article>.shot{max-width:230px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Six drafts for the reading screen</h1>
+<p><span class="pick">My pick is D, then A.</span> D fits your library best and could work with the covers you already have. A has the strongest identity of its own. Click any picture to see it large. The arrows go through all of them.</p>
+<div class="row" id="row"></div>
+<div id="drafts"></div>
+<article style="display:block">
+<h2>What I would do next</h2>
+<p style="margin-top:12px"><b>Start from D and borrow the best parts:</b></p>
+<ul>
+<li>From A: the split buttons, and the progress line that shows every chapter.</li>
+<li>From E: the current sentence is bright and the text before it is dimmed. It leads towards guided reading.</li>
+<li>From B: the app itself stays neutral, so each book brings the colour.</li>
+</ul>
+<h3>True for all six</h3>
+<ul>
+<li>The big word is too large for long words. It has to get a little smaller, or shrink for them.</li>
+<li>Every font uses the SIL Open Font License, which the project's rules don't allow yet. Either the rule changes, or we find similar fonts.</li>
+</ul>
+</article>
+</main>
+<dialog id="box" aria-label="Large picture"><div class="bar"><span id="cap"></span><button id="prev" aria-label="Previous picture">←</button><button id="next" aria-label="Next picture">→</button><button id="close">Close</button></div><div class="view" id="view"><img id="big" alt=""></div></dialog>
+<script>
+{
+const drafts=[
+{k:'A',t:'The arch',n:'Second pick',brief:'Logo first',said:'Design the name and the symbol first. Then build the screen from what you found.',
+good:['The most recognisable name and symbol of the six.','Very easy to read, with clear buttons.','The progress line shows every chapter as an arch, sized by its length.'],
+bad:['Pink and green stay the same for every book, so the link to your covers is lost.','The letters of the name are unusual. Some people may need a second look.'],
+view:'The best choice if you want one strong brand of its own, not one that changes with each book.',
+own:'One arch is what you take in at one glance. The symbol is an r whose arm is three arches: a word, a phrase, a sentence. On a flashcard, turning the card completes the circle with the translation.'},
+{k:'B',t:'The cut cover',n:'Third',brief:'My preference, in detail',said:"The reading screen takes its colours, shapes and mood from the book's cover.",
+good:['Every book really looks different. The small Alice screen shows it.','The app itself is only off-white and black, so the book brings the colour.','A simple, strong icon.'],
+bad:['The dark circle takes a lot of space and limits long words.','Each of the 19 cover patterns would need its own drawing. Only two exist.'],
+view:'This was my favourite idea before the drafts. D does the same thing more simply.',
+own:'The cover is cut open, and you read through it. Dracula’s lock grows until its keyhole holds the page. Alice’s sun rises behind her hills. The Alice text and times are samples from memory.'},
+{k:'C',t:'The folded strip',n:'Boldest',brief:'Blank page',said:'Only what we are building. No pictures of today’s app.',
+good:['The best story behind a symbol: your eyes move in a Z, the last letter of the name.','The clearest buttons, each with its own label.','Nothing here reminds me of Spritz or of your library.'],
+bad:['The orange stripe is loud, and takes space without helping you read.','No link to the books or their covers.'],
+view:'I would not build this screen, but the Z idea is worth keeping in mind for the icon.',
+own:'Everything is one strip folded into a Z. The top stroke carries the word, the red one sweeps back, and the bottom one is progress. Finishing a book completes the Z.'},
+{k:'D',t:'The word as the title',n:'My pick',brief:'My preference, looser',said:'Reading should feel like part of the library. How is up to you.',
+good:['It feels like stepping from your library into the book.','It uses the covers you already have, so new books should need little extra drawing.','The icon is an R built from the same shapes as the covers.','The ribbon on the book’s spine is a lovely progress bar.'],
+bad:['The cover picture takes almost a third of the screen, so less text fits.','The picture sits right above the word and may distract while words play.','It shows no percentage.'],
+view:'The closest to what you said you like, and the easiest to grow: flashcards become small covers.',
+own:'Opening a book keeps you inside its cover. The art stays, and each word stands where the title was. A flashcard is a small cover that opens to the translation.'},
+{k:'E',t:'The thumb cut',n:'Calmest',brief:'Own taste',said:'Follow your own taste. A few loose suggestions, all optional.',
+good:['Calm and comfortable for a long read.','The current sentence is bright and the text before it is dimmed.','One shape is used everywhere: word, marker, buttons, progress.'],
+bad:['The icon is a plain R, easy to forget.','The sentence buttons sit on the screen edges, where iPhones use a swipe to go back.','The same colours for every book.'],
+view:'Very usable, but less memorable than A, which it resembles.',
+own:'Old dictionaries have half-moons cut into their pages, so your thumb finds its place. Pausing is the same gesture. Pink means “you are here”.'},
+{k:'F',t:'The keyhole',n:'Last for me',brief:'New brand',said:'Start from today’s design, then rethink all of it.',
+good:['A clear idea: you look into the book through a keyhole.','Each book lights it in its own colours.','Clean, friendly letters.'],
+bad:['The text runs across the edge of the shape, so it is harder to read.','The keyhole comes from the Dracula cover. For other books it makes less sense.','As an icon, a keyhole looks like a password app.'],
+view:'Striking at first look, but the weakest for actual reading.',
+own:'A book is a room, and you look in through the keyhole. Below the word, the opening widens and the page lights up, as reading grows from one word to paragraphs.'}];
+const $=i=>document.getElementById(i),pics=drafts.flatMap(d=>[{f:d.k+'-screen',c:d.k+'. '+d.t+': the screen',tall:1},{f:d.k+'-strip',c:d.k+'. '+d.t+': name, icon, colours, letters'}]);
+const li=a=>'<ul>'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>';
+$('row').innerHTML=drafts.map((d,i)=>`<button data-p="${i*2}" class="${/pick/i.test(d.n)?'top':''}"><b>${d.k}</b><small>${d.t}<br>${d.n}</small><img src="img/${d.k}-screen.png" width="786" height="1704" alt="Draft ${d.k}, the screen"></button>`).join('');
+$('drafts').innerHTML=drafts.map((d,i)=>`<article id="draft-${d.k.toLowerCase()}"><header><h2>${d.k}. ${d.t}</h2><p class="brief"><b>Instructions: ${d.brief}.</b> ${d.said}</p></header><button class="shot" data-p="${i*2}"><img src="img/${d.k}-screen.png" width="786" height="1704" alt="Draft ${d.k}, the screen. Opens large"></button><div><button class="strip" data-p="${i*2+1}"><img src="img/${d.k}-strip.png" alt="Draft ${d.k}: name, icon, colours and letters. Opens large"></button><h3>What works</h3>${li(d.good)}<h3>What doesn’t</h3>${li(d.bad)}<h3>My view</h3><p>${d.view}</p><details><summary>The designer’s idea, shortened</summary><p>${d.own}</p></details></div></article>`).join('');
+let at=0;
+const show=i=>{at=(i+pics.length)%pics.length;const p=pics[at];$('big').src='img/'+p.f+'.png';$('big').alt=p.c;$('big').className=p.tall?'tall':'';$('cap').textContent=p.c;$('view').scrollTop=0;if(!$('box').open)$('box').showModal()};
+document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)show(+b.dataset.p)});
+$('prev').onclick=()=>show(at-1);$('next').onclick=()=>show(at+1);$('close').onclick=()=>$('box').close();
+$('box').addEventListener('click',e=>{if(e.target===$('box'))$('box').close()});
+$('box').addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(at-1);if(e.key==='ArrowRight')show(at+1)});
+}
+</script>
+</body>
+</html>

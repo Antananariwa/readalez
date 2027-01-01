@@ -1,0 +1,25 @@
+# Design drafts
+
+Drafts for the reading screen of Readalez, one folder per round. What was chosen and why is in [issue #174](https://github.com/Antananariwa/readalez/issues/174).
+
+This branch only stores files. It shares no history with `main` and is never merged. Nothing here is part of the app.
+
+| Folder | Content |
+| --- | --- |
+| [round-1-looks](round-1-looks) | Six looks, A to F |
+| [round-2-layouts](round-2-layouts) | Layouts 1 to 4, in greys |
+| [round-3-layouts](round-3-layouts) | Layouts 5 to 10, in greys |
+| [round-4-cross](round-4-cross) | The cross refined, layouts 11 to 21, and the sketch that led to 20 and 21 |
+| [round-5-themes](round-5-themes) | Themes 22 to 27, on layout 21 |
+
+## In each folder
+
+- `page/`: all drafts of the round side by side, with comments. Download the folder and open `index.html`.
+- One folder per draft: its pictures, its source as HTML and, except in round 4, the idea behind it in `idea.md`.
+- `instructions/`: what the designers, who were AI agents, were told. Two sentences that quoted feedback are reworded. What each one was told on top is on the round's page.
+
+In round 2, the designers worked under the letters A to D. They became layouts 1 to 4.
+
+## Fonts
+
+The drafts of rounds 1 and 5 have fonts. All are under the SIL Open Font License 1.1, and `font-licenses/` has each font's license.

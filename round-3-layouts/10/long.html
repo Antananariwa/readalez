@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=393">
+<title>The ruler</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#000}
+#screen{position:relative;width:393px;height:852px;background:#121212;overflow:hidden;font-family:"Liberation Sans",sans-serif;color:#f4f4f4;user-select:none}
+#screen>*{position:absolute}
+button{background:none;border:0;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+svg{left:0;top:0;pointer-events:none;display:block}
+svg text{font-family:"Liberation Sans",sans-serif}
+.head{left:72px;right:24px;top:62px;font-size:21px;line-height:1.18}
+.head p{font-size:.62em;line-height:1.5;color:#8f8f8f}
+.text{left:24px;right:24px;top:156px;height:188px;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 52px);mask-image:linear-gradient(transparent,#000 52px)}
+.text p{position:absolute;left:0;right:0;bottom:0;font-size:17px;line-height:25px;color:#767676}
+.text i{display:block;height:7px}
+.text span{color:#cfcfcf}
+.text b{color:#fff;border-bottom:2px solid #fff}
+#word{left:0;width:393px;top:360px;height:76px;line-height:76px;text-align:center;font-size:58px;white-space:nowrap}
+#track{touch-action:none;cursor:ew-resize}
+</style></head><body>
+<div id="screen">
+<svg id="ink" width="393" height="852" aria-hidden="true"></svg>
+<header class="head"><h1 style="font:inherit">The Strange Case of Dr. Jekyll and Mr. Hyde</h1><p>Robert Louis Stevenson</p></header>
+<div class="text"><p>Every man is tasked to make his life, even in its details, worthy of the contemplation of his most elevated and critical hour. If we refused, or rather used up, such paltry information as we get, the oracles would distinctly inform us how this might be done.<i></i><span>I went to the woods because I wished to live <b>incomprehensibility,</b> to front only the essential facts of life, and see if I could not learn what it had to teach, and not, when I came to die, discover that I had not lived.</span></p></div>
+<button id="word" aria-label="Start reading"><span>incomprehensibility,</span></button>
+<button aria-label="Back" style="left:10px;top:59px;width:52px;height:48px"></button>
+<button id="slower" aria-label="Slower" style="left:0;top:476px;width:150px;height:112px"></button>
+<button id="faster" aria-label="Faster" style="left:243px;top:476px;width:150px;height:112px"></button>
+<button aria-label="Previous sentence" style="left:0;top:592px;width:184px;height:58px"></button>
+<button aria-label="Next sentence" style="left:209px;top:592px;width:184px;height:58px"></button>
+<div id="track" role="slider" aria-label="Place in the book" aria-valuenow="27" style="left:0;top:702px;width:393px;height:60px"></div>
+<button aria-label="Chapters" style="left:10px;top:768px;width:140px;height:48px"></button>
+</div>
+<script>
+// Everything drawn on the screen comes from two values: the speed and the place in the book.
+const C=196.5, A=24, B=369, STEP=110/25;
+const len=[29550,6050,4200,6500,3900,5300,4900,2200,10200,3100,5000,5000,6400,5500,3900,6100,7300,5500];
+const total=len.reduce((a,b)=>a+b); let sum=0;
+const chapters=[0,...len.map(n=>(sum+=n)/total)];
+chapters[2]=.2966;
+const clock=s=>{s=Math.max(0,Math.round(s));const h=s/3600|0,m=(s%3600)/60|0,x=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
+function draw(v,p){
+  let o='';
+  const line=(x1,y1,x2,y2,c,w=1)=>o+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"/>`;
+  const path=(d,c='#e4e4e4',w=1.75)=>o+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+  const text=(x,y,s,z,c,a='middle',extra='')=>o+=`<text x="${x}" y="${y}" font-size="${z}" fill="${c}" text-anchor="${a}" ${extra}>${s}</text>`;
+  // back
+  path('M49 79H26M35.5 69L25.5 79L35.5 89');
+  // speed scale: one mark for each word a minute
+  const top=482;
+  for(let n=Math.ceil(v-C/STEP);n<=v+C/STEP;n++){
+    if(n<50)continue;
+    const x=C+(n-v)*STEP, near=Math.abs(x-C)<3;
+    const big=n%25===0, mid=n%5===0;
+    if(!near) line(x,top,x,top+(big?34:mid?18:10),big?'#d8d8d8':mid?'#8a8a8a':'#5c5c5c',big?1.5:1);
+    if(big&&Math.abs(x-C)>60&&x>30&&x<363) text(x,top+63,n,26,'#c4c4c4');
+  }
+  text(C,top+68,Math.round(v/25)*25,36,'#fff');
+  text(C,top+89,'wpm',14,'#9a9a9a');
+    text(64,top+89,'Slower',15,'#e4e4e4','start'); text(329,top+89,'Faster',15,'#e4e4e4','end');
+  path(`M24 ${top+84}H42M351 ${top+84}H369M360 ${top+75}V${top+93}`);
+  // sentences
+  const s=621;
+  path(`M25 ${s-10}V${s+10}M54 ${s}H31M39 ${s-8}L31 ${s}L39 ${s+8}`);
+  text(64,s+1,'Previous',15,'#e4e4e4','start'); text(64,s+17,'sentence',13,'#9a9a9a','start');
+  path(`M368 ${s-10}V${s+10}M339 ${s}H362M354 ${s-8}L362 ${s}L354 ${s+8}`);
+  text(329,s+1,'Next',15,'#e4e4e4','end'); text(329,s+17,'sentence',13,'#9a9a9a','end');
+  // the book
+  const base=752, X=A+(B-A)*p;
+  line(X,base,B,base,'#6a6a6a');
+  chapters.forEach(c=>{const x=A+(B-A)*c; line(x,base-(c===0||c===1?20:20),x,base,c<=p?'#d8d8d8':'#8a8a8a')});
+  // the one line
+  path(`M${C} 440V${top+34}M${C} ${top+100}V654L${X} 696V${base}H${A-.5}`,'#fff',2.5);
+  line(X,base-25,X,base+1.25,'#fff',6); // the part to drag
+  const right=X<=320;
+  text(X+(right?10:-10),722,Math.round(p*100)+'%',20,'#fff',right?'start':'end');
+  // chapters, time left
+  path('M25 783V801M33 783V801M46 783V801M53 783V801M24 801H54');
+  text(64,797.5,'Chapters',15,'#e4e4e4','start');
+  const book=17647*(1-p)/.73*300/v, end=chapters.find(c=>c>p)??1, chap=643*(end-p)/.0266*300/v;
+  text(B,787,`${clock(chap)} left in chapter`,13,'#a8a8a8','end');
+  text(B,806,`${clock(book)} left in book`,13,'#a8a8a8','end');
+  document.getElementById('ink').innerHTML=o;
+}
+const q=new URLSearchParams(location.search);
+let speed=+(q.get('v')||300), shown=speed, place=+(q.get('p')||.27);
+const w=document.querySelector('#word span'); // a long word gets smaller letters, so it always fits
+{const r=document.createRange();r.selectNodeContents(w);const n=r.getBoundingClientRect().width;if(n>345)w.style.fontSize=58*345/n+'px'}
+draw(shown,place);
+function go(d){speed=Math.min(1000,Math.max(100,speed+d));const from=shown,t0=performance.now();
+  (function f(t){const k=Math.min(1,Math.max(0,t-t0)/180);shown=from+(speed-from)*(1-(1-k)**3);draw(shown,place);if(k<1)requestAnimationFrame(f)})(t0)}
+slower.onclick=()=>go(-25); faster.onclick=()=>go(25);
+const move=e=>{place=Math.min(1,Math.max(0,(e.clientX-screen_().left-A)/(B-A)));draw(shown,place)}, screen_=()=>document.getElementById('screen').getBoundingClientRect();
+track.onpointerdown=e=>{track.setPointerCapture(e.pointerId);move(e);track.onpointermove=move};
+track.onpointerup=()=>track.onpointermove=null;
+</script></body></html>

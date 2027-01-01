@@ -1,0 +1,2 @@
+import { createRequire } from "node:module";import {pathToFileURL} from "url";const { chromium } = createRequire("/workspace/package.json")("@playwright/test");
+const [f,x,y,w,h,o,s]=process.argv.slice(2);const b=await chromium.launch();const p=await b.newPage({viewport:{width:1000,height:1000},deviceScaleFactor:+(s||5)});await p.goto(pathToFileURL(f).href);await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:o,clip:{x:+x,y:+y,width:+w,height:+h}});await b.close()

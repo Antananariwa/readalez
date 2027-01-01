@@ -1,0 +1,2 @@
+import {C} from './art.mjs';const L=h=>{const v=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(c=>c<=.03928?c/12.92:((c+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]},k=(a,b)=>{const[x,y]=[L(a),L(b)].sort((p,q)=>q-p);return((x+.05)/(y+.05)).toFixed(1)};
+console.log('sentence',k(C.linen,C.sheet),'word','' +k('#f3ead5',C.ground),'read',k(C.read,C.sheet),'mark',k(C.ink,C.tape),'dim/sheet',k(C.dim,C.sheet),'dim/ground',k(C.dim,C.ground),'wpm',k('#b3b9c6',C.mid),'sent',k(C.soft,C.arm),'hole lip',k('#a3b1d0',C.ground))

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Reading screen, paused</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#000}
+#screen{position:relative;width:393px;height:852px;overflow:hidden;background:#141414;color:#f0f0f0;font:17px/26px "Liberation Sans",sans-serif}
+#screen>*{position:absolute}
+button{display:grid;place-items:center;width:56px;height:56px;padding:0;border:0;background:none;color:#e4e4e4;font:inherit}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.small{font-size:13px;line-height:18px;color:#a8a8a8}
+
+/* Place in the book */
+.back,.chapters{top:59px;width:48px;height:48px}
+.back{left:4px}
+.chapters{right:8px}
+.title{left:56px;top:63px;font-size:15px;line-height:20px}
+
+/* The page, opened at the word */
+.before,.after{left:24px;width:273px;overflow:hidden}
+.before{top:134px;height:246px;display:flex;flex-direction:column;justify-content:flex-end;-webkit-mask:linear-gradient(transparent,#000 78px)}
+.after{top:468px;height:234px;-webkit-mask:linear-gradient(#000 156px,transparent)}
+p+p{margin-top:12px}
+.past{color:#8a8a8a}
+.next{color:#b0b0b0}
+.word{left:0;top:388px;width:393px;height:72px;font-size:56px;line-height:72px;font-weight:700;letter-spacing:-1px;color:#fff}
+
+/* The edge: back above the word, on below it */
+.tile{right:24px;border-radius:14px;background:#2a2a2a}
+.prev{top:320px}
+.nextb{top:476px}
+.speed{top:544px;width:56px;height:156px;text-align:center}
+.speed button{height:54px}
+.speed b{display:block;line-height:24px;padding-top:2px}
+.speed .small{height:22px;line-height:18px}
+
+/* Progress */
+.bar{left:24px;top:726px;width:345px;height:44px}
+.bar i{position:absolute;left:0;top:20px;height:4px;border-radius:2px}
+.bar .all{width:100%;background:#3c3c3c}
+.bar .read{width:27%;background:#cfcfcf}
+.bar .knob{left:27%;top:14px;width:16px;height:16px;margin-left:-8px;border-radius:8px;background:#fff}
+.left{left:24px;top:774px;width:345px;display:flex;justify-content:space-between}
+</style>
+<div id="screen">
+  <button class="back" aria-label="Back to the library"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="title">Walden, by Henry David Thoreau<div class="small">Where I Lived, and What I Lived For</div></div>
+  <button class="chapters" aria-label="Chapters"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+
+  <div class="before">
+    <p class="past">To affect the quality of the day, that is the highest of arts. Every man is tasked to make his life, even in its details, worthy of the contemplation of his most elevated and critical hour. If we refused, or rather used up, such paltry information as we get, the oracles would distinctly inform us how this might be done.</p>
+    <p>I went to the woods because I wished to live</p>
+  </div>
+  <button class="word" aria-label="deliberately, Start reading">deliberately,</button>
+  <div class="after">
+    <p>to front only the essential facts of life, and see if I could not learn what it had to teach, and not, when I came to die, discover that I had not lived. <span class="next">I did not wish to live what was not life, living is so dear; nor did I wish to practise resignation, unless it was quite necessary. I wanted to live deep and suck out all the marrow of life, to live so sturdily and Spartan-like as to put to rout all that was not life, to cut a broad swath and shave close, to drive life into a corner, and reduce it to its lowest terms, and, if it proved to be mean, why then to get the whole and genuine meanness of it, and publish its meanness to the world; or if it were sublime, to know it by experience, and be able to give a true account of it in my next excursion.</span></p>
+  </div>
+
+  <button class="tile prev" aria-label="Previous sentence"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M18 6l-8 6 8 6zM6 6v12"/></svg></button>
+  <button class="tile nextb" aria-label="Next sentence"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M6 6l8 6-8 6zM18 6v12"/></svg></button>
+  <div class="tile speed">
+    <button aria-label="Faster"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+    <b>300</b><div class="small">wpm</div>
+    <button aria-label="Slower"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+  </div>
+
+  <div class="bar" role="slider" aria-label="Place in the book" aria-valuenow="27" aria-valuemin="0" aria-valuemax="100"><i class="all"></i><i class="read"></i><i class="knob"></i></div>
+  <div class="left small"><span>27%</span><span>10:43 left in chapter</span><span>4:54:07 left in book</span></div>
+</div>
+</html>

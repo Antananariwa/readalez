@@ -1,0 +1,11 @@
+import { createRequire } from "node:module";const { chromium } = createRequire("/workspace/package.json")("@playwright/test");
+const lum=c=>{const v=c.map(x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*v[0]+.7152*v[1]+.0722*v[2]},hex=s=>s.startsWith('#')?[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)):s.match(/\d+/g).slice(0,3).map(Number),cr=(a,b)=>{const[x,y]=[lum(hex(a)),lum(hex(b))].sort((p,q)=>q-p);return +((x+.05)/(y+.05)).toFixed(1)};
+const b=await chromium.launch();const p=await b.newPage({viewport:{width:1000,height:1000}});const pos=[],base=[];
+for(const s of['start','middle','playing']){await p.goto(`file://${process.argv[2]}/../${s}.html`);await p.evaluate(()=>document.fonts.ready);
+ const d=await p.evaluate(()=>{const c=q=>{const e=document.querySelector(q);return e&&getComputedStyle(e).color},f=q=>document.querySelector(q)?.getAttribute('fill');const paths=[...document.querySelectorAll('path')].map(e=>[e.getAttribute('d'),e.getAttribute('fill')]);
+  return{col:Object.fromEntries(['.word','.text','.text b','.text mark','.head h1','.head p','.chn','.chn span','.sent','.stat','.stat b','.one','.speed','.speed b'].map(q=>[q,c(q)])),bg:getComputedStyle(document.querySelector('#screen')).backgroundColor,sheet:paths.find(x=>x[0].startsWith('M0 0H393'))?.[1],mid:paths.find(x=>x[0].startsWith('M125.6'))[1],band:paths.find(x=>x[0].startsWith('M0 688'))?.[1],land:document.querySelector('#screen>div[style*="top:640px"]')?.style.background,
+  btn:[...document.querySelectorAll('button')].map(e=>{const r=e.getBoundingClientRect();return[e.className,r.x,r.y,r.width,r.height]}),w:(()=>{const g=document.createRange();g.selectNodeContents(document.querySelector('.word'));const r=g.getBoundingClientRect();return[r.x,r.y,r.width,r.height]})(),txt:document.querySelector('#screen').innerText.replace(/\s+/g,' ')}});
+ const on={'.word':d.bg,'.sent':d.band,'.stat':d.land,'.stat b':d.land,'.one':d.land,'.speed':d.mid,'.speed b':d.mid,'.text mark':'#ffcb99'};
+ console.log(s,Object.entries(d.col).filter(x=>x[1]).map(([q,c])=>q+' '+cr(c,on[q]||d.sheet)).join(' | '));console.log(JSON.stringify(d.btn),d.w);
+ await p.goto(`file://${process.argv[2]}/base-${s}.html`);console.log('same text:',d.txt===await p.evaluate(()=>document.querySelector('#screen').innerText.replace(/\s+/g,' ')))}
+await b.close();

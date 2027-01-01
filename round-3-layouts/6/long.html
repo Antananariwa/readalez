@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>The dial</title>
+<style>
+*{margin:0;box-sizing:border-box}
+body{background:#000;font-family:"Liberation Sans",Arial,sans-serif}
+#screen{position:relative;width:393px;height:852px;overflow:hidden;background:#121212;color:#eee;user-select:none}
+#screen>svg{position:absolute;inset:0}
+.corner{position:absolute;top:62px;width:76px;height:52px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:5px 0 6px 18px;font-size:12px;line-height:14px;color:#a0a0a0}
+.corner svg{width:24px;height:20px;fill:none;stroke:#e0e0e0;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.name{position:absolute;top:66px;left:84px;right:84px;text-align:center}
+.name h1{font-size:18px;line-height:1.18;font-weight:700;color:#f2f2f2;text-wrap:balance}
+.name p{font-size:13px;line-height:1.3;color:#8e8e8e;margin-top:3px}
+.text{position:absolute;left:26px;right:26px;top:140px;height:218px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;font-size:18px;line-height:27px;-webkit-mask:linear-gradient(transparent,#000 46px);mask:linear-gradient(transparent,#000 46px)}
+.text p{flex:none;color:#e2e2e2}.text .read{color:#777;margin-bottom:10px}
+.text mark{background:#a9a9a9;color:#121212;border-radius:3px;padding:2px 2px;margin:0 -2px}
+.word{position:absolute;left:0;right:0;top:372px;height:72px;line-height:72px;text-align:center;font-size:39px;font-weight:700;letter-spacing:-.02em;color:#fff;white-space:nowrap}
+.grip{fill:none;stroke:#121212;stroke-width:5}
+.book{fill:none;stroke:#3c3c3c;stroke-width:5;stroke-linecap:round}.done{stroke:#dcdcdc}
+.wheel{fill:#282828}.face{fill:#a9a9a9}.groove{stroke:#282828;stroke-width:3}
+.ink{fill:#161616;stroke:#161616;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.num{font-weight:700;fill:#fff;text-anchor:middle}.hint{font-size:13px;fill:#a8a8a8;text-anchor:middle}
+.time{font-size:17px;fill:#e2e2e2}.small{font-size:12px;fill:#969696}
+.hit{fill:transparent;cursor:pointer;touch-action:none}
+</style></head><body>
+<div id="screen">
+<div class="corner" style="left:8px" role="button"><svg viewBox="0 0 24 20"><path d="M10 2L2 10l8 8"/></svg>Library</div>
+<div class="name"><h1>The Strange Case of Dr. Jekyll and Mr. Hyde</h1><p>Robert Louis Stevenson</p></div>
+<div class="corner" style="right:8px;align-items:flex-end;padding:5px 18px 6px 0" role="button"><svg viewBox="0 0 24 20"><path d="M2 3h.01M8 3h14M2 10h.01M8 10h14M2 17h.01M8 17h14"/></svg>Chapters</div>
+<div class="text"><p class="read">If we refused, or rather used up, such paltry information as we get, the oracles would distinctly inform us how this might be done.</p><p>I went to the woods because I wished to live <mark>incomprehensibility,</mark> to front only the essential facts of life, and see if I could not learn what it had to teach, and not, when I came to die, discover that I had not lived.</p></div>
+<div class="word" role="button">incomprehensibility,</div>
+<svg width="393" height="852" viewBox="0 0 393 852" font-family="Liberation Sans, Arial, sans-serif">
+<!-- the book: progress ring -->
+<path class="book" d="M118.87,786.36A171 171 0 1 1 274.13,786.36"/><path class="book done" d="M118.87,786.36A171 171 0 0 1 35.43,576.58"/>
+<circle cx="35.43" cy="576.58" r="13" fill="#121212"/><circle cx="35.43" cy="576.58" r="9.5" fill="#fff"/>
+<text class="time" x="196.5" y="811" text-anchor="middle" font-weight="700">27%</text>
+<!-- the speed wheel -->
+<circle class="wheel" cx="196.5" cy="634" r="152"/>
+<circle class="grip" id="grip" cx="196.5" cy="634" r="150.5" pathLength="720" stroke-dasharray="2.2 5.8" stroke-dashoffset="1.1"/>
+<g id="nums"></g>
+<path id="sl" d="M68.86,604.53A131 131 0 0 1 180.54,503.98" fill="none"/><path id="fa" d="M212.46,503.98A131 131 0 0 1 324.14,604.53" fill="none"/>
+<text class="hint"><textPath href="#sl" startOffset="50%">slower</textPath></text><text class="hint"><textPath href="#fa" startOffset="50%">faster</textPath></text>
+<text class="hint" x="196.5" y="554">wpm</text>
+<path class="hit" id="slow" d="M196.5 482A152 152 0 0 0 196.5 786Z"/><path class="hit" id="fast" d="M196.5 482A152 152 0 0 1 196.5 786Z"/>
+<!-- the sentence disc -->
+<circle class="face" cx="196.5" cy="673" r="106"/>
+<path class="groove" d="M196.5 567V656M196.5 690V779"/>
+<path class="ink" d="M137.5 663L122.5 673L137.5 683ZM119.5 663V683"/><path class="ink" d="M255.5 663L270.5 673L255.5 683ZM273.5 663V683"/>
+<text x="196.5" y="678" font-size="15" fill="#161616" text-anchor="middle">sentence</text>
+<text class="time" x="26" y="794">10:43</text><text class="small" x="26" y="811">left in chapter</text>
+<text class="time" x="367" y="794" text-anchor="end">4:54:07</text><text class="small" x="367" y="811" text-anchor="end">left in book</text>
+</svg></div>
+<script>
+// The wheel turns: a number grows as it comes to the top. Tap the left or right side, or drag.
+const cx=196.5,cy=634,D=152,r=106,e=39,ns="http://www.w3.org/2000/svg",g=document.getElementById("nums"),grip=document.getElementById("grip");
+const A=[0,42,76,106,131,150],S=[34,23,18,14,11,7],O=[1,.8,.62,.5,0,0],In=[-2,4,0,0,0,0];
+const mix=(t,d)=>{d=Math.min(Math.abs(d),4.999);const i=d|0;return t[i]+(t[i+1]-t[i])*(d-i)};
+const inner=a=>{const c=-Math.cos(a*Math.PI/180);return e*c+Math.sqrt(r*r-e*e*(1-c*c))};
+let at=300,goal=300;
+function draw(){g.textContent="";grip.setAttribute("transform","rotate("+(300-at)/25*42+" "+cx+" "+cy+")");for(let n=100;n<=1000;n+=25){const d=(n-at)/25;if(Math.abs(d)>=4.9)continue;
+const a=Math.sign(d)*mix(A,d),q=(D+inner(a))/2-mix(In,d),t=(a-90)*Math.PI/180,x=cx+q*Math.cos(t),y=cy+q*Math.sin(t),s=mix(S,d),el=document.createElementNS(ns,"text");
+el.setAttribute("class","num");el.setAttribute("font-size",s);el.setAttribute("fill-opacity",mix(O,d));el.setAttribute("transform","translate("+x+" "+y+") rotate("+a+")");el.setAttribute("y",s*.36-(Math.abs(d)<1?6*(1-Math.abs(d)):0));el.textContent=n;g.append(el)}}
+function run(){at+=(goal-at)*.25;if(Math.abs(goal-at)<.2)at=goal;draw();if(at!==goal)requestAnimationFrame(run)}
+const go=n=>{goal=Math.min(1000,Math.max(100,Math.round(n/25)*25));run()};
+const ang=ev=>{const b=g.ownerSVGElement.getBoundingClientRect();return Math.atan2(ev.clientY-b.top-cy,ev.clientX-b.left-cx)*180/Math.PI};
+for(const [id,k] of [["slow",-1],["fast",1]]){const el=document.getElementById(id);let last=null,turned=0,mid=false;
+el.onpointerdown=ev=>{last=ang(ev);turned=0;mid=Math.abs(last+90)<17;el.setPointerCapture(ev.pointerId)};
+el.onpointermove=ev=>{if(last===null)return;let v=ang(ev)-last;v-=360*Math.round(v/360);last+=v;turned+=v;if(Math.abs(turned)>6){at=Math.min(1000,Math.max(100,at-v/40*25));draw()}};
+el.onpointerup=()=>{last=null;go(Math.abs(turned)>6?at:mid?goal:goal+k*25)}}
+draw();
+</script></body></html>

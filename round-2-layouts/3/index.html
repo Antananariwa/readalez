@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><title>Reading, paused</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000}
+#screen{position:relative;width:393px;height:852px;overflow:hidden;background:#141414;color:#e8e8e8;font:17px/26px "Liberation Sans",sans-serif}
+#screen>*{position:absolute}
+button{background:none;border:0;color:#e0e0e0;font:inherit;width:52px;height:52px;display:flex;align-items:center;justify-content:center}
+/* the text, split at the current word */
+.text{left:20px;right:20px;padding:0 4px;overflow:hidden}
+.above{top:122px;height:220px;display:flex;flex-direction:column;justify-content:flex-end;-webkit-mask-image:linear-gradient(#0002,#000 72px)}
+.below{top:528px;height:208px;-webkit-mask-image:linear-gradient(#000 136px,#0002)}
+.read{color:#808080;margin-bottom:12px}.next{color:#9a9a9a}
+mark{background:#3c3c3c;color:#fff;border-radius:4px;padding:2px 4px;margin:0 -4px}
+/* the unit: word and its controls */
+.word{left:0;width:393px;top:354px;height:84px;font-size:56px;line-height:84px;color:#fff;white-space:nowrap}
+.pair{top:446px;width:168px;height:52px;border-radius:26px;background:#262626;display:flex;align-items:center;justify-content:space-between;font-size:15px;color:#c4c4c4}
+/* edges */
+.head{top:59px;left:0;right:0;padding-top:8px;text-align:center}
+.small{font-size:13px;line-height:18px;color:#a0a0a0}
+.track{left:24px;right:24px;top:742px;height:44px;padding-top:20px}
+.track div{height:4px;border-radius:2px;background:#3a3a3a}
+.track span{display:block;position:relative;width:27%;height:4px;border-radius:2px;background:#c8c8c8}
+.track span:after{content:"";position:absolute;right:-8px;top:-6px;width:16px;height:16px;border-radius:8px;background:#e8e8e8}
+.foot{left:24px;right:24px;top:786px;display:flex;justify-content:space-between}
+</style>
+<div id="screen">
+<div class="head small"><span style="color:#d0d0d0">Walden</span>, by Henry David Thoreau<br>Where I Lived, and What I Lived For</div>
+<button aria-label="Back to the library" style="left:4px;top:59px"><svg width=24 height=24 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round><path d="M15 5l-7 7 7 7"/></svg></button>
+<button aria-label="Chapters" style="right:10px;top:59px"><svg width=24 height=24 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+<div class="text above"><p class="read">To affect the quality of the day, that is the highest of arts. Every man is tasked to make his life, even in its details, worthy of the contemplation of his most elevated and critical hour. If we refused, or rather used up, such paltry information as we get, the oracles would distinctly inform us how this might be done.</p><p>I went to the woods because I wished to live <mark>deliberately,</mark></p></div>
+<button class="word" aria-label="Start reading">deliberately,</button>
+<div class="pair" style="left:20px"><button aria-label="Previous sentence"><svg width=24 height=24 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round><path d="M15 6l-6 6 6 6"/></svg></button><span>sentence</span><button aria-label="Next sentence"><svg width=24 height=24 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round><path d="M9 6l6 6-6 6"/></svg></button></div>
+<div class="pair" style="right:20px"><button aria-label="Slower"><svg width=24 height=24 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round><path d="M5 12h14"/></svg></button><span>300 wpm</span><button aria-label="Faster"><svg width=24 height=24 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round><path d="M5 12h14M12 5v14"/></svg></button></div>
+<div class="text below"><p>to front only the essential facts of life, and see if I could not learn what it had to teach, and not, when I came to die, discover that I had not lived.<span class="next"> I did not wish to live what was not life, living is so dear; nor did I wish to practise resignation, unless it was quite necessary. I wanted to live deep and suck out all the marrow of life, to live so sturdily and Spartan-like as to put to rout all that was not life, to cut a broad swath and shave close, to drive life into a corner, and reduce it to its lowest terms, and, if it proved to be mean, why then to get the whole and genuine meanness of it, and publish its meanness to the world; or if it were sublime, to know it by experience, and be able to give a true account of it in my next excursion.</span></p></div>
+<div class="track"><div><span></span></div></div>
+<div class="foot small"><span>10:43 left in chapter</span><span>27%</span><span>4:54:07 left in book</span></div>
+</div></html>

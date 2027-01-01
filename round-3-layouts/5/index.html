@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Reading screen, paused</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000}
+#screen{position:relative;width:393px;height:852px;background:#111;color:#ececec;font-family:"Liberation Sans",sans-serif;overflow:hidden}
+#screen>*{position:absolute}
+button{font:inherit;color:inherit;background:none;border:0;text-align:inherit}
+svg{display:block}
+.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+.back{left:10px;top:61px;width:44px;height:44px;display:grid;place-items:center}
+.head{left:62px;right:24px;top:62px}
+.head h1{font-size:20px;line-height:24px;text-wrap:balance}
+.head p{font-size:14px;line-height:18px;color:#999;margin-top:1px}
+
+.text{left:24px;right:24px;top:124px;height:284px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;font-size:19px;line-height:28px;color:#7d7d7d;-webkit-mask-image:linear-gradient(transparent 19px,rgba(0,0,0,.35) 22px,#000 84px);mask-image:linear-gradient(transparent 19px,rgba(0,0,0,.35) 22px,#000 84px)}
+.text p+p{margin-top:12px}
+.text b{color:#dedede;font-weight:400}
+.text mark{background:none;color:#fff;font-weight:700;box-shadow:0 3px 0 #ececec}
+.word{left:0;width:393px;top:430px;height:88px;text-align:center;font-size:60px;font-weight:700;letter-spacing:-1px;line-height:88px;white-space:nowrap}
+
+.cross{left:0;top:0}
+.cross .hit{stroke:transparent;stroke-width:44;fill:none;pointer-events:stroke;cursor:grab;touch-action:none}
+.step{display:grid;place-items:center;height:56px}
+.speed{left:136px;width:121px;top:670px;text-align:center;font-size:12px;line-height:14px;color:#999;pointer-events:none}
+.speed b{display:block;font-size:32px;line-height:32px;color:#ececec;letter-spacing:-.5px}
+.sent{top:670px;width:124px;height:60px;padding:0 24px 16px;display:flex;align-items:center;gap:10px;font-size:13px;line-height:16px;color:#b8b8b8}
+.sent svg{color:#ececec;margin:0 -7px}
+.next{right:0;flex-direction:row-reverse;text-align:right}
+.prev{left:0}
+.stat{font-size:12px;line-height:16px;color:#929292}
+.stat b{display:block;font-weight:400;font-size:17px;line-height:20px;color:#d8d8d8}
+.chap{left:0;top:749px;width:120px;height:44px;padding-left:21px;display:flex;align-items:center;gap:7px;font-size:13px;color:#d8d8d8}
+</style>
+<div id="screen">
+  <button class="back" aria-label="Back to the library"><svg class="i" style="" width="24" height="24" viewBox="0 0 24 24"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button>
+  <header class="head"><h1>Walden</h1><p>Henry David Thoreau</p></header>
+
+  <div class="text">
+    <p>To affect the quality of the day, that is the highest of arts. Every man is tasked to make his life, even in its details, worthy of the contemplation of his most elevated and critical hour. If we refused, or rather used up, such paltry information as we get, the oracles would distinctly inform us how this might be done.</p>
+    <p><b>I went to the woods because I wished to live <mark>deliberately,</mark> to front only the essential facts of life, and see if I could not learn what it had to teach, and not, when I came to die, discover that I had not lived.</b></p>
+  </div>
+
+  <button class="word">deliberately,</button>
+
+  <!-- The cross. Its upper edge is the progress bar. -->
+  <svg class="cross" width="393" height="852" viewBox="0 0 393 852">
+    <defs><clipPath id="read"><rect width="117.2" height="852"/></clipPath></defs>
+    <path fill="#1f1f1f" d="M0 654H88C97.6 654.0 107.9 648.9 113.7 641.3L146.3 598.7C152.1 591.1 162.4 586.0 172.0 586.0H221C230.6 586.0 240.9 591.1 246.7 598.7L279.3 641.3C285.1 648.9 295.4 654.0 305.0 654.0H393V730H305C295.4 730.0 285.1 735.1 279.3 742.7L246.7 785.3C240.9 792.9 230.6 798.0 221.0 798.0H172C162.4 798.0 152.1 792.9 146.3 785.3L113.7 742.7C107.9 735.1 97.6 730.0 88.0 730.0H0Z"/>
+    <g fill="none" stroke-width="3"><path id="edge" stroke="#565656" d="M0 654H88C97.6 654.0 107.9 648.9 113.7 641.3L146.3 598.7C152.1 591.1 162.4 586.0 172.0 586.0H221C230.6 586.0 240.9 591.1 246.7 598.7L279.3 641.3C285.1 648.9 295.4 654.0 305.0 654.0H393"/><path stroke="#ececec" clip-path="url(#read)" d="M0 654H88C97.6 654.0 107.9 648.9 113.7 641.3L146.3 598.7C152.1 591.1 162.4 586.0 172.0 586.0H221C230.6 586.0 240.9 591.1 246.7 598.7L279.3 641.3C285.1 648.9 295.4 654.0 305.0 654.0H393"/></g>
+    <circle id="knob" cx="117.2" cy="636.8" r="8.5" fill="#ececec"/>
+    <path class="hit" id="hit" transform="translate(0 -6)" d="M0 654H88C97.6 654.0 107.9 648.9 113.7 641.3L146.3 598.7C152.1 591.1 162.4 586.0 172.0 586.0H221C230.6 586.0 240.9 591.1 246.7 598.7L279.3 641.3C285.1 648.9 295.4 654.0 305.0 654.0H393" role="slider" tabindex="0" aria-label="Place in the book" aria-valuemin="0" aria-valuemax="100" aria-valuenow="27"/>
+  </svg>
+
+  <div class="stat" style="left:24px;top:603px"><b id="pct">27%</b>of the book</div>
+  <div class="stat" style="right:24px;top:603px;text-align:right"><b>4:54:07</b>left in book</div>
+
+  <button class="step" id="up" aria-label="Faster" style="left:171px;width:51px;top:602px;padding-bottom:4px"><svg class="i" style="" width="24" height="24" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button>
+  <button class="sent prev"><svg class="i" style="" width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Previous<br>sentence</span></button>
+  <div class="speed"><b id="wpm">300</b>wpm</div>
+  <button class="sent next"><svg class="i" style="" width="24" height="24" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><span>Next<br>sentence</span></button>
+  <button class="step" id="down" aria-label="Slower" style="left:152px;width:89px;top:733px"><svg class="i" style="" width="24" height="24" viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
+
+  <button class="chap"><svg class="i" style="" width="20" height="20" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Chapters</button>
+  <div class="stat" style="right:24px;top:752px;text-align:right"><b>10:43</b>left in chapter</div>
+</div>
+<script>
+// Enough to try the idea: drag along the edge, tap plus and minus.
+const $ = (id) => document.getElementById(id), edge = $("edge"), hit = $("hit");
+const move = (e) => {
+  const box = $("screen").getBoundingClientRect();
+  const x = Math.min(369, Math.max(24, e.clientX - box.left));
+  let lo = 0, hi = edge.getTotalLength();
+  while (hi - lo > 0.1) { const mid = (lo + hi) / 2; edge.getPointAtLength(mid).x < x ? (lo = mid) : (hi = mid); }
+  $("knob").setAttribute("cx", x);
+  $("knob").setAttribute("cy", edge.getPointAtLength(lo).y);
+  document.querySelector("#read rect").setAttribute("width", x);
+  const pct = Math.round(((x - 24) / 345) * 100);
+  $("pct").textContent = pct + "%";
+  hit.setAttribute("aria-valuenow", pct);
+};
+hit.onpointerdown = (e) => { hit.setPointerCapture(e.pointerId); move(e); };
+hit.onpointermove = (e) => { if (hit.hasPointerCapture(e.pointerId)) move(e); };
+$("up").onclick = () => ($("wpm").textContent = +$("wpm").textContent + 25);
+$("down").onclick = () => ($("wpm").textContent = Math.max(25, $("wpm").textContent - 25));
+</script>
+</html>

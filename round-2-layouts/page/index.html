@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Readalez reading screen layouts</title>
+<meta name="claude:search" content="Four grey layouts, 1 to 4, for the paused reading screen of the Readalez app, side by side. Each has the instructions its designer got, a picture that opens large on a click, what works, what doesn't, and the sketches that were dropped. A layout comparison, black and white with a red accent.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--soft:light-dark(#5a5a5a,#a8a8a8);--line:light-dark(#d9d9d9,#333);--red:light-dark(#d00027,#ff5a6e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,Arial,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:28px max(16px,4vw) 64px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 12px;font-weight:800}
+h2{font-size:clamp(24px,3.4vw,34px);line-height:1.1;margin:0;font-weight:800}
+h3{font-size:16px;margin:18px 0 2px}
+p{margin:0 0 10px;max-width:68ch}ul{margin:0;padding-left:20px;max-width:68ch}
+img{display:block;width:100%;height:auto}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:zoom-in;text-align:left}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:24px 0}
+.row b{display:block;font-size:22px;font-weight:800;line-height:1.3}
+.row small{display:block;font-size:13px;min-height:2.6em;line-height:1.3;color:var(--soft);margin-bottom:8px}
+.row .top small{color:var(--red);font-weight:600}
+article{border-top:4px solid var(--ink);margin-top:48px;padding-top:16px;display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px}
+article>header{grid-column:1/-1}.shot{align-self:start}.brief{margin:8px 0 0;color:var(--soft)}.brief b{color:var(--ink)}
+.strip{display:block;max-width:560px}
+.hint{font-size:14px;color:var(--soft)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.pick{color:var(--red);font-weight:600}
+dialog{border:0;padding:0;margin:auto;width:min(96vw,1100px);max-width:none;height:96dvh;max-height:none;background:#1c1c1c;color:#fff}
+dialog::backdrop{background:#000c}
+dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.bar{display:flex;gap:6px;align-items:center;padding:6px 10px}.bar span{flex:1;font-weight:600}
+.bar button{min-width:44px;min-height:44px;padding:0 12px;text-align:center;cursor:pointer;background:#333}
+.bar button:hover{background:#4a4a4a}.view{overflow:auto;padding:0 10px 10px}
+.view img{margin:auto;max-width:786px}.view img.tall{max-width:430px}
+@media(max-width:760px){.row small{min-height:3.9em}.row{grid-template-columns:repeat(2,minmax(0,1fr))}article{grid-template-columns:minmax(0,1fr);gap:16px}article>.shot{max-width:230px}}
+.sk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:640px;margin:4px 0 12px}.sk small{display:block;font-size:13px;line-height:1.35;color:var(--soft);margin-top:6px}@media(max-width:760px){.sk{grid-template-columns:repeat(2,minmax(0,1fr))}.row small{min-height:2.6em}}
+</style>
+</head>
+<body>
+<main>
+<h1>Four layouts for the reading screen</h1>
+<p><span class="pick">My pick is 4.</span> Look only at what goes where. Colours, letters and character come next, so everything is grey and uses one plain font on purpose. Click a picture to see it large. The arrows go through all four.</p>
+<div class="row" id="row"></div>
+<div id="drafts"></div>
+<article style="display:block">
+<h2>How they differ</h2>
+<ul style="margin-top:12px">
+<li><b>The text:</b> 1 and 3 split it around the word. 2 and 4 keep it whole, above the word.</li>
+<li><b>The buttons:</b> in 1 they are down the right side, in 2 in a cross, in 3 in two groups, in 4 in one row.</li>
+<li><b>Back and Chapters:</b> at the top in 1, 3 and 4. At the bottom in 2.</li>
+</ul>
+<p style="margin-top:12px">You can mix them, for example the text from 4 with the buttons from 3.</p>
+</article>
+</main>
+<dialog id="box" aria-label="Large picture"><div class="bar"><span id="cap"></span><button id="prev" aria-label="Previous picture">←</button><button id="next" aria-label="Next picture">→</button><button id="close">Close</button></div><div class="view" id="view"><img id="big" alt=""></div></dialog>
+<script>
+{
+const drafts=[
+{k:'1',t:'The word inside the text',n:'Most like a book',said:'The big word stands inside the text. What came before is above, what comes next is below.',
+good:['You see the word in its own place in the sentence.','The buttons follow the same order: previous sentence above the word, next sentence below it.','A lot of text is visible, before and after the word.'],
+bad:['The text lines are about a fifth shorter, to make room for the buttons.','The sentence buttons are icons without names.','Made for right-handed readers. Left-handed readers would reach across the text.','The gap for the word fits a phrase of two short lines, but not a full sentence.'],
+view:'The most interesting idea, and a good match for guided paragraphs later. As a screen it is the busiest of the four.',
+sk:[['1','Buttons in a row under the text'],['2','Centred text, progress at the top'],['3','Chapters button on the side too'],['4','Word and buttons on one band']]},
+{k:'2',t:'Everything near the thumb',n:'Easiest with one hand',said:'Every button is in the lower part, where a thumb reaches. Nothing to press is at the top, and no text stands below the word.',
+good:['The easiest to use with one hand.','Every button has its name under it.','The largest text of the four, and the current sentence stays whole.'],
+bad:['The cross fills a third of the screen and draws more attention than the text.','It looks like a game controller or a TV remote.','A long current sentence would push out most of what you have read.'],
+view:'The most practical buttons, but too heavy for a calm reading screen. The names under the buttons are worth keeping.',
+sk:[['1','Buttons in rows'],['2','The cross, first version'],['3','Full-width tiles'],['4','A fan around the thumb']]},
+{k:'3',t:'Buttons right under the word',n:'My second pick',said:'The word and its buttons form one unit in the middle. The rest of the screen is mostly text.',
+good:['Calm, and quick to understand.','Two groups with clear names: sentence and speed.','Eyes and thumb stay in one place.'],
+bad:['The word and buttons cut the current sentence in two, with a large gap.','The text rearranges its lines every time you pause at another word.','The current word is shown twice, almost touching.'],
+view:'The two groups are the clearest buttons of the four. I would use them with the text from layout 4.',
+sk:[['1','One row without groups'],['2','Buttons on all four sides'],['4','Buttons above and below the word']]},
+{k:'4',t:'All the text above',n:'My pick',said:'All the text stands above the word. Its buttons are right by it, and the lower part stays open. I added this one because it is the idea you wanted to try.',
+good:['The current sentence stays whole and bright, and the text you have read is dimmed above it.','The word has the most room around it.','Large buttons in one simple row.','The open space can hold a phrase or a translation later. It also gives the style round room to work.'],
+bad:['You see little of what comes next.','A very long sentence would have to scroll.','The circles look much like today’s buttons.','Its top and bottom are the same as in layout 3.'],
+view:'The calmest, and the easiest to grow. I would change the buttons, not the arrangement.',
+sk:[['1','Two rows with a line between'],['3','Filled sentence buttons']]}];
+const $=i=>document.getElementById(i),pics=drafts.map(d=>({f:d.k,c:d.k+'. '+d.t})),first=pics.length;
+drafts.forEach(d=>d.sk.forEach(s=>{s[2]=pics.length;pics.push({f:d.k+'-sketch-'+s[0],c:'Layout '+d.k+', dropped sketch: '+s[1].toLowerCase()})}));
+const li=a=>'<ul>'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>',im=(f,a)=>`<img src="img/${f}.png" width="786" height="1704" alt="${a}">`;
+$('row').innerHTML=drafts.map((d,i)=>`<button data-p="${i}" class="${/my pick/i.test(d.n)?'top':''}"><b>${d.k}</b><small>${d.t}<br>${d.n}</small>${im(d.k,'Layout '+d.k+'. Opens large')}</button>`).join('');
+$('drafts').innerHTML=drafts.map((d,i)=>`<article id="layout-${d.k}"><header><h2>${d.k}. ${d.t}</h2><p class="brief"><b>Instructions:</b> ${d.said}</p></header><button class="shot" data-p="${i}">${im(d.k,'Layout '+d.k+'. Opens large')}</button><div><h3 style="margin-top:0">What works</h3>${li(d.good)}<h3>What doesn’t</h3>${li(d.bad)}<h3>My view</h3><p>${d.view}</p><details><summary>Sketches the designer dropped</summary><div class="sk">${d.sk.map(s=>`<button data-p="${s[2]}">${im(d.k+'-sketch-'+s[0],'Dropped sketch. Opens large')}<small>${s[1]}</small></button>`).join('')}</div></details></div></article>`).join('');
+let at=0;
+const show=i=>{at=i;const p=pics[at];$('big').src='img/'+p.f+'.png';$('big').alt=p.c;$('big').className='tall';$('cap').textContent=p.c;$('view').scrollTop=0;if(!$('box').open)$('box').showModal()};
+// The arrows stay within the four layouts, or within the sketches.
+const step=n=>{const a=at<first?0:first,l=at<first?first:pics.length-first;show(a+(at-a+n+l)%l)};
+document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)show(+b.dataset.p)});
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('close').onclick=()=>$('box').close();
+$('box').addEventListener('click',e=>{if(e.target===$('box'))$('box').close()});
+$('box').addEventListener('keydown',e=>{if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
+}
+</script>
+</body>
+</html>

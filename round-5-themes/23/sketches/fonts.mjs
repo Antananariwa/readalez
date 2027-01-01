@@ -1,0 +1,6 @@
+import fs from "node:fs";
+const F=[["zen-old-mincho",500,900],["shippori-mincho",500,800],["newsreader",400,700],["literata",400,700],["gowun-batang",400,700],["spectral",400,700],["alegreya",400,700],["crimson-pro",400,700],["kaisei-tokumin",400,700]];
+let css="",h="";
+for(const [f,a,b] of F){for(const w of [a,b])css+=`@font-face{font-family:"${f}";font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(`fonts/${f}/package/files/${f}-latin-${w}-normal.woff2`).toString("base64")})}`;
+h+=`<div style="font-family:'${f}';width:393px;padding:10px 24px;font-weight:${a}"><small style="font:10px sans-serif;color:#789">${f}</small><div style="font-size:58px;line-height:72px;font-weight:${b};letter-spacing:-.5px">deliberately,</div><div style="font-size:19px;line-height:28px">I went to the woods because I wished to live deliberately, to front only the essential facts</div><div style="font-size:32px;font-weight:${b}">300 <span style="font-size:17px;font-weight:${a}">6:27:09 62% Walden</span></div></div>`}
+fs.writeFileSync("fonts.html",`<!DOCTYPE html><meta charset=utf-8><style>${css}*{margin:0;box-sizing:border-box}#s{width:900px;display:flex;flex-wrap:wrap;background:#12151a;color:#ece9e4}</style><div id=s>${h}</div>`);

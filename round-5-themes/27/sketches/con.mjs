@@ -1,0 +1,3 @@
+const L=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const r=(a,b)=>{const[x,y]=[L(a),L(b)].sort((p,q)=>q-p);return ((x+.05)/(y+.05)).toFixed(1)};
+import {C} from "./scene.mjs";for(const [n,a,b] of [["word",C.ink,C.sky],["sentence",C.ink,C.sheet],["mark",C.markInk,C.mark],["read",C.read,C.sheet],["author",C.dim,C.sheet],["left in",C.dim,C.fore],["sent",C.soft,C.band],["wpm","#d3c8a6",C.btn],["300",C.ink,C.btn],["btn/sky",C.btn,C.sky],["ripe/green","#d39c45","#67683a"],["ripe/green L","#c68f3b","#5b5c2f"]])console.log(n,r(a,b))

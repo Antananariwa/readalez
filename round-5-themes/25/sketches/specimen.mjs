@@ -1,0 +1,6 @@
+import fs from "fs";
+const F=[["averia-serif-libre",400,700],["alegreya",400,700],["brygada-1918",400,600],["literata",400,600],["gupter",400,700],["young-serif",400,400],["spectral",400,600],["piazzolla",400,600],["ysabeau-office",400,600],["andada-pro",400,600],["alegreya-sans",400,500]];
+let css="",h="";
+for(const [f,a,b] of F){for(const w of new Set([a,b]))css+=`@font-face{font-family:"${f}";font-weight:${w};src:url(fonts/${f}/package/files/${f}-latin-${w}-normal.woff2)}`;
+h+=`<div style="font-family:'${f}'"><small>${f}</small><div style="font-size:58px;font-weight:${b};line-height:66px">deliberately,</div><div style="font-size:21px;font-weight:${b}">Walden <span style="font-weight:400">Readalez 300 1:20:15 62%</span></div><p>I went to the woods because I wished to live deliberately, to front only the essential facts of life, and see if I could not learn what it had to teach.</p></div>`}
+fs.writeFileSync("spec.html",`<meta charset=utf-8><style>${css}*{margin:0}#screen{width:1000px;background:#0c2326;color:#ece4d2;display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;padding:16px;box-sizing:border-box}p{font-size:19px;line-height:27px}small{font:11px sans-serif;color:#8aa}</style><div id=screen>${h}</div>`)

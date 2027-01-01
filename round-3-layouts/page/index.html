@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Readalez reading screen layouts, round 2</title>
+<meta name="claude:search" content="Six grey layouts, 5 to 10, for the paused reading screen of the Readalez app: a cross, a dial, a map of sentences, a small machine, large slanted fields and a ruler. Side by side, with pictures that open large on a click, comments and two rankings. A layout comparison, black and white with a red accent.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--soft:light-dark(#5a5a5a,#a8a8a8);--line:light-dark(#d9d9d9,#333);--red:light-dark(#d00027,#ff5a6e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,Arial,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:28px max(16px,4vw) 64px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 12px;font-weight:800}
+h2{font-size:clamp(24px,3.4vw,34px);line-height:1.1;margin:0;font-weight:800}
+h3{font-size:16px;margin:18px 0 2px}
+p{margin:0 0 10px;max-width:68ch}ul{margin:0;padding-left:20px;max-width:68ch}
+img{display:block;width:100%;height:auto}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:zoom-in;text-align:left}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin:24px 0}
+.row b{display:block;font-size:22px;font-weight:800;line-height:1.3}
+.row small{display:block;font-size:13px;min-height:2.6em;line-height:1.3;color:var(--soft);margin-bottom:8px}
+.row .top small{color:var(--red);font-weight:600}
+article{border-top:4px solid var(--ink);margin-top:48px;padding-top:16px;display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px}
+article>header{grid-column:1/-1}.shot{align-self:start}.brief{margin:8px 0 0;color:var(--soft)}.brief b{color:var(--ink)}
+.strip{display:block;max-width:560px}
+.hint{font-size:14px;color:var(--soft)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.pick{color:var(--red);font-weight:600}
+dialog{border:0;padding:0;margin:auto;width:min(96vw,1100px);max-width:none;height:96dvh;max-height:none;background:#1c1c1c;color:#fff}
+dialog::backdrop{background:#000c}
+dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.bar{display:flex;gap:6px;align-items:center;padding:6px 10px}.bar span{flex:1;font-weight:600}
+.bar button{min-width:44px;min-height:44px;padding:0 12px;text-align:center;cursor:pointer;background:#333}
+.bar button:hover{background:#4a4a4a}.view{overflow:auto;padding:0 10px 10px}
+.view img{margin:auto;max-width:786px}.view img.tall{max-width:430px}
+@media(max-width:760px){.row small{min-height:3.9em}.row{grid-template-columns:repeat(2,minmax(0,1fr))}article{grid-template-columns:minmax(0,1fr);gap:16px}article>.shot{max-width:230px}}
+.sk{display:grid;align-items:start;margin-top:16px!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:640px;margin:4px 0 12px}.sk button{align-self:start}.sk small{display:block;font-size:13px;line-height:1.35;color:var(--soft);margin-top:6px}@media(max-width:760px){.sk{grid-template-columns:repeat(2,minmax(0,1fr))}.row small{min-height:2.6em}}
+</style>
+</head>
+<body>
+<main>
+<h1>Six layouts, second round</h1>
+<p><span class="pick">My pick is 5, then 10.</span> 5 is the cross you liked, made calmer. 10 has the best new idea. It's all still grey, with one plain font, so look at the shapes and at what goes where. Click a picture to see it large. The arrows go through all six.</p>
+<div class="row" id="row"></div>
+<div id="drafts"></div>
+<article style="display:block">
+<h2>What I would do next</h2>
+<p style="margin-top:12px"><b>Take 5 further, and try two things from the others in it:</b></p>
+<ul>
+<li>From 10: a line that ties the big word to the controls, so that the lower part belongs to the word.</li>
+<li>From 7: the progress bar cut into chapters.</li>
+</ul>
+<h3>The second opinion</h3>
+<p>A fresh critic saw only the pictures, without my notes. Its order was 9, 5, 10, 8, 6, 7. It found no two that are the same design. I hid your old layout 4 among them, and it called that one “competent and forgettable”.</p>
+</article>
+</main>
+<dialog id="box" aria-label="Large picture"><div class="bar"><span id="cap"></span><button id="prev" aria-label="Previous picture">←</button><button id="next" aria-label="Next picture">→</button><button id="close">Close</button></div><div class="view" id="view"><img id="big" alt=""></div></dialog>
+<script>
+{
+const drafts=[
+{k:'5',t:'The cross, grown up',n:'My pick',critic:'second of six',said:'Keep the cross you liked in layout 2, and make it calmer. Less like a game controller.',
+good:['One quiet shape holds speed, sentences and progress.','Its top edge is the progress bar. That is a detail people will remember.','The text and the big word have the most room of the six.','It is smaller than the cross in layout 2: a quarter of the screen, not almost a third.'],
+bad:['A bent progress bar is harder to drag exactly than a straight one.','Faster and Slower show only plus and minus.','It is a little careful. Colour and lettering would have to add some courage.'],
+view:'It keeps the spirit of layout 2 without its weight. The best one to read from every day.'},
+{k:'6',t:'The dial',n:'Fifth',critic:'fifth of six',said:'Speed is something you turn, like on a record player.',
+good:['Turning a wheel for speed is a pleasant idea, and it works with taps too.','The outer ring shows the whole book at a glance.','Back and Chapters have their names under them.'],
+bad:['The largest and brightest part only skips sentences.','The tilted numbers are hard to read.','It reminds people of an old iPod.'],
+view:'Fun for a day. After that, a lot of machine for four buttons.'},
+{k:'7',t:'The map of sentences',n:'Most original',critic:'last',said:'The lower half shows the text as a shape. Every sentence is a bar, as long as the sentence.',
+good:['Only a reading app could have this. It is the book’s own page, without letters.','It would look different on every page of every book, without any extra drawing.','The progress bar has one piece per chapter.'],
+bad:['Without an explanation, the bars look like bricks or crossed-out text.','They look as if you could tap them.','They crowd the big word.'],
+view:'The critic would not show it at all. I disagree: the idea is worth keeping, but smaller and much quieter.'},
+{k:'8',t:'The small machine',n:'Boldest object',critic:'fourth of six',said:'A small reading machine lies on the page, with the big word in its window.',
+good:['The strongest outline of the six. You would know it from across the room.','The word and its buttons are one object.','Every button has a clear name.'],
+bad:['Large, pale and heavy, and bright for reading at night.','It looks like a handheld game.','The window leaves less room for long words, and later for phrases.'],
+view:'Easy to remember, but easy to get tired of.'},
+{k:'9',t:'The slanted cut',n:'Third',critic:'best of six',said:'The area under the word is cut into large fields that are the buttons.',
+good:['Huge buttons that you can’t miss.','One simple rule: left is back or less, right is forward or more.','The most attitude, and it leaves the most room for strong colours.'],
+bad:['The buttons are as loud as the word.','The progress bar doesn’t look like something you can drag.','Past the middle of the book, the time and the percentage would have to swap sides.'],
+view:'The one to take if you want bold. It would have to get quieter to read next to it every day.'},
+{k:'10',t:'The ruler',n:'My second pick',critic:'third of six',said:'Straight scales with fine marks, for the speed and for your place in the book.',
+good:['One line runs from the word, through the speed, to your place in the book.','That line leans further to the right as you read on, so the screen changes slowly with the book.','Light and calm, although it is unusual.','Every button has its name.'],
+bad:['Too many thin marks.','Two rulers look alike but do different things.','The Chapters icon is hard to understand.'],
+view:'The most elegant idea. With half the lines it could beat 5.'}];
+const $=i=>document.getElementById(i),pics=drafts.map(d=>({f:d.k,c:d.k+'. '+d.t})),first=pics.length;
+drafts.forEach(d=>{d.x=pics.length;pics.push({f:d.k+'-long',c:'Layout '+d.k+' with a long title and a long word'})});const old=pics.length;pics.push({f:'2',c:'Layout 2 from the last round'});
+const li=a=>'<ul>'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>',im=(f,a)=>`<img src="img/${f}.png" width="786" height="1704" alt="${a}">`;
+$('row').innerHTML=drafts.map((d,i)=>`<button data-p="${i}" class="${/my pick/i.test(d.n)?'top':''}"><b>${d.k}</b><small>${d.t}<br>${d.n}</small>${im(d.k,'Layout '+d.k+'. Opens large')}</button>`).join('');
+$('drafts').innerHTML=drafts.map((d,i)=>`<article id="layout-${d.k}"><header><h2>${d.k}. ${d.t}</h2><p class="brief"><b>Instructions:</b> ${d.said}</p></header><button class="shot" data-p="${i}">${im(d.k,'Layout '+d.k+'. Opens large')}</button><div><h3 style="margin-top:0">What works</h3>${li(d.good)}<h3>What doesn’t</h3>${li(d.bad)}<h3>My view</h3><p>${d.view}</p><h3>Second opinion</h3><p>The critic ranked it ${d.critic}.</p><div class="sk"><button data-p="${d.x}">${im(d.k+'-long','Layout '+d.k+' with a long title and word. Opens large')}<small>With a long title and a long word</small></button>${d.k==='5'?`<button data-p="${old}">${im('2','Layout 2. Opens large')}<small>Layout 2, where it started</small></button>`:''}</div></div></article>`).join('');
+let at=0;
+const show=i=>{at=i;const p=pics[at];$('big').src='img/'+p.f+'.png';$('big').alt=p.c;$('big').className='tall';$('cap').textContent=p.c;$('view').scrollTop=0;if(!$('box').open)$('box').showModal()};
+// The arrows stay within the six layouts, or within the other pictures.
+const step=n=>{const a=at<first?0:first,l=at<first?first:pics.length-first;show(a+(at-a+n+l)%l)};
+document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)show(+b.dataset.p)});
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('close').onclick=()=>$('box').close();
+$('box').addEventListener('click',e=>{if(e.target===$('box'))$('box').close()});
+$('box').addEventListener('keydown',e=>{if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
+}
+</script>
+</body>
+</html>

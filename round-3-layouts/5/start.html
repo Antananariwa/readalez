@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Reading screen, paused</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000}
+#screen{position:relative;width:393px;height:852px;background:#121212;color:#ededed;font-family:"Liberation Sans",sans-serif;overflow:hidden}
+#screen>*{position:absolute}
+button{font:inherit;color:inherit;background:none;border:0}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.small{font-size:13px;line-height:18px;color:#999}
+
+.head{left:24px;right:24px;top:63px}
+.text{left:24px;right:24px;top:108px;height:304px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;font-size:19px;line-height:29px;color:#808080;-webkit-mask-image:linear-gradient(transparent,#000 72px);mask-image:linear-gradient(transparent,#000 72px)}
+.text p+p{margin-top:12px}
+.text b{color:#ededed;font-weight:400}
+.text mark{background:#ededed;color:#121212;border-radius:3px;padding:2px;margin:0 -2px}
+.word{left:0;width:393px;top:420px;height:88px;text-align:center;font-size:60px;font-weight:700;letter-spacing:-1px;line-height:80px}
+
+.drag{left:24px;width:300px;top:510px;height:44px}
+.drag:before{content:"";position:absolute;left:0;right:0;top:20px;height:4px;border-radius:2px;background:#3c3c3c}
+.drag:after{content:"";position:absolute;left:0;width:27%;top:20px;height:4px;border-radius:2px;background:#ededed}
+.drag i{position:absolute;left:27%;top:13px;width:18px;height:18px;margin-left:-9px;border-radius:9px;background:#ededed;z-index:1}
+.pct{right:24px;top:523px;font-size:15px;line-height:18px}
+
+.time{top:572px}
+.time strong{display:block;font-size:19px;line-height:24px;font-weight:400;color:#ededed}
+.cross{left:24px;top:566px;stroke:none;fill:#242424}
+.key{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;line-height:16px;color:#d0d0d0}
+.key svg{color:#ededed}
+.speed{left:148px;width:97px;top:650px;height:76px;text-align:center;padding-top:13px}
+.speed strong{display:block;font-size:30px;line-height:32px}
+</style>
+<div id="screen">
+  <div class="head small">Walden, Henry David Thoreau<br>Where I Lived, and What I Lived For</div>
+
+  <div class="text">
+    <p>To affect the quality of the day, that is the highest of arts. Every man is tasked to make his life, even in its details, worthy of the contemplation of his most elevated and critical hour. If we refused, or rather used up, such paltry information as we get, the oracles would distinctly inform us how this might be done.</p>
+    <p><b>I went to the woods because I wished to live <mark>deliberately,</mark> to front only the essential facts of life, and see if I could not learn what it had to teach, and not, when I came to die, discover that I had not lived.</b></p>
+  </div>
+
+  <button class="word">deliberately,</button>
+
+  <div class="drag" role="slider" aria-label="Place in the book" aria-valuenow="27"><i></i></div>
+  <div class="pct">27%</div>
+
+  <div class="time small" style="left:24px"><strong>10:43</strong>left in chapter</div>
+  <div class="time small" style="right:24px;text-align:right"><strong>4:54:07</strong>left in book</div>
+
+  <svg class="cross" width="345" height="246" viewBox="0 0 345 246"><path d="M140 0h65a16 16 0 0 1 16 16v68h108a16 16 0 0 1 16 16v44a16 16 0 0 1-16 16H221v70a16 16 0 0 1-16 16h-65a16 16 0 0 1-16-16v-70H16a16 16 0 0 1-16-16v-44a16 16 0 0 1 16-16h108V16a16 16 0 0 1 16-16z"/></svg>
+
+  <button class="key" style="left:148px;top:566px;width:97px;height:84px"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>Faster</button>
+  <button class="key" style="left:24px;top:650px;width:124px;height:76px"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Previous sentence</button>
+  <div class="speed small"><strong style="color:#ededed">300</strong>wpm</div>
+  <button class="key" style="left:245px;top:650px;width:124px;height:76px"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>Next sentence</button>
+  <button class="key" style="left:148px;top:726px;width:97px;height:86px"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>Slower</button>
+
+  <button class="key" style="left:30px;top:734px;width:112px;height:70px"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>Back</button>
+  <button class="key" style="left:251px;top:734px;width:112px;height:70px"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Chapters</button>
+</div>
+</html>
