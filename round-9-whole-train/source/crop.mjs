@@ -1,0 +1,3 @@
+import { createRequire } from "node:module"; import { pathToFileURL } from "node:url"; import path from "node:path"; import fs from "node:fs";
+const { chromium } = createRequire("/workspace/package.json")("@playwright/test"); const b = await chromium.launch(); fs.mkdirSync("bars", { recursive: true });
+await Promise.all([42, 43, 44].flatMap((n) => ["middle", "start"].map(async (s) => { const p = await b.newPage({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 4 }); await p.goto(pathToFileURL(path.resolve(`${n}/${s}.html`)).href); await p.evaluate(() => document.fonts.ready); await p.screenshot({ path: `bars/${n}-${s}.png`, clip: { x: 0, y: 590, width: 393, height: 70 } }); }))); await b.close();
