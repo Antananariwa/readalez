@@ -18,7 +18,7 @@ This branch only stores files. It shares no history with `main` and is never mer
 - `page/`: all drafts of the round side by side, with comments. Download the folder and open `index.html`.
 - One folder per draft: its pictures, its source as HTML and, except in round 4, the idea behind it in `idea.md`.
 - Rough sketches of the progress bar, for themes 22 and 26: `sketches/bar-sketches.png`, and for scene 31: `sketches/bar-ideas.png`.
-- In round 6, `sketch.png` is the rough version of the whole screen.
+- In round 6, `sketch.png` is the rough version of the whole screen. `prompt.md` has the two prompts that the draft's designer got.
 - `instructions/`: what the designers, who were AI agents, were told. Two sentences that quoted feedback are reworded. What each one was told on top is on the round's page.
 
 In round 2, the designers worked under the letters A to D. They became layouts 1 to 4.
