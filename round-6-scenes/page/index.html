@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Readalez scenes</title>
+<meta name="claude:search" content="Round 6 of the design drafts for the reading screen of the Readalez app. Four evening scenes, 28 to 31: a lamp-lit boat, a train in the rain, a child with a lantern and a campfire under stars. Each is shown in three placements, with close-ups of its progress bar, a library card, its rough version, comments and a ranking.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{color-scheme:dark;margin:0;background:#17151f;color:#f4efe4;font:17px/1.55 Figtree,Arial,sans-serif;overflow-x:clip}
+header,section>div{max-width:1240px;margin:auto;padding:40px max(16px,4vw)}
+header{padding-bottom:28px}
+section{background:var(--c,#17151f)}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 14px;font-weight:800}
+h2{font-size:clamp(28px,4vw,42px);line-height:1.08;margin:0 0 6px;font-weight:800}
+h3{font-size:19px;margin:30px 0 8px}
+p{margin:0 0 12px;max-width:68ch}ul{margin:0;padding-left:20px;max-width:64ch}li{margin:4px 0}
+a{color:#f9cf85}
+img{display:block;width:100%;height:auto;border-radius:10px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:zoom-in;text-align:left;display:block;width:100%}
+:focus-visible{outline:3px solid #f9cf85;outline-offset:3px}
+button span{display:block;font-size:15px;line-height:1.35;margin-top:8px;color:#d3ccd6}
+button b{display:block;font-size:19px;color:#f4efe4}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:24px}
+.four,.three,.bars{align-items:start}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.more{display:grid;grid-template-columns:1fr 1fr 1fr 2.4fr;gap:16px;align-items:start}
+.say{display:grid;grid-template-columns:1fr 1fr;gap:8px 40px}
+.small{font-size:15px;color:#d3ccd6;margin-top:22px}
+.ideas{max-width:760px;margin-top:20px}
+@media(max-width:760px){.four{grid-template-columns:1fr 1fr}.bars,.say{grid-template-columns:minmax(0,1fr)}.more{grid-template-columns:repeat(3,minmax(0,1fr))}.more>:last-child{grid-column:1/-1}.three,.more{gap:10px}}
+dialog{border:0;padding:0;margin:auto;width:min(96vw,1100px);max-width:none;height:96dvh;max-height:none;background:#1c1a24;color:#fff}
+dialog::backdrop{background:#000c}dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.bar{display:flex;gap:6px;align-items:center;padding:6px 10px}.bar span{flex:1;font-weight:600}
+.bar button{width:auto;min-width:44px;min-height:44px;padding:0 12px;text-align:center;cursor:pointer;background:#35313f;border-radius:8px}.bar button:hover{background:#4d475b}
+.view{overflow:auto;padding:0 10px 10px}.view img{margin:auto;max-width:786px;border-radius:0}.view img.tall{max-width:430px}
+</style>
+</head>
+<body>
+<header>
+<h1>Four evenings for the reading screen</h1>
+<p>My pick is 29, the train in the rain. The boat, 28, is a close second. All four use your layout 21 and your answers from the form. Tap any picture to see it large, and use the arrows to go on.</p>
+<div class="four" id="top"></div>
+</header>
+<main id="main"></main>
+<section><div>
+<h2>Where the scene should show</h2>
+<p>I’d take <b>a</b>, the scene around the progress bar, for the boat, the train and the child. It has most of the mood of b, and the buttons stay calm.</p>
+<ul>
+<li><b>a. Around the bar:</b> the scene has air, and fades out under the word.</li>
+<li><b>b. The whole lower half:</b> only the campfire gains much, because its stars get room. In the others, the extra part is so faint that you hardly notice it. It had to be, or the word would be harder to read.</li>
+<li><b>c. Only the strip:</b> the calmest, and the word has the most contrast. The train loses little. The boat loses its mountains, and the child gets tiny.</li>
+</ul>
+<h3>What I checked</h3>
+<ul>
+<li>The place on the bar is exact at 4% and at 62% in every draft.</li>
+<li>The word has a contrast of at least 7 to 1 on every screen, and all other text at least 4.5 to 1, except the one fading line at the top.</li>
+<li>The word stands in the same spot in all five screens of a draft.</li>
+<li>Not checked: any of this on a real phone, a book with very long words, and how fast the soft mist and glow are drawn.</li>
+</ul>
+<h3>What I need from you</h3>
+<ul>
+<li>Which mood do you keep coming back to? You can mix, such as the train with the violet of the child.</li>
+<li>Which placement: a, b or c?</li>
+<li>Is there anything in the rough versions that you want back?</li>
+</ul>
+</div></section>
+<dialog id="box" aria-label="Large picture"><div class="bar"><span id="cap"></span><button id="prev" aria-label="Previous picture">←</button><button id="next" aria-label="Next picture">→</button><button id="close">Close</button></div><div class="view" id="view"><img id="big" alt=""></div></dialog>
+<script>
+{
+const drafts=[
+{n:28,name:'The boat',rank:'Second',best:'a',c:'#1f2e29',strip:744,
+ idea:'Somebody reads in a drifting boat at night, by one lantern. The lantern is your place, and the water behind it still holds its light.',
+ good:['The stillest of the four, and the closest to the river mountains you described.','The lantern is found at a glance, also small and in grey.','Two things to discover: the book in the person’s hands, and one lit window on the far bank.'],
+ bad:['It’s green, not the purple you started from. You may like that, or miss the warmth.','The mist brings the word close to the contrast limit: 7.5, where 7 is needed.','The designer rounded your cross like a river stone. It’s easy to change back.'],
+ view:'The one I’d most like to sit in. Its weak spot is the colour: calm, but the coolest.',
+ rough:'The mountains were faint and overlapped, and the lantern was small.',
+ src:'Colours from <a href="https://standardebooks.org/artworks/james-abbott-mcneill-whistler/nocturne-blue-and-gold-southampton-water">Whistler’s Nocturne: Blue and Gold, Southampton Water</a>. Font: Newsreader.'},
+{n:29,name:'The train in the rain',rank:'My pick',best:'a',c:'#3a2a39',strip:600,
+ idea:'A lit train crosses wet land just after sunset. The wagons are the part you’ve read, and the headlamp is your exact place.',
+ good:['It solves what you disliked in the earlier train: the front is exact, and the wagons fill the bar.','The best progress bar of the four: you understand it without thinking.','The rain feels like a veil, and the windows glow in the wet ground. Each window is a little different.'],
+ bad:['In small and grey, the long row of windows is still stronger than the lamp at the front.','A train as an app icon can look like a travel app.','The word is a little smaller than in the others, because its font is wide.'],
+ view:'The warmest and the most finished. It works as a bar first and as a picture second.',
+ rough:'There were more pools, the rain was harder, and every window was equally bright.',
+ src:'Colours from <a href="https://github.com/mattdesl/dictionary-of-colour-combinations">Sanzo Wada’s combination 329</a>. Fonts: Brygada 1918 and Ysabeau Office.'},
+{n:30,name:'The child with a lantern',rank:'Third',best:'a',c:'#2f2b49',strip:600,
+ idea:'After sunset, in thin rain, a child walks a wet path. Behind them it holds the last daylight. Ahead, a light shows between the roots of an old tree.',
+ good:['The only one with a story: you want to know what the light is.','Yellow with purple, the pair you wanted to start from, and it works very well.','The lantern alone makes a lovely app icon.'],
+ bad:['The busiest scene: grass, rain, trees, a tree, a child and a light.','The lit path is brighter than the lantern, and it lies lower than the other bars.','A figure draws the eye every time you pause. That may wear off, or not.'],
+ view:'My favourite colours. I’d try them on the train before I’d give them up.',
+ rough:'It was teal. The face was visible, and the tree had a small open door.',
+ src:'Colours from <a href="https://en.wikipedia.org/wiki/Carnation,_Lily,_Lily,_Rose">Sargent’s Carnation, Lily, Lily, Rose</a>. Fonts: Alegreya and Alegreya Sans.'},
+{n:31,name:'The campfire',rank:'Fourth',best:'b',c:'#1e3149',strip:800,
+ idea:'Each evening you camp a little further on. The path you’ve walked keeps the fire’s warmth, and the fire is your place. One far light marks the end of the book.',
+ good:['The best sky, with soft stars on both sides of the word.','The fire’s warm edge on the cross ties the buttons to the scene.','A clear, warm spot on a cool ground.'],
+ bad:['The bright side of the tent competes with the fire, so there seem to be two places.','Dark blue is what I’d expect for a night, so it surprises the least.','Long words would reach the bright stars, which then have to move or dim.','The warm edge also stays while words play. You wanted that screen empty, so I’d remove it there.'],
+ view:'Pleasant, but the campfire has to be explained: a fire doesn’t travel.',
+ rough:'It was teal-green, with a bigger fire and a kettle.',
+ src:'Colours from <a href="https://commons.wikimedia.org/wiki/File:Vinternatt_i_fjellene_III.jpg">Sohlberg’s Winter Night in the Mountains</a> and <a href="https://www.metmuseum.org/art/collection/search/11112">Homer’s Camp Fire</a>. Fonts: Vollkorn and Cabin.'}];
+const pics=[],$=i=>document.getElementById(i);
+const pic=(f,cap,label,w,h,tall)=>{pics.push([f,cap,tall]);return `<button data-p="${pics.length-1}"><img src="img/${f}.png" width="${w}" height="${h}" alt="${cap}, opens large"><span>${label}</span></button>`};
+const li=a=>a.map(t=>`<li>${t}</li>`).join('');
+$('top').innerHTML=drafts.map(d=>pic(`${d.n}-middle-${d.best}`,`${d.n}. ${d.name}`,`<b>${d.n}. ${d.name}</b>${d.rank}`,786,1704,1)).join('');
+$('main').innerHTML=drafts.map(d=>{const t=`${d.n}. ${d.name}`,s=(f,c,l)=>pic(`${d.n}-${f}`,`${t}: ${c}`,l,786,1704,1);return `<section id="draft-${d.n}" style="--c:${d.c}"><div><h2>${t}</h2><p>${d.idea}</p>
+<h3>The three placements</h3><div class="three">${s('middle-a','a, around the bar','<b>a</b>Around the bar')}${s('middle-b','b, the whole lower half','<b>b</b>The whole lower half')}${s('middle-c','c, only the strip','<b>c</b>Only the strip')}</div>
+<h3>The progress bar up close</h3><div class="bars">${pic(`${d.n}-start-bar`,`${t}: the bar at 4%`,'At 4% of the book',1572,256,0)}${pic(`${d.n}-middle-${d.best}-bar`,`${t}: the bar at 62%`,'At 62% of the book',1572,256,0)}</div>
+<div class="say"><div><h3>What works</h3><ul>${li(d.good)}</ul></div><div><h3>What doesn’t</h3><ul>${li(d.bad)}</ul></div></div>
+<h3>My view</h3><p>${d.view}</p>
+<h3>Other screens, and the rough version</h3><div class="more">${s('start','at the start of the book','Start of the book')}${s('playing','while words play','While words play')}${s('rough','the rough version',`<b>Rough version</b>${d.rough}`)}${pic(`${d.n}-strip`,`${t}: name, icon, colours and a library card`,'Name, icon, colours and a library card',1572,d.strip,0)}</div>
+${d.n===31?`<div class="ideas">${pic('31-ideas','31. The campfire: three rough ideas for the bar','<b>Three rough ideas for the bar, at 62% and at 4%</b>Top: embers for each finished chapter. It looked like a string of lights. Middle: a path that stays warm, which was chosen. Bottom: a log that burns from one end. It looked like a fuse.',1588,872,0)}</div>`:''}
+<p class="small">${d.src}</p></div></section>`}).join('');
+let at=0;
+const show=i=>{at=(i+pics.length)%pics.length;const [f,c,tall]=pics[at];$('big').src=`img/${f}.png`;$('big').alt=c;$('big').className=tall?'tall':'';$('cap').textContent=c;$('view').scrollTop=0;if(!$('box').open)$('box').showModal()};
+document.body.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)show(+b.dataset.p)});
+$('prev').onclick=()=>show(at-1);$('next').onclick=()=>show(at+1);$('close').onclick=()=>$('box').close();
+$('box').addEventListener('click',e=>{if(e.target===$('box'))$('box').close()});
+$('box').addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(at-1);if(e.key==='ArrowRight')show(at+1)});
+}
+</script>
+</body>
+</html>
