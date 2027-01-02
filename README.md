@@ -12,17 +12,19 @@ This branch only stores files. It shares no history with `main` and is never mer
 | [round-4-cross](round-4-cross) | The cross refined, layouts 11 to 21, and the sketch that led to 20 and 21 |
 | [round-5-themes](round-5-themes) | Themes 22 to 27, on layout 21 |
 | [round-6-scenes](round-6-scenes) | Scenes 28 to 31, each in three placements, with their rough versions |
+| [round-7-bars](round-7-bars) | Drafts 32 to 35: a boat and a train, each with a normal and a styled progress bar |
 
 ## In each folder
 
 - `page/`: all drafts of the round side by side, with comments. Download the folder and open `index.html`.
-- One folder per draft: its pictures, its source as HTML and, except in round 4, the idea behind it in `idea.md`.
+- One folder per draft: its pictures, its source as HTML and, except in round 4, the idea behind it in `idea.md`. Round 7 has no `idea.md`.
 - Rough sketches of the progress bar, for themes 22 and 26: `sketches/bar-sketches.png`, and for scene 31: `sketches/bar-ideas.png`.
 - In round 6, `sketch.png` is the rough version of the whole screen. `prompt.md` has the two prompts that the draft's designer got.
+- In round 7, `prompt.md` has the designer's one prompt, and `source/` the drawings before they're put into the screen. There are no rough versions.
 - `instructions/`: what the designers, who were AI agents, were told. Two sentences that quoted feedback are reworded. What each one was told on top is on the round's page.
 
 In round 2, the designers worked under the letters A to D. They became layouts 1 to 4.
 
 ## Fonts
 
-The drafts of rounds 1, 5 and 6 have fonts. All are under the SIL Open Font License 1.1, and `font-licenses/` has each font's license.
+The drafts of rounds 1, 5, 6 and 7 have fonts. All are under the SIL Open Font License 1.1, and `font-licenses/` has each font's license.

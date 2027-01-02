@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Readalez round 7</title>
+<style>
+*{box-sizing:border-box;min-width:0}
+body{color-scheme:dark;margin:0;background:#14111d;color:#f7ebe1;font:17px/1.5 system-ui,Arial,sans-serif;overflow-x:clip}
+main{max-width:1320px;margin:auto;padding:32px max(16px,3vw) 64px}
+h1{font-size:32px;line-height:1.15;margin:0 0 20px}h2{font-size:24px;margin:52px 0 14px}
+a{color:#ffcf9f}
+img{display:block;width:100%;height:auto;border-radius:10px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:zoom-in;text-align:left;display:block;width:100%}
+:focus-visible{outline:3px solid #ffcf9f;outline-offset:3px}
+.l{display:block;margin:8px 0 0;line-height:1.35}.l b{font-size:20px}
+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;align-items:start}
+.bars{display:grid;gap:18px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.half{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+.links{margin:0}.links a{display:inline-block;padding:10px 0}
+@media(max-width:760px){.row{grid-template-columns:1fr 1fr;gap:14px}.two{grid-template-columns:minmax(0,1fr);gap:8px}.half{grid-template-columns:1fr 1fr;gap:14px}}
+dialog{border:0;padding:0;margin:auto;width:min(96vw,1100px);max-width:none;height:96dvh;max-height:none;background:#1c1829;color:#fff}
+dialog::backdrop{background:#000c}dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.bar{display:flex;gap:6px;align-items:center;padding:6px 10px}.bar span{flex:1;font-weight:600}
+.bar button{width:auto;min-width:44px;min-height:44px;padding:0 12px;text-align:center;cursor:pointer;background:#382c4c;border-radius:8px}
+.view{overflow:auto;padding:0 10px 10px}.view img{margin:auto;border-radius:0}.view img.tall{max-width:430px}
+</style>
+</head>
+<body>
+<main id="main"></main>
+<dialog id="box" aria-label="Large picture"><div class="bar"><span id="cap"></span><button id="prev" aria-label="Previous picture">←</button><button id="next" aria-label="Next picture">→</button><button id="close">Close</button></div><div class="view" id="view"><img id="big" alt=""></div></dialog>
+<script>
+{
+const repo='https://github.com/Antananariwa/readalez/blob/design/round-7-bars/';
+const drafts=[[32,'Boat','normal bar'],[33,'Boat','styled bar'],[34,'Train','normal bar'],[35,'Train','styled bar']];
+const pics=[],$=i=>document.getElementById(i);
+const pic=(f,cap,label,w,h)=>{pics.push([f,cap,h>w]);return `<button data-p="${pics.length-1}"><img src="img/${f}.png" width="${w}" height="${h}" alt="${cap}, opens large">${label?`<span class="l">${label}</span>`:''}</button>`};
+const row=(s,pct,links)=>'<div class="row">'+drafts.map(([n,a,b])=>`<div>${pic(`${n}-${s}`,`${n}, ${a.toLowerCase()}, ${b}, ${pct}`,`<b>${n}</b> ${a}, ${b}`,786,1704)}${links?`<p class="links"><a href="${repo}${n}/prompt.md">Prompt</a></p>`:''}</div>`).join('')+'</div>';
+const bars=s=>drafts.concat([[22,'Train','round 5']]).map(([n,a,b])=>`<div class="two">${pic(`${n}-middle-bar`,`${n}, bar at 62%`,`<b>${n}</b> ${a}, ${b}`,1572,280)}${pic(`${n}-start-bar`,`${n}, bar at 4%`,'',1572,280)}</div>`).join('');
+$('main').innerHTML=`<h1>Round 7: boat or train, normal or styled bar</h1>${row('middle','62%',1)}
+<h2>The lower half</h2><div class="half">${[[22,'Train','round 5']].concat(drafts).map(([n,a,b])=>pic(`${n}-half`,`${n}, ${a.toLowerCase()}, ${b}, lower half`,`<b>${n}</b> ${a}, ${b}`,1179,1056)).join('')}</div>
+<h2>The bars, at 62% and at 4%</h2><div class="bars">${bars()}</div>
+<h2>Start of the book</h2>${row('start','4%')}
+<p class="links" style="margin-top:36px"><a href="${repo}instructions/brief.md">The brief all designers got</a></p>`;
+let at=0;
+const show=i=>{at=(i+pics.length)%pics.length;const [f,c,tall]=pics[at];$('big').src=`img/${f}.png`;$('big').alt=c;$('big').className=tall?'tall':'';$('cap').textContent=c;$('view').scrollTop=0;if(!$('box').open)$('box').showModal()};
+document.body.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)show(+b.dataset.p)});
+$('prev').onclick=()=>show(at-1);$('next').onclick=()=>show(at+1);$('close').onclick=()=>$('box').close();
+$('box').addEventListener('click',e=>{if(e.target===$('box'))$('box').close()});
+$('box').addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(at-1);if(e.key==='ArrowRight')show(at+1)});
+}
+</script>
+</body>
+</html>
